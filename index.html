@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>像素宠物 · LBS</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { height:100%; overflow:hidden; font-family:-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif; }
+  #map { position:absolute; inset:0; background:#1b2430; }
+
+  .hud-top {
+    position:absolute; top:0; left:0; right:0; z-index:1000;
+    display:flex; gap:8px; align-items:center; padding:10px 12px;
+    padding-top:calc(10px + env(safe-area-inset-top));
+    background:linear-gradient(180deg, rgba(8,12,20,.85), rgba(8,12,20,0));
+    pointer-events:none;
+  }
+  .hud-title { color:#eaf1ff; font-weight:700; font-size:15px; letter-spacing:.5px; text-shadow:0 2px 6px #000; }
+  .hud-title small { font-weight:400; opacity:.65; font-size:11px; margin-left:6px; }
+  .spacer { flex:1; }
+  .btn {
+    pointer-events:auto; border:1px solid rgba(255,255,255,.18);
+    background:rgba(16,22,34,.82); color:#eaf1ff; border-radius:10px;
+    padding:8px 12px; font-size:13px; font-weight:600; backdrop-filter:blur(6px); cursor:pointer;
+  }
+  .btn:active { transform:scale(.96); }
+  .btn.primary { background:linear-gradient(180deg,#3b82f6,#2563eb); border-color:#60a5fa; }
+  .badge { font-variant-numeric:tabular-nums; }
+
+  #locateBtn {
+    position:absolute; right:12px; bottom:calc(120px + env(safe-area-inset-bottom));
+    z-index:1000; width:44px; height:44px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center; font-size:20px;
+  }
+
+  .hud-bottom {
+    position:absolute; left:0; right:0; bottom:0; z-index:1000;
+    background:rgba(8,12,20,.9); backdrop-filter:blur(10px);
+    border-top:1px solid rgba(255,255,255,.1);
+    padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+    border-radius:16px 16px 0 0;
+  }
+  .bottom-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; }
+  .bottom-head h3 { color:#eaf1ff; font-size:13px; font-weight:700; }
+  .bottom-head span { color:#8aa0c0; font-size:11px; }
+  #nearbyList { display:flex; gap:8px; overflow-x:auto; padding-bottom:2px; scrollbar-width:none; }
+  #nearbyList::-webkit-scrollbar { display:none; }
+  .pet-card {
+    flex:0 0 auto; display:flex; align-items:center; gap:8px;
+    background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1);
+    border-radius:10px; padding:6px 10px; cursor:pointer;
+  }
+  .pet-card img { width:32px; height:32px; image-rendering:pixelated; }
+  .pet-card .meta { display:flex; flex-direction:column; line-height:1.25; }
+  .pet-card .name { color:#eaf1ff; font-size:12px; font-weight:600; }
+  .pet-card .dist { color:#8aa0c0; font-size:11px; font-variant-numeric:tabular-nums; }
+  .pet-card .caught { color:#4ade80; font-size:10px; }
+
+  .modal {
+    position:absolute; inset:0; z-index:2000; display:none;
+    background:rgba(4,7,12,.72); backdrop-filter:blur(3px);
+    align-items:center; justify-content:center; padding:18px;
+  }
+  .modal.open { display:flex; }
+  .sheet {
+    width:100%; max-width:420px; max-height:82vh; overflow:auto;
+    background:#101724; border:1px solid rgba(255,255,255,.12);
+    border-radius:16px; padding:16px;
+  }
+  .sheet h2 { color:#eaf1ff; font-size:16px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; }
+  .dex-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(88px,1fr)); gap:10px; }
+  .dex-item { background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08); border-radius:10px; padding:10px 6px; text-align:center; }
+  .dex-item img { width:48px; height:48px; image-rendering:pixelated; }
+  .dex-item.locked img { filter:brightness(0) opacity(.35); }
+  .dex-item .dn { color:#eaf1ff; font-size:11px; margin-top:4px; }
+  .dex-item .dc { color:#8aa0c0; font-size:10px; }
+
+  #toast {
+    position:absolute; left:50%; top:72px; transform:translateX(-50%) translateY(-12px);
+    z-index:3000; padding:9px 18px; border-radius:999px; font-size:13px; font-weight:600;
+    background:rgba(16,22,34,.95); border:1px solid rgba(255,255,255,.16); color:#eaf1ff;
+    opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; white-space:nowrap;
+  }
+  #toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+  #toast.ok { border-color:#4ade80; color:#bbf7d0; }
+  #toast.fail { border-color:#f87171; color:#fecaca; }
+  #toast.warn { border-color:#fbbf24; color:#fde68a; }
+
+  #banner {
+    position:absolute; left:50%; top:52px; transform:translateX(-50%);
+    z-index:1500; max-width:92%; display:none;
+    background:rgba(120,53,15,.92); border:1px solid #f59e0b; color:#fde68a;
+    padding:8px 14px; border-radius:10px; font-size:12px; line-height:1.5; text-align:center;
+  }
+  .marker-pet { background:none; border:none; }
+  .marker-pet img { width:44px; height:44px; image-rendering:pixelated; filter:drop-shadow(0 3px 3px rgba(0,0,0,.55)); }
+  .marker-me { background:none; border:none; }
+  .marker-me img { width:26px; height:26px; image-rendering:pixelated; }
+</style>
+</head>
+<body>
+
+<div id="map"></div>
+
+<div class="hud-top">
+  <div class="hud-title">像素宠物<small>LBS</small></div>
+  <div class="spacer"></div>
+  <button class="btn" id="btnDex">图鉴 <span class="badge" id="dexCount">0/0</span></button>
+</div>
+
+<div id="banner"></div>
+
+<button class="btn" id="locateBtn" title="定位">◎</button>
+
+<div class="hud-bottom">
+  <div class="bottom-head">
+    <h3>附近宠物</h3>
+    <span id="nearbySummary">等待定位…</span>
+  </div>
+  <div id="nearbyList"></div>
+</div>
+
+<div class="modal" id="dexModal">
+  <div class="sheet">
+    <h2>图鉴 <button class="btn" id="btnCloseDex">关闭</button></h2>
+    <div class="dex-grid" id="dexGrid"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+(function () {
+  'use strict';
+
+  /* ============================ 配置表 ============================ */
+  const CONFIG = {
+    GRID_DEG: 0.002,          // 网格边长(度) ≈ 220m
+    SPAWN_RADIUS_M: 600,      // 刷新半径(米)
+    SPAWN_CHANCE: 0.42,       // 每格刷宠概率
+    CELL_COOLDOWN_MS: 30000,  // 捕捉失败后该格冷却
+    STORAGE_KEY: 'pixel_pet_dex_v1',
+    SPECIES: [
+      { id: 'flame',  name: '火苗兔', chance: 0.62, palette: { '1':'#7c2d12','2':'#f97316','3':'#fdba74','4':'#ffffff','5':'#fecaca' }, shape: 'blob' },
+      { id: 'aqua',   name: '水泡泡', chance: 0.72, palette: { '1':'#0c4a6e','2':'#38bdf8','3':'#bae6fd','4':'#ffffff','5':'#bae6fd' }, shape: 'blob' },
+      { id: 'leaf',   name: '叶芽怪', chance: 0.70, palette: { '1':'#14532d','2':'#4ade80','3':'#bbf7d0','4':'#ffffff','5':'#fef08a' }, shape: 'ears' },
+      { id: 'spark',  name: '电光鼠', chance: 0.55, palette: { '1':'#712cf9','2':'#facc15','3':'#fef9c3','4':'#ffffff','5':'#f9a8d4' }, shape: 'ears' },
+      { id: 'stone',  name: '岩石龟', chance: 0.85, palette: { '1':'#1f2937','2':'#9ca3af','3':'#e5e7eb','4':'#ffffff','5':'#6b7280' }, shape: 'blob' },
+      { id: 'ghost',  name: '幽魂', chance: 0.40, palette: { '1':'#3b0764','2':'#a855f7','3':'#e9d5ff','4':'#ffffff','5':'#f0abfc' }, shape: 'ears' }
+    ]
+  };
+
+  /* ============================ 像素精灵 ============================ */
+  const SHAPES = {
+    blob: [
+      '............',
+      '..11111111..',
+      '.1222222221.',
+      '.1222222221.',
+      '.1241221421.',
+      '.1222222221.',
+      '.1222522221.',
+      '.1222222221.',
+      '.1222222221.',
+      '.1222222221.',
+      '.1111111111.',
+      '............'
+    ],
+    ears: [
+      '............',
+      '..11....11..',
+      '.1221..1221.',
+      '.1221111221.',
+      '.1222222221.',
+      '.1241221421.',
+      '.1222222221.',
+      '.1222522221.',
+      '.1222222221.',
+      '.1222222221.',
+      '.1111111111.',
+      '............'
+    ]
+  };
+
+  const spriteCache = {};
+  function spriteDataURL(species) {
+    if (spriteCache[species.id]) return spriteCache[species.id];
+    const N = 12, SCALE = 4;
+    const cv = document.createElement('canvas');
+    cv.width = N * SCALE; cv.height = N * SCALE;
+    const ctx = cv.getContext('2d');
+    const rows = SHAPES[species.shape] || SHAPES.blob;
+    for (let y = 0; y < N; y++) {
+      const row = rows[y] || '';
+      for (let x = 0; x < N; x++) {
+        const ch = row[x];
+        if (!ch || ch === '.' || ch === ' ') continue;
+        ctx.fillStyle = species.palette[ch] || '#ff00ff';
+        ctx.fillRect(x * SCALE, y * SCALE, SCALE, SCALE);
+      }
+    }
+    const url = cv.toDataURL();
+    spriteCache[species.id] = url;
+    return url;
+  }
+
+  // 玩家定位点精灵
+  const ME_SPRITE = (function () {
+    const N = 8, SCALE = 4;
+    const cv = document.createElement('canvas');
+    cv.width = N * SCALE; cv.height = N * SCALE;
+    const ctx = cv.getContext('2d');
+    const pts = [
+      '..1111..',
+      '.144441.',
+      '.144441.',
+      '.144441.',
+      '.144441.',
+      '.144441.',
+      '.155551.',
+      '..1111..'
+    ];
+    const pal = { '1':'#1d4ed8', '4':'#93c5fd', '5':'#3b82f6' };
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const ch = pts[y][x];
+      if (ch === '.') continue;
+      ctx.fillStyle = pal[ch];
+      ctx.fillRect(x * SCALE, y * SCALE, SCALE, SCALE);
+    }
+    return cv.toDataURL();
+  })();
+
+  /* ============================ 确定性哈希 ============================ */
+  function hash32(gx, gy, salt) {
+    let h = Math.imul(gx | 0, 0x27d4eb2d) ^ Math.imul(gy | 0, 0x165667b1) ^ Math.imul(salt | 0, 0x9e3779b1);
+    h = Math.imul(h ^ (h >>> 15), 0x85ebca6b);
+    h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+    return (h ^ (h >>> 16)) >>> 0;
+  }
+  function rand01(gx, gy, salt) { return hash32(gx, gy, salt) / 4294967296; }
+
+  /* ============================ 状态 ============================ */
+  let map, meMarker, meCircle, meLatLng = null;
+  const petMarkers = new Map();   // cellKey -> { marker, species, latlng, dist }
+  const cellCooldown = new Map(); // cellKey -> timestamp
+  let dex = { types: {}, caught: 0 };
+  let geolocationWatchId = null;
+
+  /* ============================ 持久化 ============================ */
+  function loadDex() {
+    try {
+      const raw = localStorage.getItem(CONFIG.STORAGE_KEY);
+      if (raw) {
+        const d = JSON.parse(raw);
+        if (d && typeof d === 'object' && d.types) dex = { types: d.types, caught: d.caught || 0 };
+      }
+    } catch (e) { /* 损坏数据忽略，用默认 */ }
+  }
+  function saveDex() {
+    try { localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(dex)); } catch (e) {}
+  }
+
+  /* ============================ 工具 ============================ */
+  function haversine(a, b) {
+    const R = 6371000, toRad = Math.PI / 180;
+    const dLat = (b.lat - a.lat) * toRad;
+    const dLng = (b.lng - a.lng) * toRad;
+    const s = Math.sin(dLat / 2) ** 2 +
+      Math.cos(a.lat * toRad) * Math.cos(b.lat * toRad) * Math.sin(dLng / 2) ** 2;
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(s)));
+  }
+  function fmtDist(m) { return m < 1000 ? Math.round(m) + 'm' : (m / 1000).toFixed(2) + 'km'; }
+  function cellKey(gx, gy) { return gx + ',' + gy; }
+
+  const toastEl = document.getElementById('toast');
+  let toastTimer = null;
+  function toast(msg, kind) {
+    toastEl.textContent = msg;
+    toastEl.className = 'show' + (kind ? ' ' + kind : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toastEl.className = ''; }, 1600);
+  }
+  function banner(msg) {
+    const el = document.getElementById('banner');
+    if (!msg) { el.style.display = 'none'; return; }
+    el.textContent = msg; el.style.display = 'block';
+  }
+
+  /* ============================ 生成宠物 ============================ */
+  function cellToLatLng(gx, gy) {
+    // 确定性偏移，让宠物不总在格子正中心
+    const offX = rand01(gx, gy, 11), offY = rand01(gx, gy, 23);
+    return {
+      lat: (gy + 0.15 + offY * 0.7) * CONFIG.GRID_DEG,
+      lng: (gx + 0.15 + offX * 0.7) * CONFIG.GRID_DEG
+    };
+  }
+  function speciesForCell(gx, gy) {
+    const idx = Math.floor(rand01(gx, gy, 37) * CONFIG.SPECIES.length);
+    return CONFIG.SPECIES[Math.min(CONFIG.SPECIES.length - 1, idx)];
+  }
+
+  function refreshPets() {
+    const center = map.getCenter();
+    const radiusDeg = CONFIG.SPAWN_RADIUS_M / 111320;
+    const gx0 = Math.floor((center.lng - radiusDeg * 1.5) / CONFIG.GRID_DEG);
+    const gx1 = Math.floor((center.lng + radiusDeg * 1.5) / CONFIG.GRID_DEG);
+    const gy0 = Math.floor((center.lat - radiusDeg * 1.5) / CONFIG.GRID_DEG);
+    const gy1 = Math.floor((center.lat + radiusDeg * 1.5) / CONFIG.GRID_DEG);
+
+    const now = Date.now();
+    const wanted = new Set();
+
+    // 安全上限，防止极端参数下遍历爆炸
+    if ((gx1 - gx0) * (gy1 - gy0) > 4000) return;
+
+    for (let gx = gx0; gx <= gx1; gx++) {
+      for (let gy = gy0; gy <= gy1; gy++) {
+        if (rand01(gx, gy, 5) >= CONFIG.SPAWN_CHANCE) continue;
+        const key = cellKey(gx, gy);
+        const ll = cellToLatLng(gx, gy);
+        const d = haversine(center, ll);
+        if (d > CONFIG.SPAWN_RADIUS_M) continue;
+        wanted.add(key);
+        if (!petMarkers.has(key) && !(cellCooldown.get(key) > now)) {
+          addPetMarker(key, gx, gy, ll, d);
+        } else if (petMarkers.has(key)) {
+          petMarkers.get(key).dist = d;
+        }
+      }
+    }
+    // 清理离圈太远的
+    for (const [key, info] of petMarkers) {
+      if (!wanted.has(key)) {
+        map.removeLayer(info.marker);
+        petMarkers.delete(key);
+      }
+    }
+    renderNearbyList();
+  }
+
+  function addPetMarker(key, gx, gy, ll, dist) {
+    const sp = speciesForCell(gx, gy);
+    const icon = L.icon({
+      iconUrl: spriteDataURL(sp),
+      iconSize: [44, 44],
+      iconAnchor: [22, 22],
+      className: 'marker-pet'
+    });
+    const marker = L.marker([ll.lat, ll.lng], { icon: icon, zIndexOffset: 500 });
+    marker.on('click', () => tryCatch(key, sp));
+    marker.addTo(map);
+    petMarkers.set(key, { marker, species: sp, latlng: ll, dist });
+  }
+
+  /* ============================ 捕捉 ============================ */
+  function tryCatch(key, sp) {
+    const info = petMarkers.get(key);
+    if (!info) return;
+
+    const roll = Math.random();
+    if (roll < sp.chance) {
+      // 成功
+      dex.types[sp.id] = (dex.types[sp.id] || 0) + 1;
+      dex.caught++;
+      saveDex();
+      updateDexBadge();
+      map.removeLayer(info.marker);
+      petMarkers.delete(key);
+      renderNearbyList();
+      toast('捕捉成功！' + sp.name, 'ok');
+    } else {
+      // 失败 → 冷却
+      cellCooldown.set(key, Date.now() + CONFIG.CELL_COOLDOWN_MS);
+      map.removeLayer(info.marker);
+      petMarkers.delete(key);
+      renderNearbyList();
+      toast(sp.name + ' 逃走了…', 'fail');
+    }
+  }
+
+  /* ============================ 列表 / 图鉴 ============================ */
+  function renderNearbyList() {
+    const listEl = document.getElementById('nearbyList');
+    const summaryEl = document.getElementById('nearbySummary');
+    const items = [...petMarkers.entries()]
+      .map(([key, info]) => ({ key, ...info }))
+      .sort((a, b) => a.dist - b.dist);
+
+    if (!items.length) {
+      listEl.innerHTML = '<div style="color:#6b7f9e;font-size:12px;padding:6px 2px">附近没有宠物，换个位置或稍等…</div>';
+    } else {
+      listEl.innerHTML = items.map(it => `
+        <div class="pet-card" data-key="${it.key}">
+          <img src="${spriteDataURL(it.species)}" alt="">
+          <div class="meta">
+            <span class="name">${it.species.name}</span>
+            <span class="dist">${fmtDist(it.dist)}</span>
+          </div>
+        </div>`).join('');
+      listEl.querySelectorAll('.pet-card').forEach(el => {
+        el.addEventListener('click', () => {
+          const info = petMarkers.get(el.dataset.key);
+          if (info) { map.setView(info.latlng, Math.max(map.getZoom(), 18)); }
+        });
+      });
+    }
+    const total = CONFIG.SPECIES.length;
+    summaryEl.textContent = items.length ? `发现 ${items.length} 只` : '附近暂无';
+  }
+
+  function updateDexBadge() {
+    const owned = Object.keys(dex.types).filter(id => dex.types[id] > 0).length;
+    document.getElementById('dexCount').textContent = owned + '/' + CONFIG.SPECIES.length;
+  }
+
+  function renderDex() {
+    const grid = document.getElementById('dexGrid');
+    grid.innerHTML = CONFIG.SPECIES.map(sp => {
+      const owned = dex.types[sp.id] || 0;
+      return `<div class="dex-item ${owned ? '' : 'locked'}">
+        <img src="${spriteDataURL(sp)}" alt="">
+        <div class="dn">${owned ? sp.name : '???'}</div>
+        <div class="dc">${owned ? '已抓 ' + owned : '未发现'}</div>
+      </div>`;
+    }).join('');
+  }
+
+  /* ============================ 定位 ============================ */
+  function onPosition(pos) {
+    const { latitude, longitude, accuracy } = pos.coords;
+    const ll = L.latLng(latitude, longitude);
+    meLatLng = ll;
+
+    if (!meMarker) {
+      const meIcon = L.icon({ iconUrl: ME_SPRITE, iconSize: [26, 26], iconAnchor: [13, 13], className: 'marker-me' });
+      meMarker = L.marker(ll, { icon: meIcon, zIndexOffset: 1000 }).addTo(map);
+      meCircle = L.circle(ll, {
+        radius: Math.max(accuracy || 20, 10),
+        color: '#3b82f6', weight: 1, opacity: 0.6,
+        fillColor: '#3b82f6', fillOpacity: 0.08
+      }).addTo(map);
+      map.setView(ll, 17);
+    } else {
+      meMarker.setLatLng(ll);
+      meCircle.setLatLng(ll);
+      meCircle.setRadius(Math.max(accuracy || 20, 10));
+    }
+    banner(null);
+    refreshPets();
+  }
+
+  function onGeoError(err) {
+    const msgs = {
+      1: '定位权限被拒绝，请在浏览器设置中允许位置访问。',
+      2: '暂时无法获取位置信息，请检查系统定位是否开启。',
+      3: '定位超时，请到开阔处重试。'
+    };
+    banner(msgs[err.code] || '定位失败，请重试。');
+    // 没有真实定位时不伪造坐标：仅提示
+    document.getElementById('nearbySummary').textContent = '未获取到定位';
+  }
+
+  function startGeolocation() {
+    if (!('geolocation' in navigator)) {
+      banner('此浏览器不支持定位功能。');
+      return;
+    }
+    if (!window.isSecureContext) {
+      banner('页面不是 HTTPS，浏览器会拒绝定位。请通过 HTTPS 或 localhost 打开。');
+    }
+    if (geolocationWatchId !== null) navigator.geolocation.clearWatch(geolocationWatchId);
+    geolocationWatchId = navigator.geolocation.watchPosition(onPosition, onGeoError, {
+      enableHighAccuracy: true,
+      maximumAge: 3000,
+      timeout: 15000
+    });
+  }
+
+  /* ============================ 初始化 ============================ */
+  function init() {
+    loadDex();
+    updateDexBadge();
+
+    map = L.map('map', {
+      zoomControl: false,
+      attributionControl: true,
+      preferCanvas: true
+    }).setView([39.9042, 116.4074], 16); // 默认中心，定位到达后覆盖
+
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+
+    map.on('moveend', () => { if (meLatLng) refreshPets(); });
+
+    document.getElementById('btnDex').addEventListener('click', () => {
+      renderDex();
+      document.getElementById('dexModal').classList.add('open');
+    });
+    document.getElementById('btnCloseDex').addEventListener('click', () => {
+      document.getElementById('dexModal').classList.remove('open');
+    });
+    document.getElementById('dexModal').addEventListener('click', (e) => {
+      if (e.target.id === 'dexModal') e.target.classList.remove('open');
+    });
+    document.getElementById('locateBtn').addEventListener('click', () => {
+      startGeolocation();
+      if (meLatLng) map.setView(meLatLng, Math.max(map.getZoom(), 17));
+      toast('正在定位…', 'warn');
+    });
+
+    startGeolocation();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>
