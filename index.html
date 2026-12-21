@@ -3,31 +3,43 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect width='8' height='8' fill='%230b1020'/%3E%3Crect x='2' y='2' width='4' height='4' fill='%23fbbf24'/%3E%3C/svg%3E">
 <title>像素宠物 · LBS</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
       integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html, body { height:100%; overflow:hidden; font-family:-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif; }
-  #map { position:absolute; inset:0; background:#1b2430; }
+  html, body { height:100%; overflow:hidden; font-family:-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif; background:#0b1020; }
+  #map { position:absolute; inset:0; background:#0b1020; }
+
+  /* 像素化后的瓦片/覆盖层都不许平滑 */
+  .leaflet-container { background:#0b1020; image-rendering:pixelated; }
+  .gb-filter .leaflet-tile { filter:url(#nightgb); }
+  .fx-overlay { position:absolute; left:0; top:0; pointer-events:none; image-rendering:pixelated; }
 
   .hud-top {
     position:absolute; top:0; left:0; right:0; z-index:1000;
     display:flex; gap:8px; align-items:center; padding:10px 12px;
     padding-top:calc(10px + env(safe-area-inset-top));
-    background:linear-gradient(180deg, rgba(8,12,20,.85), rgba(8,12,20,0));
+    background:linear-gradient(180deg, rgba(5,7,15,.92), rgba(5,7,15,0));
   }
   .hud-title { color:#eaf1ff; font-weight:700; font-size:15px; letter-spacing:.5px; text-shadow:0 2px 6px #000; }
   .hud-title small { font-weight:400; opacity:.65; font-size:11px; margin-left:6px; }
+  .hud-pill {
+    display:inline-flex; align-items:center; gap:5px; padding:5px 9px; border-radius:8px;
+    font-size:11px; font-weight:700; letter-spacing:.5px; color:#dbe7ff;
+    font-family:"Courier New",ui-monospace,monospace;
+    background:rgba(11,16,32,.86); border:1px solid rgba(143,169,214,.4);
+  }
+  .hud-pill .dot { width:8px; height:8px; border-radius:2px; background:#6b7fa8; box-shadow:0 0 6px currentColor; }
   .spacer { flex:1; }
   .btn {
-    pointer-events:auto; border:1px solid rgba(255,255,255,.18);
-    background:rgba(16,22,34,.82); color:#eaf1ff; border-radius:10px;
+    pointer-events:auto; border:1px solid rgba(143,169,214,.32);
+    background:rgba(16,22,34,.9); color:#eaf1ff; border-radius:10px;
     padding:8px 12px; font-size:13px; font-weight:600; backdrop-filter:blur(6px); cursor:pointer;
   }
   .btn:active { transform:scale(.96); }
-  .btn.primary { background:linear-gradient(180deg,#3b82f6,#2563eb); border-color:#60a5fa; }
-  .btn.danger { background:linear-gradient(180deg,#ef4444,#b91c1c); border-color:#f87171; }
+  .btn.primary { background:linear-gradient(180deg,#3b82f6,#1d4ed8); border-color:#60a5fa; }
   .btn.small { padding:5px 9px; font-size:11px; border-radius:8px; }
   .badge { font-variant-numeric:tabular-nums; }
 
@@ -39,52 +51,51 @@
 
   .hud-bottom {
     position:absolute; left:0; right:0; bottom:0; z-index:1000;
-    background:rgba(8,12,20,.9); backdrop-filter:blur(10px);
-    border-top:1px solid rgba(255,255,255,.1);
+    background:rgba(5,7,15,.92); backdrop-filter:blur(10px);
+    border-top:1px solid rgba(143,169,214,.18);
     padding:10px 12px calc(10px + env(safe-area-inset-bottom));
     border-radius:16px 16px 0 0;
   }
   .bottom-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; }
   .bottom-head h3 { color:#eaf1ff; font-size:13px; font-weight:700; }
-  .bottom-head span { color:#8aa0c0; font-size:11px; }
+  .bottom-head span { color:#8fa9d6; font-size:11px; }
   #nearbyList { display:flex; gap:8px; overflow-x:auto; padding-bottom:2px; scrollbar-width:none; }
   #nearbyList::-webkit-scrollbar { display:none; }
   .pet-card {
     flex:0 0 auto; display:flex; align-items:center; gap:8px;
-    background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1);
+    background:rgba(143,169,214,.08); border:1px solid rgba(143,169,214,.2);
     border-radius:10px; padding:6px 10px; cursor:pointer;
   }
   .pet-card img { width:32px; height:32px; image-rendering:pixelated; }
   .pet-card .meta { display:flex; flex-direction:column; line-height:1.25; }
   .pet-card .name { color:#eaf1ff; font-size:12px; font-weight:600; }
-  .pet-card .dist { color:#8aa0c0; font-size:11px; font-variant-numeric:tabular-nums; }
-  .pet-card .caught { color:#4ade80; font-size:10px; }
+  .pet-card .dist { color:#8fa9d6; font-size:11px; font-variant-numeric:tabular-nums; }
 
   .type-tag { display:inline-block; font-size:9px; font-weight:700; padding:1px 5px; border-radius:5px; color:#fff; vertical-align:middle; margin-left:4px; }
-  .t-fire{background:#c2410c} .t-water{background:#0369a1} .t-grass{background:#15803d}
-  .t-electric{background:#a16207} .t-rock{background:#4b5563} .t-ghost{background:#6d28d9}
+  .t-metal{background:#a16207} .t-wood{background:#15803d} .t-water{background:#0369a1}
+  .t-fire{background:#b91c1c} .t-earth{background:#8a5a20}
 
   .modal {
     position:absolute; inset:0; z-index:2000; display:none;
-    background:rgba(4,7,12,.72); backdrop-filter:blur(3px);
+    background:rgba(3,5,10,.78); backdrop-filter:blur(3px);
     align-items:center; justify-content:center; padding:14px;
   }
   .modal.open { display:flex; }
   .sheet {
     width:100%; max-width:440px; max-height:86vh; overflow:auto;
-    background:#101724; border:1px solid rgba(255,255,255,.12);
+    background:#0e1424; border:1px solid rgba(143,169,214,.24);
     border-radius:16px; padding:16px;
   }
   .sheet h2 { color:#eaf1ff; font-size:16px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; }
   .dex-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(88px,1fr)); gap:10px; }
-  .dex-item { background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08); border-radius:10px; padding:10px 6px; text-align:center; }
+  .dex-item { background:rgba(143,169,214,.07); border:1px solid rgba(143,169,214,.16); border-radius:10px; padding:10px 6px; text-align:center; }
   .dex-item img { width:48px; height:48px; image-rendering:pixelated; }
   .dex-item.locked img { filter:brightness(0) opacity(.35); }
   .dex-item .dn { color:#eaf1ff; font-size:11px; margin-top:4px; }
-  .dex-item .dc { color:#8aa0c0; font-size:10px; }
+  .dex-item .dc { color:#8fa9d6; font-size:10px; }
 
-  .pet-row { display:flex; align-items:center; gap:10px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08); border-radius:10px; padding:8px 10px; margin-bottom:8px; }
-  .pet-row.active { border-color:#60a5fa; background:rgba(59,130,246,.15); }
+  .pet-row { display:flex; align-items:center; gap:10px; background:rgba(143,169,214,.07); border:1px solid rgba(143,169,214,.16); border-radius:10px; padding:8px 10px; margin-bottom:8px; }
+  .pet-row.active { border-color:#60a5fa; background:rgba(59,130,246,.16); }
   .pet-row img { width:44px; height:44px; image-rendering:pixelated; }
   .pet-row .info { flex:1; line-height:1.4; }
   .pet-row .pname { color:#eaf1ff; font-size:13px; font-weight:700; }
@@ -92,10 +103,9 @@
   .expbar { height:5px; background:rgba(255,255,255,.12); border-radius:4px; overflow:hidden; margin-top:4px; }
   .expbar > i { display:block; height:100%; background:linear-gradient(90deg,#34d399,#22d3ee); }
 
-  /* 对战 */
   .battle-sheet { max-width:460px; }
   .battle-arena { display:flex; gap:10px; align-items:stretch; margin-bottom:12px; }
-  .fighter { flex:1; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1); border-radius:12px; padding:10px; text-align:center; }
+  .fighter { flex:1; background:rgba(143,169,214,.07); border:1px solid rgba(143,169,214,.18); border-radius:12px; padding:10px; text-align:center; }
   .fighter img { width:64px; height:64px; image-rendering:pixelated; }
   .fighter .fname { color:#eaf1ff; font-size:12px; font-weight:700; }
   .fighter .flv { color:#9fb4d4; font-size:11px; }
@@ -103,7 +113,7 @@
   .hpbar > i { display:block; height:100%; background:linear-gradient(90deg,#22c55e,#84cc16); transition:width .25s; }
   .hpbar.low > i { background:linear-gradient(90deg,#ef4444,#f97316); }
   .hptext { color:#cbd5e1; font-size:10px; margin-top:3px; font-variant-numeric:tabular-nums; }
-  .battle-log { background:rgba(0,0,0,.28); border-radius:10px; padding:10px; height:140px; overflow:auto; color:#cbd5e1; font-size:12px; line-height:1.6; }
+  .battle-log { background:rgba(0,0,0,.35); border-radius:10px; padding:10px; height:140px; overflow:auto; color:#cbd5e1; font-size:12px; line-height:1.6; }
   .battle-log div { margin-bottom:2px; }
   .battle-actions { display:flex; gap:8px; margin-top:12px; }
   .battle-actions .btn { flex:1; padding:12px 0; font-size:14px; }
@@ -111,9 +121,9 @@
   .mult-weak { color:#f87171; font-weight:700; }
 
   #toast {
-    position:absolute; left:50%; top:72px; transform:translateX(-50%) translateY(-12px);
+    position:absolute; left:50%; top:78px; transform:translateX(-50%) translateY(-12px);
     z-index:3000; padding:9px 18px; border-radius:999px; font-size:13px; font-weight:600;
-    background:rgba(16,22,34,.95); border:1px solid rgba(255,255,255,.16); color:#eaf1ff;
+    background:rgba(11,16,32,.96); border:1px solid rgba(143,169,214,.3); color:#eaf1ff;
     opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; white-space:nowrap;
   }
   #toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
@@ -124,13 +134,31 @@
   #banner {
     position:absolute; left:50%; top:52px; transform:translateX(-50%);
     z-index:1500; max-width:92%; display:none;
-    background:rgba(120,53,15,.92); border:1px solid #f59e0b; color:#fde68a;
+    background:rgba(120,53,15,.94); border:1px solid #f59e0b; color:#fde68a;
     padding:8px 14px; border-radius:10px; font-size:12px; line-height:1.5; text-align:center;
   }
+
   .marker-pet { background:none; border:none; }
-  .marker-pet img { width:44px; height:44px; image-rendering:pixelated; filter:drop-shadow(0 3px 3px rgba(0,0,0,.55)); }
+  .marker-pet img { width:44px; height:44px; image-rendering:pixelated; filter:drop-shadow(0 3px 3px rgba(0,0,0,.7)); }
   .marker-me { background:none; border:none; }
   .marker-me img { width:26px; height:26px; image-rendering:pixelated; }
+  .marker-poi { background:none; border:none; }
+  .marker-poi img { width:100%; height:100%; image-rendering:pixelated; filter:drop-shadow(0 2px 3px rgba(0,0,0,.8)); }
+
+  /* 弹窗压过 HUD，避免靠近屏幕上沿的道馆/补给站 popup 被 HUD 盖住 */
+  .leaflet-pane.leaflet-popup-pane { z-index:1200; }
+  .leaflet-popup-content-wrapper, .leaflet-popup-tip { background:#0e1424; color:#eaf1ff; }
+  .leaflet-popup-content { font-size:12px; line-height:1.5; margin:10px 12px; }
+  .leaflet-popup-content b { color:#fbbf24; }
+  .leaflet-container a.leaflet-popup-close-button { color:#8fa9d6; }
+  .leaflet-control-attribution { background:rgba(5,7,15,.7) !important; color:#6b7fa8 !important; font-size:9px; }
+  .leaflet-control-attribution a { color:#8fa9d6 !important; }
+
+  @media (max-width:440px) {
+    .hud-title small { display:none; }
+    .hud-pill { font-size:10px; padding:4px 6px; }
+    .btn { padding:7px 9px; font-size:12px; }
+  }
 </style>
 </head>
 <body>
@@ -139,6 +167,8 @@
 
 <div class="hud-top">
   <div class="hud-title">像素宠物<small>LBS</small></div>
+  <div class="hud-pill" id="domainPill"><i class="dot" id="domainDot"></i><span id="domainName">灵域</span></div>
+  <div class="hud-pill" id="explorePill">探索 0%</div>
   <div class="spacer"></div>
   <button class="btn" id="btnPets">宠物 <span class="badge" id="petCount">0</span></button>
   <button class="btn" id="btnDex">图鉴 <span class="badge" id="dexCount">0/0</span></button>
@@ -203,168 +233,326 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
+/* Leaflet CDN 兜底：unpkg 挂了就换 jsdelivr（fallback 不带 integrity） */
+if (!window.L) {
+  document.write('<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"><\/script>');
+}
+</script>
+<script>
 (function () {
   'use strict';
 
-  /* ============================ 配置表 ============================ */
+  /* ======================================================================
+     1. 配置表
+     ====================================================================== */
   const CONFIG = {
-    GRID_DEG: 0.002,          // 网格边长(度) ≈ 220m
-    SPAWN_RADIUS_M: 600,      // 刷新半径(米)
-    SPAWN_CHANCE: 0.42,       // 每格刷宠概率
-    CELL_COOLDOWN_MS: 30000,  // 捕捉失败后该格冷却
-    STORAGE_KEY: 'pixel_pet_state_v2',
+    /* 底图：高德免 key 直链（实测带 Access-Control-Allow-Origin: *，可 getImageData） */
+    TILE: {
+      kind: 'amap',
+      url: 'https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}',
+      subdomains: '1234',
+      attribution: '© 高德地图 AutoNavi',
+      coord: 'gcj02'          // 高德瓦片是 GCJ-02，GPS(WGS-84) 标记必须先转换
+    },
+    /* OSM 备选（换源时把 TILE 整体换成这个，coord 用 wgs84 就不做转换） */
+    TILE_OSM: {
+      kind: 'osm',
+      url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+      subdomains: 'abc',
+      attribution: '© OpenStreetMap contributors',
+      coord: 'wgs84'
+    },
+    COORD: { gcj02: true },   // 是否把 GPS 坐标转成底图坐标系
+    PIXEL_BLOCK: 4,           // 256 瓦片 → 64×64 → 4×4 像素块
+    ZOOM_MIN: 15, ZOOM_MAX: 18,
+
+    GRID_DEG: 0.002,          // 刷宠网格 ≈ 220m
+    SPAWN_RADIUS_M: 200,      // 宠物只出现在玩家 200m 内
+    CATCH_RADIUS_M: 200,      // 超过 200m 不能抓
+    SPAWN_CHANCE: 0.5,
+    CELL_COOLDOWN_MS: 30000,
+
+    DOMAIN_GRID_DEG: 0.01,    // 五行灵域 ≈ 1.1km 粗网格
+    DOMAIN_WEIGHT_MAIN: 0.7,  // 主导属性权重
+    DOMAIN_WEIGHT_OTHER: 0.075,
+
+    FOG_GRID_DEG: 0.003,      // 迷雾 ≈ 330m 粗网格
+    REVEAL_RADIUS_M: 260,     // 走到哪点亮到哪
+    DEMO_REVEAL_M: 700,       // 仅 localhost/file 演示定位时预点亮，方便截图
+
+    STOP_GRID_DEG: 0.005,     // 补给站 ≈ 500m
+    STOP_CHANCE: 0.3,
+    GYM_GRID_DEG: 0.02,       // 道馆 ≈ 2.2km
+    GYM_CHANCE: 0.45,
+
+    STORAGE_KEY: 'pixel_pet_state_v3',
     OLD_DEX_KEY: 'pixel_pet_dex_v1',
+    OLD_STATE_KEY: 'pixel_pet_state_v2',
+
     EVOLVE_LEVEL: 6,
     GROWTH_PER_LEVEL: 0.18,
     EXP_BASE: 40,
     EXP_PER_LEVEL: 30,
     BATTLE_EXP_BASE: 20,
     BATTLE_EXP_PER_LEVEL: 10,
-    // 属性相克：STRONG[攻方属性] = 被克制的守方属性数组
+
+    DEMO_LATLNG: [39.9042, 116.4074],
+
+    /* 五行相克：STRONG[攻方] = 被克制的守方 */
     STRONG: {
-      fire:     ['grass'],
-      water:    ['fire'],
-      grass:    ['water', 'rock'],
-      electric: ['water', 'ghost'],
-      rock:     ['fire', 'electric'],
-      ghost:    ['grass', 'electric']
+      metal: ['wood'],
+      wood:  ['earth'],
+      earth: ['water'],
+      water: ['fire'],
+      fire:  ['metal']
     },
-    TYPE_NAMES: { fire:'火', water:'水', grass:'草', electric:'电', rock:'岩', ghost:'幽' },
-    // 12 种（6 基础 + 6 进化），base=true 为初始可捕捉形态
-    SPECIES: [
-      { id:'flame', name:'火苗兔', type:'fire', base:true, chance:0.62, shape:'blob',
-        palette:{ '1':'#7c2d12','2':'#f97316','3':'#fdba74','4':'#ffffff','5':'#fecaca' },
-        stats:{ hp:40, atk:12, def:6 }, evolveTo:'flame2' },
-      { id:'flame2', name:'炎焰兔', type:'fire', base:false, chance:0.3, shape:'horn',
-        palette:{ '1':'#7c2d12','2':'#ea580c','3':'#fbbf24','4':'#ffffff','5':'#fde047' },
-        stats:{ hp:70, atk:22, def:11 } },
-
-      { id:'aqua', name:'水泡泡', type:'water', base:true, chance:0.72, shape:'blob',
-        palette:{ '1':'#0c4a6e','2':'#38bdf8','3':'#bae6fd','4':'#ffffff','5':'#bae6fd' },
-        stats:{ hp:42, atk:11, def:7 }, evolveTo:'aqua2' },
-      { id:'aqua2', name:'水泡龙', type:'water', base:false, chance:0.3, shape:'horn',
-        palette:{ '1':'#0c4a6e','2':'#0284c7','3':'#7dd3fc','4':'#ffffff','5':'#e0f2fe' },
-        stats:{ hp:74, atk:20, def:12 } },
-
-      { id:'leaf', name:'叶芽怪', type:'grass', base:true, chance:0.70, shape:'ears',
-        palette:{ '1':'#14532d','2':'#4ade80','3':'#bbf7d0','4':'#ffffff','5':'#fef08a' },
-        stats:{ hp:44, atk:10, def:8 }, evolveTo:'leaf2' },
-      { id:'leaf2', name:'叶灵兽', type:'grass', base:false, chance:0.3, shape:'horn',
-        palette:{ '1':'#14532d','2':'#22c55e','3':'#86efac','4':'#ffffff','5':'#fde68a' },
-        stats:{ hp:78, atk:19, def:14 } },
-
-      { id:'spark', name:'电光鼠', type:'electric', base:true, chance:0.55, shape:'ears',
-        palette:{ '1':'#712cf9','2':'#facc15','3':'#fef9c3','4':'#ffffff','5':'#f9a8d4' },
-        stats:{ hp:38, atk:13, def:5 }, evolveTo:'spark2' },
-      { id:'spark2', name:'雷光兽', type:'electric', base:false, chance:0.28, shape:'horn',
-        palette:{ '1':'#4c1d95','2':'#eab308','3':'#fef08a','4':'#ffffff','5':'#f472b6' },
-        stats:{ hp:68, atk:24, def:9 } },
-
-      { id:'stone', name:'岩石龟', type:'rock', base:true, chance:0.85, shape:'blob',
-        palette:{ '1':'#1f2937','2':'#9ca3af','3':'#e5e7eb','4':'#ffffff','5':'#6b7280' },
-        stats:{ hp:50, atk:9, def:12 }, evolveTo:'stone2' },
-      { id:'stone2', name:'岩甲龟', type:'rock', base:false, chance:0.32, shape:'horn',
-        palette:{ '1':'#111827','2':'#6b7280','3':'#d1d5db','4':'#ffffff','5':'#9ca3af' },
-        stats:{ hp:88, atk:17, def:22 } },
-
-      { id:'ghost', name:'幽魂', type:'ghost', base:true, chance:0.40, shape:'ears',
-        palette:{ '1':'#3b0764','2':'#a855f7','3':'#e9d5ff','4':'#ffffff','5':'#f0abfc' },
-        stats:{ hp:36, atk:14, def:4 }, evolveTo:'ghost2' },
-      { id:'ghost2', name:'幽冥兽', type:'ghost', base:false, chance:0.22, shape:'horn',
-        palette:{ '1':'#2e1065','2':'#7c3aed','3':'#c4b5fd','4':'#ffffff','5':'#e879f9' },
-        stats:{ hp:64, atk:26, def:8 } }
-    ]
+    TYPE_NAMES: { metal: '金', wood: '木', water: '水', fire: '火', earth: '土' }
   };
+
+  /* ======================================================================
+     2. 精灵数据（来自 art/sprites.json，构建时内嵌，运行时不 fetch）
+     ====================================================================== */
+  const SPRITE_DATA = [{"id":"metal","name":"金甲兽","element":"金","palette":{"1":"#1f2937","2":"#94a3b8","3":"#e2e8f0","4":"#ffffff","5":"#fbbf24"},"grid":["................................","........111..........1111.......","........131...1111..11331.......","........1311..1331..13211.......","........1331111551111221........","........1323333223333221........","........1322222222222221........","........1312222222222221........","........1113222222222121........",".........132222222222211........",".........13244422244421.........",".........13241122241121.........",".........13241122241121.........",".........11322222222211.........","..........132222222221..........","..........132222122221..........",".......1111132111112111111......",".......1555532222222155551......",".......1555522222222255551......",".......1555522222222255551......",".......1322122522252212221......","......113221222525222122211.....","......132222222252222222231.....","......132222222222222222221.....","......111111322222222111111.....","......132222222222221222221.....","......132122222212222221221.....","......111111322212222111111.....","...........13222122221..........","...........11111111111..........","................................","................................"]},{"id":"wood","name":"木芽灵","element":"木","palette":{"1":"#14532d","2":"#4ade80","3":"#bbf7d0","4":"#ffffff","5":"#facc15"},"grid":["................................","..........1111....1111..........","........111331.1111331111.......","........133331.1333333311.......",".......1113221.133352331........","......11312221.15555222111......","......13312221.12112222131......","......13231211.12111221331......","......1322111..121.1121321......","......13221....121..121221......","......13211111112111111221......","......11111133332222111111......",".........11323332222211.........",".........13222222222221.........","........1132222222222211........","........1324442222444221........","........1324112222411221.11111..","........1324112222411221.133311.","........1322222222222221.133331.","........1322222222222221.115531.","........13222212221222211112111.","........132222211122222113221...","........132222222222222113221...","........113222222222221122221...",".........13222222222221211111...",".........1132222222221111.......",".........12222222222221.........",".........12222111122221.........",".........122221..122221.........",".........111111..111111.........","................................","................................"]},{"id":"water","name":"水泡鱼","element":"水","palette":{"1":"#0c4a6e","2":"#38bdf8","3":"#bae6fd","4":"#ffffff","5":"#67e8f9"},"grid":["................................","..........................1111..","..........................1551..",".......................1111551..","......................11551111..","......................155551....","......................155551....","...............111....115511....","..............1131.....1111.....",".............113311.............","...........11133531........111..",".........11133355311.....11131..",".......111333322223111..113331..","......113333222222333111133351..","......133322222222233313332551..",".....1132222222222222333322551..",".....1322444222244422232222551..",".....1322411222241122222222551..",".....1322411222241122222222551..",".....1322222222222222222222551..",".....1322222222222222222222551..",".....1322221222212222225552551..",".....1132222111122222211155551..","......13222222222222221.111151..","......13555222222222211....111..","......1355222222222111..........","......11311122222111............",".......111.1111111..............","................................","................................","................................","................................"]},{"id":"fire","name":"火兔","element":"火","palette":{"1":"#7c2d12","2":"#f97316","3":"#fdba74","4":"#ffffff","5":"#fde047"},"grid":["................................","..........1111....1111..........",".........11331....13311.........","........1133311..1133311........","........1332231..1322331........","........1325231..1325231........",".......11325221..12252211.......",".......13255221..12255231.......",".......13255221..12255231.......",".......13255211..11255221.......",".......1325221111.1225221.......",".......132522113111225221.......",".......113222233332122211.......","........1322223233222221........",".......11322222222222211........",".......13222222222222221........",".......13222222222222221........",".......13244422224442221........",".......13241122224112221........",".......13241122224112221........",".......13222222222222221........",".......13222222212222221.111111.",".......132222211122222211131131.",".......113222222222222111311311.","........1132222222222111131331..",".........111322222211111353311..",".........12222131122221235551...",".........12222111122221355511...",".........122221..12222111111....",".........111111..111111.........","................................","................................"]},{"id":"earth","name":"土壳龟","element":"土","palette":{"1":"#3b2a16","2":"#b07d3f","3":"#e8cfa4","4":"#ffffff","5":"#7fa64a"},"grid":["................................","................................","................................","................................","................................","................................","................................","................................","..........11111111111...........",".........11313333333111.........",".......111321222222213111.......",".......133221222225212331.......",".......132221222222212221.......",".....1111111111111111111111.....",".....1322222122222221222231.....",".....1322222125222221222221.....",".....1322222122222221222221.....",".....13222221222222212222211....","..111132222222222222222222311...",".11333222522222222222222522311..",".13442222211111111111111111231..",".134422222121.......1222211211..",".134122222121.......122221111...",".132222222121.......122221......",".111122222121.......122221......","..13222221111.......111111......","..11111111......................","................................","................................","................................","................................","................................"]}];
+
+  /* 五行属性数值 / 捕捉难度 */
+  const ELEMENT_STATS = {
+    metal: { stats: { hp: 48, atk: 13, def: 14 }, chance: 0.55 },
+    wood:  { stats: { hp: 46, atk: 12, def: 9  }, chance: 0.68 },
+    water: { stats: { hp: 44, atk: 11, def: 8  }, chance: 0.70 },
+    fire:  { stats: { hp: 42, atk: 15, def: 7  }, chance: 0.60 },
+    earth: { stats: { hp: 54, atk: 9,  def: 16 }, chance: 0.80 }
+  };
+
+  /* 五行灵域：id 与精灵 type 对齐，颜色跟深色 UI 一致 */
+  const ELEMENTS = [
+    { id: 'metal', name: '金', color: '#d8a53a' },
+    { id: 'wood',  name: '木', color: '#2a7a45' },
+    { id: 'water', name: '水', color: '#2b7fa8' },
+    { id: 'fire',  name: '火', color: '#ef4444' },
+    { id: 'earth', name: '土', color: '#b07d3f' }
+  ];
+  const ELEMENT_BY_ID = {};
+  ELEMENTS.forEach(e => { ELEMENT_BY_ID[e.id] = e; });
+
+  CONFIG.SPECIES = SPRITE_DATA.map(s => {
+    const el = s.id;                        // sprites.json 的 id 就是五行 id
+    const es = ELEMENT_STATS[el] || ELEMENT_STATS.earth;
+    return {
+      id: el,
+      name: s.name,
+      type: el,
+      base: true,
+      chance: es.chance,
+      stats: es.stats,
+      grid: s.grid,
+      palette: s.palette
+    };
+  });
   const SPECIES_BY_ID = {};
   CONFIG.SPECIES.forEach(s => { SPECIES_BY_ID[s.id] = s; });
-  const BASE_SPECIES = CONFIG.SPECIES.filter(s => s.base);
+  const BASE_SPECIES = CONFIG.SPECIES.slice();
 
-  /* ============================ 像素精灵 ============================ */
-  const SHAPES = {
-    blob: [
-      '............',
-      '..11111111..',
-      '.1222222221.',
-      '.1222222221.',
-      '.1241221421.',
-      '.1222222221.',
-      '.1222522221.',
-      '.1222222221.',
-      '.1222222221.',
-      '.1222222221.',
-      '.1111111111.',
-      '............'
-    ],
-    ears: [
-      '............',
-      '..11....11..',
-      '.1221..1221.',
-      '.1221111221.',
-      '.1222222221.',
-      '.1241221421.',
-      '.1222222221.',
-      '.1222522221.',
-      '.1222222221.',
-      '.1222222221.',
-      '.1111111111.',
-      '............'
-    ],
-    horn: [
-      '.....11.....',
-      '....1221....',
-      '..11122111..',
-      '.1222222221.',
-      '.1241221421.',
-      '.1222222221.',
-      '.1222522221.',
-      '.1222222221.',
-      '.1222222221.',
-      '.1222222221.',
-      '.1111111111.',
-      '............'
-    ]
+  /* ======================================================================
+     3. 16 色「暗夜霓虹」调色盘 + 像素化滤镜
+        （调色盘映射思路参考 sirlisko/leaflet-gameboy 的离散表做法，MIT）
+     ====================================================================== */
+  const PAL = {
+    VOID:        [5, 7, 15],        // #05070f
+    LAND:        [11, 16, 32],      // #0b1020 大地底色
+    BLOCK:       [19, 27, 47],      // #131b2f 街区
+    LAND_MID:    [26, 37, 66],      // #1a2542
+    LAND_HIGH:   [38, 51, 90],      // #26335a
+    ROAD_DIM:    [107, 127, 168],   // #6b7fa8 次级路网
+    ROAD:        [143, 169, 214],   // #8fa9d6 主干路网
+    INK:         [219, 231, 255],   // #dbe7ff 文字/最亮线
+    WATER_DEEP:  [10, 42, 68],      // #0a2a44
+    WATER_MID:   [18, 63, 99],      // #123f63
+    WATER_LIGHT: [43, 127, 168],    // #2b7fa8
+    GREEN_DEEP:  [16, 50, 31],      // #10321f
+    GREEN:       [27, 92, 52],      // #1b5c34
+    GREEN_LIGHT: [42, 122, 69],     // #2a7a45
+    GOLD_DIM:    [138, 100, 32],    // #8a6420
+    GOLD:        [216, 165, 58]     // #d8a53a 金色主干道
   };
+  const PAL_LIST = Object.keys(PAL).map(k => PAL[k]);   // 16 色
 
-  const spriteCache = {};
-  function spriteDataURL(sp) {
-    if (spriteCache[sp.id]) return spriteCache[sp.id];
-    const N = 12, SCALE = 4;
-    const cv = document.createElement('canvas');
-    cv.width = N * SCALE; cv.height = N * SCALE;
-    const ctx = cv.getContext('2d');
-    const rows = SHAPES[sp.shape] || SHAPES.blob;
-    for (let y = 0; y < N; y++) {
-      const row = rows[y] || '';
-      for (let x = 0; x < N; x++) {
-        const ch = row[x];
-        if (!ch || ch === '.' || ch === ' ') continue;
-        ctx.fillStyle = sp.palette[ch] || '#ff00ff';
-        ctx.fillRect(x * SCALE, y * SCALE, SCALE, SCALE);
-      }
+  /* 单像素 → 调色盘：先按「是否有明显色相」分流，再按亮度分档 */
+  function quantize(r, g, b) {
+    const mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
+    const mn = r < g ? (r < b ? r : b) : (g < b ? g : b);
+    const d = mx - mn;
+    const l = (mx + mn) / 510;
+    if (d >= 22 && l < 0.94) {
+      let h;
+      if (mx === r) h = 60 * (((g - b) / d) % 6);
+      else if (mx === g) h = 60 * ((b - r) / d + 2);
+      else h = 60 * ((r - g) / d + 4);
+      if (h < 0) h += 360;
+      if (h >= 165 && h < 275) return l > 0.88 ? PAL.WATER_LIGHT : (l > 0.5 ? PAL.WATER_MID : PAL.WATER_DEEP);
+      if (h >= 75 && h < 165)  return l > 0.74 ? PAL.GREEN_LIGHT : (l > 0.6 ? PAL.GREEN : PAL.GREEN_DEEP);
+      if (h >= 30 && h < 75)   return l > 0.72 ? PAL.GOLD : PAL.GOLD_DIM;
+      return PAL.LAND_HIGH;
     }
-    const url = cv.toDataURL();
-    spriteCache[sp.id] = url;
-    return url;
+    /* 近灰：城市底图 90% 像素挤在 0.9~1.0，用窄阈值分路网/街区/底色；
+       低亮度（文字、描边）反向提亮，做出霓虹字效果 */
+    if (l >= 0.985) return PAL.ROAD;
+    if (l >= 0.95)  return PAL.LAND;
+    if (l >= 0.90)  return PAL.BLOCK;
+    if (l >= 0.78)  return PAL.LAND_MID;
+    if (l >= 0.60)  return PAL.LAND_HIGH;
+    if (l >= 0.42)  return PAL.ROAD_DIM;
+    if (l >= 0.22)  return PAL.INK;
+    return PAL.VOID;
   }
 
-  const ME_SPRITE = (function () {
-    const N = 8, SCALE = 4;
-    const cv = document.createElement('canvas');
-    cv.width = N * SCALE; cv.height = N * SCALE;
-    const ctx = cv.getContext('2d');
-    const pts = [
-      '..1111..', '.144441.', '.144441.', '.144441.',
-      '.144441.', '.144441.', '.155551.', '..1111..'
-    ];
-    const pal = { '1':'#1d4ed8', '4':'#93c5fd', '5':'#3b82f6' };
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-      const ch = pts[y][x]; if (ch === '.') continue;
-      ctx.fillStyle = pal[ch]; ctx.fillRect(x * SCALE, y * SCALE, SCALE, SCALE);
+  /* 256×256 → 64×64 最近邻 → 逐像素限色 → 4× 放大回 256（真像素块） */
+  function pixelateTile(img) {
+    const N = 256 / CONFIG.PIXEL_BLOCK;
+    const small = document.createElement('canvas');
+    small.width = N; small.height = N;
+    const sctx = small.getContext('2d', { willReadFrequently: true });
+    sctx.imageSmoothingEnabled = false;
+    sctx.drawImage(img, 0, 0, N, N);
+    const id = sctx.getImageData(0, 0, N, N);
+    const d = id.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const c = quantize(d[i], d[i + 1], d[i + 2]);
+      d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2];
     }
-    return cv.toDataURL();
-  })();
+    sctx.putImageData(id, 0, 0);
+    const out = document.createElement('canvas');
+    out.width = 256; out.height = 256;
+    const octx = out.getContext('2d');
+    octx.imageSmoothingEnabled = false;
+    octx.drawImage(small, 0, 0, 256, 256);
+    return out;
+  }
 
-  /* ============================ 确定性哈希 ============================ */
+  /* SVG 兜底滤镜（canvas 被 CORS 污染时用；思路同 leaflet-gameboy） */
+  function buildSvgFilter() {
+    if (document.getElementById('nightgb')) return;
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('width', '0'); svg.setAttribute('height', '0');
+    svg.style.position = 'absolute';
+    const f = document.createElementNS(NS, 'filter');
+    f.setAttribute('id', 'nightgb');
+    f.setAttribute('color-interpolation-filters', 'sRGB');
+    const cm = document.createElementNS(NS, 'feColorMatrix');
+    cm.setAttribute('type', 'matrix');
+    cm.setAttribute('values',
+      '0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0 0 0 1 0');
+    f.appendChild(cm);
+    const ct = document.createElementNS(NS, 'feComponentTransfer');
+    const sorted = PAL_LIST.slice().sort((a, b) =>
+      (0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2]) - (0.2126 * b[0] + 0.7152 * b[1] + 0.0722 * b[2]));
+    ['R', 'G', 'B'].forEach((ch, i) => {
+      const fn = document.createElementNS(NS, 'feFunc' + ch);
+      fn.setAttribute('type', 'discrete');
+      fn.setAttribute('tableValues', sorted.map(c => (c[i] / 255).toFixed(3)).join(' '));
+      ct.appendChild(fn);
+    });
+    f.appendChild(ct);
+    svg.appendChild(f);
+    document.body.appendChild(svg);
+  }
+
+  let filterFallback = false;
+  function enableFilterFallback() {
+    if (filterFallback) return;
+    filterFallback = true;
+    buildSvgFilter();
+    if (map) map.getPane('tilePane').classList.add('gb-filter');
+    console.info('[map] canvas 方案不可用，已退化为 SVG 调色滤镜');
+  }
+
+  /* 自定义瓦片层：加载 → 像素化 → 缓存 */
+  const tileCache = new Map();
+  const TILE_CACHE_MAX = 240;
+
+  const PixelTileLayer = L.TileLayer.extend({
+    createTile: function (coords, done) {
+      const size = this.getTileSize();
+      const tile = document.createElement('canvas');
+      tile.width = size.x; tile.height = size.y;
+      const ctx = tile.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      const key = coords.z + '/' + coords.x + '/' + coords.y;
+      const paint = src => { ctx.drawImage(src, 0, 0, size.x, size.y); done(null, tile); };
+
+      const cached = tileCache.get(key);
+      if (cached) {
+        const im = new Image();
+        im.onload = () => paint(im);
+        im.onerror = () => done(new Error('cache decode'), tile);
+        im.src = cached;
+        return tile;
+      }
+
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = function () {
+        let processed = null;
+        try { processed = pixelateTile(img); } catch (e) { enableFilterFallback(); }
+        if (processed) {
+          if (tileCache.size >= TILE_CACHE_MAX) tileCache.delete(tileCache.keys().next().value);
+          tileCache.set(key, processed.toDataURL());
+          paint(processed);
+        } else {
+          paint(img);
+        }
+      };
+      img.onerror = function (e) { done(e, tile); };
+      img.src = this.getTileUrl(coords);
+      return tile;
+    }
+  });
+
+  /* ======================================================================
+     4. 坐标系：WGS-84 → GCJ-02（wandergis/coordtransform 公开算法）
+     ====================================================================== */
+  const PI = Math.PI, A_CONST = 6378245.0, EE = 0.00669342162296594323;
+  function outOfChina(lat, lng) {
+    return !(lng > 73.66 && lng < 135.05 && lat > 3.86 && lat < 53.55);
+  }
+  function tLat(x, y) {
+    let r = -100.0 + 2.0 * x + 3.0 * y + 0.2 * y * y + 0.1 * x * y + 0.2 * Math.sqrt(Math.abs(x));
+    r += (20.0 * Math.sin(6.0 * x * PI) + 20.0 * Math.sin(2.0 * x * PI)) * 2.0 / 3.0;
+    r += (20.0 * Math.sin(y * PI) + 40.0 * Math.sin(y / 3.0 * PI)) * 2.0 / 3.0;
+    r += (160.0 * Math.sin(y / 12.0 * PI) + 320 * Math.sin(y * PI / 30.0)) * 2.0 / 3.0;
+    return r;
+  }
+  function tLng(x, y) {
+    let r = 300.0 + x + 2.0 * y + 0.1 * x * x + 0.1 * x * y + 0.1 * Math.sqrt(Math.abs(x));
+    r += (20.0 * Math.sin(6.0 * x * PI) + 20.0 * Math.sin(2.0 * x * PI)) * 2.0 / 3.0;
+    r += (20.0 * Math.sin(x * PI) + 40.0 * Math.sin(x / 3.0 * PI)) * 2.0 / 3.0;
+    r += (150.0 * Math.sin(x / 12.0 * PI) + 300.0 * Math.sin(x / 30.0 * PI)) * 2.0 / 3.0;
+    return r;
+  }
+  function wgs84togcj02(lat, lng) {
+    if (outOfChina(lat, lng)) return [lat, lng];
+    let dLat = tLat(lng - 105.0, lat - 35.0);
+    let dLng = tLng(lng - 105.0, lat - 35.0);
+    const radLat = lat / 180.0 * PI;
+    let magic = Math.sin(radLat);
+    magic = 1 - EE * magic * magic;
+    const sqrtMagic = Math.sqrt(magic);
+    dLat = (dLat * 180.0) / ((A_CONST * (1 - EE)) / (magic * sqrtMagic) * PI);
+    dLng = (dLng * 180.0) / (A_CONST / sqrtMagic * Math.cos(radLat) * PI);
+    return [lat + dLat, lng + dLng];
+  }
+  function toMapLatLng(lat, lng) {
+    if (CONFIG.COORD.gcj02) {
+      const p = wgs84togcj02(lat, lng);
+      return L.latLng(p[0], p[1]);
+    }
+    return L.latLng(lat, lng);
+  }
+
+  /* ======================================================================
+     5. 确定性哈希（同一格永远同一结果）
+     ====================================================================== */
   function hash32(gx, gy, salt) {
     let h = Math.imul(gx | 0, 0x27d4eb2d) ^ Math.imul(gy | 0, 0x165667b1) ^ Math.imul(salt | 0, 0x9e3779b1);
     h = Math.imul(h ^ (h >>> 15), 0x85ebca6b);
@@ -373,15 +561,18 @@
   }
   function rand01(gx, gy, salt) { return hash32(gx, gy, salt) / 4294967296; }
 
-  /* ============================ 状态 ============================ */
-  let map, meMarker, meCircle, meLatLng = null;
+  /* ======================================================================
+     6. 状态 / 持久化
+     ====================================================================== */
+  let map, meMarker, meAccCircle, meLatLng = null;
   const petMarkers = new Map();
+  const poiMarkers = [];
   const cellCooldown = new Map();
-  let state = { dex: {}, pets: [], active: null }; // pets: [{uid,sid,level,exp}]
+  let state = { dex: {}, pets: [], active: null, visited: [] };
+  const visitedSet = new Set();
   let geolocationWatchId = null;
   let battle = null;
 
-  /* ============================ 持久化 ============================ */
   function loadState() {
     try {
       const raw = localStorage.getItem(CONFIG.STORAGE_KEY);
@@ -391,32 +582,36 @@
           state.dex = d.dex || {};
           state.pets = Array.isArray(d.pets) ? d.pets : [];
           state.active = d.active || null;
+          state.visited = Array.isArray(d.visited) ? d.visited : [];
         }
       }
-      // 旧版单机图鉴迁移：把抓到的种类转成 1 级宠物
+      /* 老存档（6 属性 12 种）迁移：只保留现在存在的五行物种 */
       if (!state.pets.length) {
-        const old = localStorage.getItem(CONFIG.OLD_DEX_KEY);
+        const old = localStorage.getItem(CONFIG.OLD_STATE_KEY) || localStorage.getItem(CONFIG.OLD_DEX_KEY);
         if (old) {
           const od = JSON.parse(old);
-          if (od && od.types) {
-            Object.keys(od.types).forEach(sid => {
-              if (SPECIES_BY_ID[sid] && od.types[sid] > 0) {
-                const count = Math.min(od.types[sid], 5);
-                for (let i = 0; i < count; i++) state.pets.push(newPet(sid));
-                state.dex[sid] = od.types[sid];
-              }
-            });
-            saveState();
-          }
+          const map0 = (od && od.types) || (od && od.dex) || {};
+          Object.keys(map0).forEach(sid => {
+            if (SPECIES_BY_ID[sid] && map0[sid] > 0) {
+              const count = Math.min(map0[sid], 5);
+              for (let i = 0; i < count; i++) state.pets.push(newPet(sid));
+              state.dex[sid] = map0[sid];
+            }
+          });
+          if (state.pets.length) saveState();
         }
       }
+      state.pets = state.pets.filter(p => SPECIES_BY_ID[p.sid]);
     } catch (e) { /* 损坏数据忽略 */ }
+    state.visited.forEach(k => visitedSet.add(k));
   }
   function saveState() {
     try { localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
   }
 
-  /* ============================ 属性相克 ============================ */
+  /* ======================================================================
+     7. 属性相克 / 成长
+     ====================================================================== */
   function typeMult(atkType, defType) {
     if (!atkType || !defType) return 1;
     if ((CONFIG.STRONG[atkType] || []).indexOf(defType) >= 0) return 1.5;
@@ -427,7 +622,6 @@
     return '<span class="type-tag t-' + t + '">' + (CONFIG.TYPE_NAMES[t] || t) + '</span>';
   }
 
-  /* ============================ 宠物实例 / 成长 ============================ */
   function newPet(sid) {
     return { uid: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), sid: sid, level: 1, exp: 0 };
   }
@@ -464,7 +658,9 @@
     return { evolved: evolved, leveled: leveled };
   }
 
-  /* ============================ 工具 ============================ */
+  /* ======================================================================
+     8. 工具
+     ====================================================================== */
   function haversine(a, b) {
     const R = 6371000, toRad = Math.PI / 180;
     const dLat = (b.lat - a.lat) * toRad;
@@ -476,6 +672,10 @@
   function fmtDist(m) { return m < 1000 ? Math.round(m) + 'm' : (m / 1000).toFixed(2) + 'km'; }
   function cellKey(gx, gy) { return gx + ',' + gy; }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function isLocalHost() {
+    return location.protocol === 'file:' ||
+      /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname);
+  }
 
   const toastEl = document.getElementById('toast');
   let toastTimer = null;
@@ -491,43 +691,363 @@
     el.textContent = msg; el.style.display = 'block';
   }
 
-  /* ============================ 生成宠物 ============================ */
+  /* ======================================================================
+     9. 像素精灵渲染（32×32 字符网格 → canvas dataURL）
+     ====================================================================== */
+  const spriteCache = {};
+  function spriteDataURL(sp) {
+    if (spriteCache[sp.id]) return spriteCache[sp.id];
+    const g = sp.grid, N = g.length, SCALE = 2;
+    const cv = document.createElement('canvas');
+    cv.width = N * SCALE; cv.height = N * SCALE;
+    const ctx = cv.getContext('2d');
+    for (let y = 0; y < N; y++) {
+      const row = g[y] || '';
+      for (let x = 0; x < row.length; x++) {
+        const ch = row[x];
+        if (!ch || ch === '.' || ch === ' ') continue;
+        const col = sp.palette[ch];
+        if (!col) continue;
+        ctx.fillStyle = col;
+        ctx.fillRect(x * SCALE, y * SCALE, SCALE, SCALE);
+      }
+    }
+    spriteCache[sp.id] = cv.toDataURL();
+    return spriteCache[sp.id];
+  }
+
+  /* 玩家自己的小像素人 */
+  const ME_SPRITE = (function () {
+    const N = 8, SCALE = 4;
+    const cv = document.createElement('canvas');
+    cv.width = N * SCALE; cv.height = N * SCALE;
+    const ctx = cv.getContext('2d');
+    const pts = [
+      '..1111..', '.144441.', '.144441.', '.144441.',
+      '.144441.', '.144441.', '.155551.', '..1111..'
+    ];
+    const pal = { '1': '#1d4ed8', '4': '#93c5fd', '5': '#3b82f6' };
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const ch = pts[y][x]; if (ch === '.') continue;
+      ctx.fillStyle = pal[ch]; ctx.fillRect(x * SCALE, y * SCALE, SCALE, SCALE);
+    }
+    return cv.toDataURL();
+  })();
+
+  /* 程序化像素建筑图标（道馆 / 补给站） */
+  function pixelIcon(art, pal, scale) {
+    const rows = art.length, cols = art[0].length;
+    const cv = document.createElement('canvas');
+    cv.width = cols * scale; cv.height = rows * scale;
+    const ctx = cv.getContext('2d');
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      const ch = art[y][x];
+      if (ch === '.' || ch === ' ') continue;
+      ctx.fillStyle = pal[ch] || '#ff00ff';
+      ctx.fillRect(x * scale, y * scale, scale, scale);
+    }
+    return cv.toDataURL();
+  }
+  const STOP_ART = [
+    '................',
+    '................',
+    '......3333......',
+    '.....344443.....',
+    '.....344443.....',
+    '.....344443.....',
+    '......3333......',
+    '.......22.......',
+    '.......22.......',
+    '......1111......',
+    '................'
+  ];
+  const GYM_ART = [
+    '................',
+    '.......55.......',
+    '......5445......',
+    '.....544445.....',
+    '....54444445....',
+    '....22222222....',
+    '....23333332....',
+    '....23222232....',
+    '....23333332....',
+    '....22222222....',
+    '.....111111.....'
+  ];
+  const ICON_STOP = pixelIcon(STOP_ART, { '1': '#0b3d63', '2': '#2b7fa8', '3': '#67e8f9', '4': '#e0f7ff' }, 2);
+  const ICON_GYM = pixelIcon(GYM_ART, { '1': '#2a1030', '2': '#a855f7', '3': '#f0abfc', '4': '#fff7ff', '5': '#fbbf24' }, 2);
+
+  /* ======================================================================
+     10. 五行灵域 / 迷雾 / 网格
+     ====================================================================== */
+  function domainElementOf(gx, gy) {
+    const idx = Math.floor(rand01(gx, gy, 91) * ELEMENTS.length);
+    return ELEMENTS[Math.min(ELEMENTS.length - 1, idx)];
+  }
+  function domainElementAt(ll) {
+    const d = CONFIG.DOMAIN_GRID_DEG;
+    return domainElementOf(Math.floor(ll.lng / d), Math.floor(ll.lat / d));
+  }
+
+  function markVisited(center, radius) {
+    const fg = CONFIG.FOG_GRID_DEG;
+    const R = radius || CONFIG.REVEAL_RADIUS_M;
+    const gx = Math.floor(center.lng / fg), gy = Math.floor(center.lat / fg);
+    const span = Math.ceil(R / (fg * 111320)) + 1;
+    let changed = false;
+    for (let dx = -span; dx <= span; dx++) {
+      for (let dy = -span; dy <= span; dy++) {
+        const c = L.latLng((gy + dy + 0.5) * fg, (gx + dx + 0.5) * fg);
+        if (haversine(center, c) > R) continue;
+        const k = cellKey(gx + dx, gy + dy);
+        if (visitedSet.has(k)) continue;
+        visitedSet.add(k);
+        state.visited.push(k);
+        changed = true;
+      }
+    }
+    if (changed) {
+      if (state.visited.length > 8000) state.visited = state.visited.slice(-8000);
+      saveState();
+    }
+    return changed;
+  }
+
+  /* ======================================================================
+     11. 覆盖层（灵域 + 迷雾 + 200m 圈，一块 canvas 搞定）
+     ====================================================================== */
+  const overlay = { cv: null, ctx: null, pad: 240, dpr: 1, patterns: {} };
+  const BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
+
+  function buildPatterns() {
+    const srcs = ELEMENTS.map(e => ({ id: e.id, color: e.color })).concat([{ id: 'fog', color: '#02030a' }]);
+    srcs.forEach(el => {
+      const c = document.createElement('canvas');
+      c.width = 4; c.height = 4;
+      const cx = c.getContext('2d');
+      cx.fillStyle = el.color;
+      for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) {
+        if (BAYER[y][x] < 8) cx.fillRect(x, y, 1, 1);
+      }
+      overlay.patterns[el.id] = overlay.ctx.createPattern(c, 'repeat');
+    });
+  }
+
+  function ensureOverlay() {
+    if (overlay.cv) return;
+    const cv = document.createElement('canvas');
+    cv.className = 'fx-overlay';
+    map.getPanes().overlayPane.appendChild(cv);
+    overlay.cv = cv;
+    overlay.ctx = cv.getContext('2d', { willReadFrequently: true });
+    buildPatterns();
+    scheduleDraw();
+  }
+
+  let drawPending = false;
+  function scheduleDraw() {
+    if (drawPending) return;
+    drawPending = true;
+    requestAnimationFrame(function () { drawPending = false; drawOverlay(); });
+  }
+
+  function drawOverlay() {
+    const cv = overlay.cv;
+    if (!cv || !map) return;
+    const ctx = overlay.ctx;
+    const size = map.getSize();
+    const PAD = overlay.pad;
+    const dpr = overlay.dpr = Math.min(2, window.devicePixelRatio || 1);
+    const w = size.x + PAD * 2, h = size.y + PAD * 2;
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+      cv.width = Math.round(w * dpr);
+      cv.height = Math.round(h * dpr);
+    }
+    cv.style.width = w + 'px';
+    cv.style.height = h + 'px';
+
+    const bounds = map.getPixelBounds();
+    const tl = bounds.min.subtract(L.point(PAD, PAD));
+    L.DomUtil.setPosition(cv, tl.subtract(map.getPixelOrigin()));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    const z = map.getZoom();
+    const toPx = ll => map.project(ll, z).subtract(tl);
+    const nw = map.containerPointToLatLng(L.point(-PAD, -PAD));
+    const se = map.containerPointToLatLng(L.point(size.x + PAD, size.y + PAD));
+
+    /* --- 11.1 五行灵域 --- */
+    const dg = CONFIG.DOMAIN_GRID_DEG;
+    const dgx0 = Math.floor(nw.lng / dg), dgx1 = Math.floor(se.lng / dg);
+    const dgy0 = Math.floor(se.lat / dg), dgy1 = Math.floor(nw.lat / dg);
+    const domainCells = [];
+    if ((dgx1 - dgx0 + 1) * (dgy1 - dgy0 + 1) < 1200) {
+      for (let gx = dgx0; gx <= dgx1; gx++) {
+        for (let gy = dgy0; gy <= dgy1; gy++) {
+          const el = domainElementOf(gx, gy);
+          const p1 = toPx(L.latLng(gy * dg, gx * dg));
+          const p2 = toPx(L.latLng((gy + 1) * dg, (gx + 1) * dg));
+          const x = Math.min(p1.x, p2.x), y = Math.min(p1.y, p2.y);
+          const cw = Math.abs(p2.x - p1.x), ch = Math.abs(p2.y - p1.y);
+          ctx.globalAlpha = 0.18;
+          ctx.fillStyle = el.color;
+          ctx.fillRect(x, y, cw, ch);
+          /* Bayer 抖动边：只描 5px 边带，中间保持低透明不挡路 */
+          ctx.globalAlpha = 0.75;
+          ctx.fillStyle = overlay.patterns[el.id];
+          const t = 5;
+          ctx.fillRect(x, y, cw, t);
+          ctx.fillRect(x, y + ch - t, cw, t);
+          ctx.fillRect(x, y, t, ch);
+          ctx.fillRect(x + cw - t, y, t, ch);
+          domainCells.push({ el: el, x: x, y: y, w: cw, h: ch });
+        }
+      }
+    }
+    ctx.globalAlpha = 1;
+
+    /* --- 11.2 灵域标签（像素风字体 + 深色底金字） --- */
+    ctx.font = 'bold 11px "Courier New",ui-monospace,monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    let labels = 0;
+    for (const c of domainCells) {
+      if (labels >= 24) break;
+      if (c.w < 96 || c.h < 60) continue;
+      const cx = c.x + c.w / 2, cy = c.y + c.h / 2;
+      if (cx < 0 || cy < 0 || cx > w || cy > h) continue;
+      const txt = ELEMENT_BY_ID[c.el.id].name + '灵域';
+      const tw = ctx.measureText(txt).width;
+      ctx.globalAlpha = 0.78;
+      ctx.fillStyle = '#05070f';
+      ctx.fillRect(cx - tw / 2 - 4, cy - 8, tw + 8, 16);
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = c.el.color;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(cx - tw / 2 - 3.5, cy - 7.5, tw + 7, 15);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillText(txt, cx, cy);
+      labels++;
+    }
+
+    /* --- 11.3 探索迷雾 --- */
+    const fg = CONFIG.FOG_GRID_DEG;
+    const fx0 = Math.floor(nw.lng / fg), fx1 = Math.floor(se.lng / fg);
+    const fy0 = Math.floor(se.lat / fg), fy1 = Math.floor(nw.lat / fg);
+    let total = 0, lit = 0;
+    /* noFog 只给本地验证脚本用，关掉雾层看清灵域色块 */
+    const fogOn = !(window.__mapPoc && window.__mapPoc.noFog);
+    for (let gx = fx0; gx <= fx1; gx++) {
+      for (let gy = fy0; gy <= fy1; gy++) {
+        total++;
+        if (visitedSet.has(cellKey(gx, gy))) { lit++; continue; }
+        if (!fogOn) continue;
+        const p1 = toPx(L.latLng(gy * fg, gx * fg));
+        const p2 = toPx(L.latLng((gy + 1) * fg, (gx + 1) * fg));
+        const x = Math.min(p1.x, p2.x), y = Math.min(p1.y, p2.y);
+        const cw = Math.abs(p2.x - p1.x), ch = Math.abs(p2.y - p1.y);
+        ctx.globalAlpha = 0.74;
+        ctx.fillStyle = '#01020a';
+        ctx.fillRect(x, y, cw, ch);
+        ctx.globalAlpha = 0.5;
+        ctx.fillStyle = overlay.patterns.fog;
+        const t = 6;
+        ctx.fillRect(x, y, cw, t);
+        ctx.fillRect(x, y + ch - t, cw, t);
+        ctx.fillRect(x, y, t, ch);
+        ctx.fillRect(x + cw - t, y, t, ch);
+      }
+    }
+    ctx.globalAlpha = 1;
+    updateExploreHud(total ? Math.round(lit / total * 100) : 0);
+
+    /* --- 11.4 玩家 200m 捕捉圈（点阵虚线） --- */
+    if (meLatLng) {
+      const c = toPx(meLatLng);
+      const north = map.project(L.latLng(meLatLng.lat + CONFIG.CATCH_RADIUS_M / 111320, meLatLng.lng), z);
+      const rpx = Math.abs(north.y - map.project(meLatLng, z).y);
+      ctx.save();
+      ctx.globalAlpha = 0.10;
+      ctx.fillStyle = '#3b82f6';
+      ctx.beginPath(); ctx.arc(c.x, c.y, rpx, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 0.9;
+      ctx.setLineDash([6, 4]);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#60a5fa';
+      ctx.beginPath(); ctx.arc(c.x, c.y, rpx, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  let lastExplore = -1;
+  function updateExploreHud(pct) {
+    if (pct === lastExplore) return;
+    lastExplore = pct;
+    document.getElementById('explorePill').textContent = '探索 ' + pct + '%';
+  }
+
+  /* ======================================================================
+     12. 刷宠（以玩家为中心，200m 内）
+     ====================================================================== */
   function cellToLatLng(gx, gy) {
     const offX = rand01(gx, gy, 11), offY = rand01(gx, gy, 23);
-    return {
-      lat: (gy + 0.15 + offY * 0.7) * CONFIG.GRID_DEG,
-      lng: (gx + 0.15 + offX * 0.7) * CONFIG.GRID_DEG
-    };
+    return L.latLng((gy + 0.15 + offY * 0.7) * CONFIG.GRID_DEG, (gx + 0.15 + offX * 0.7) * CONFIG.GRID_DEG);
   }
-  function speciesForCell(gx, gy) {
-    const idx = Math.floor(rand01(gx, gy, 37) * BASE_SPECIES.length);
-    return BASE_SPECIES[Math.min(BASE_SPECIES.length - 1, idx)];
+
+  /* 按所在灵域加权：主导属性 70%，其余各 7.5% */
+  function speciesForCell(gx, gy, ll) {
+    const el = domainElementAt(ll).id;
+    const r = rand01(gx, gy, 37);
+    let acc = 0;
+    for (const sp of BASE_SPECIES) {
+      acc += (sp.type === el) ? CONFIG.DOMAIN_WEIGHT_MAIN : CONFIG.DOMAIN_WEIGHT_OTHER;
+      if (r < acc) return sp;
+    }
+    return BASE_SPECIES[BASE_SPECIES.length - 1];
   }
 
   function refreshPets() {
-    const center = map.getCenter();
-    const radiusDeg = CONFIG.SPAWN_RADIUS_M / 111320;
-    const gx0 = Math.floor((center.lng - radiusDeg * 1.5) / CONFIG.GRID_DEG);
-    const gx1 = Math.floor((center.lng + radiusDeg * 1.5) / CONFIG.GRID_DEG);
-    const gy0 = Math.floor((center.lat - radiusDeg * 1.5) / CONFIG.GRID_DEG);
-    const gy1 = Math.floor((center.lat + radiusDeg * 1.5) / CONFIG.GRID_DEG);
     const now = Date.now();
+    if (!meLatLng) {
+      for (const [, info] of petMarkers) map.removeLayer(info.marker);
+      petMarkers.clear();
+      renderNearbyList();
+      return;
+    }
+    const center = meLatLng;
+    const rDeg = CONFIG.SPAWN_RADIUS_M / 111320;
+    const gx0 = Math.floor((center.lng - rDeg * 1.3) / CONFIG.GRID_DEG);
+    const gx1 = Math.floor((center.lng + rDeg * 1.3) / CONFIG.GRID_DEG);
+    const gy0 = Math.floor((center.lat - rDeg * 1.3) / CONFIG.GRID_DEG);
+    const gy1 = Math.floor((center.lat + rDeg * 1.3) / CONFIG.GRID_DEG);
     const wanted = new Set();
-    if ((gx1 - gx0) * (gy1 - gy0) > 4000) return;
+    const cands = [];
 
     for (let gx = gx0; gx <= gx1; gx++) {
       for (let gy = gy0; gy <= gy1; gy++) {
-        if (rand01(gx, gy, 5) >= CONFIG.SPAWN_CHANCE) continue;
         const key = cellKey(gx, gy);
         const ll = cellToLatLng(gx, gy);
         const d = haversine(center, ll);
         if (d > CONFIG.SPAWN_RADIUS_M) continue;
+        cands.push({ key: key, gx: gx, gy: gy, ll: ll, d: d });
+        if (rand01(gx, gy, 5) >= CONFIG.SPAWN_CHANCE) continue;
         wanted.add(key);
         if (!petMarkers.has(key) && !(cellCooldown.get(key) > now)) {
           addPetMarker(key, gx, gy, ll, d);
         } else if (petMarkers.has(key)) {
           petMarkers.get(key).dist = d;
         }
+      }
+    }
+    /* 该区域哈希碰巧一只都没刷出时，保底按哈希序取最近一格 —— 避免"走半天空场" */
+    if (!petMarkers.size && cands.length) {
+      cands.sort((a, b) => rand01(a.gx, a.gy, 5) - rand01(b.gx, b.gy, 5));
+      for (const c of cands) {
+        if (cellCooldown.get(c.key) > now) continue;
+        addPetMarker(c.key, c.gx, c.gy, c.ll, c.d);
+        wanted.add(c.key);
+        break;
       }
     }
     for (const [key, info] of petMarkers) {
@@ -537,22 +1057,30 @@
   }
 
   function addPetMarker(key, gx, gy, ll, dist) {
-    const sp = speciesForCell(gx, gy);
+    const sp = speciesForCell(gx, gy, ll);
     const icon = L.icon({
       iconUrl: spriteDataURL(sp), iconSize: [44, 44], iconAnchor: [22, 22], className: 'marker-pet'
     });
-    const marker = L.marker([ll.lat, ll.lng], { icon: icon, zIndexOffset: 500 });
-    marker.on('click', () => tryCatch(key, sp));
+    const marker = L.marker(ll, { icon: icon, zIndexOffset: 500 });
+    marker.on('click', () => tryCatch(key));
     marker.addTo(map);
-    petMarkers.set(key, { marker, species: sp, latlng: ll, dist });
+    petMarkers.set(key, { marker: marker, species: sp, latlng: ll, dist: dist });
   }
 
-  /* ============================ 捕捉 ============================ */
-  function tryCatch(key, sp) {
+  /* ======================================================================
+     13. 捕捉（超出 200m 直接拒绝）
+     ====================================================================== */
+  function tryCatch(key) {
     const info = petMarkers.get(key);
     if (!info) return;
-    const roll = Math.random();
-    if (roll < sp.chance) {
+    if (!meLatLng) { toast('先定位再抓宠物', 'warn'); return; }
+    const d = haversine(meLatLng, info.latlng);
+    if (d > CONFIG.CATCH_RADIUS_M) {
+      toast('太远了，走近点（还差 ' + fmtDist(d - CONFIG.CATCH_RADIUS_M) + '）', 'warn');
+      return;
+    }
+    const sp = info.species;
+    if (Math.random() < sp.chance) {
       state.dex[sp.id] = (state.dex[sp.id] || 0) + 1;
       const pet = newPet(sp.id);
       state.pets.push(pet);
@@ -572,13 +1100,18 @@
     }
   }
 
-  /* ============================ 列表 / 图鉴 / 宠物 ============================ */
+  /* ======================================================================
+     14. 附近列表 / 图鉴 / 宠物
+     ====================================================================== */
   function renderNearbyList() {
     const listEl = document.getElementById('nearbyList');
     const summaryEl = document.getElementById('nearbySummary');
-    const items = [...petMarkers.entries()].map(([key, info]) => ({ key, ...info })).sort((a, b) => a.dist - b.dist);
+    const items = [...petMarkers.entries()]
+      .map(([key, info]) => Object.assign({ key: key }, info))
+      .sort((a, b) => a.dist - b.dist);
     if (!items.length) {
-      listEl.innerHTML = '<div style="color:#6b7f9e;font-size:12px;padding:6px 2px">附近没有宠物，换个位置或稍等…</div>';
+      listEl.innerHTML = '<div style="color:#6b7fa8;font-size:12px;padding:6px 2px">' +
+        (meLatLng ? '200m 内没有宠物，走两步或稍等…' : '等待定位…') + '</div>';
     } else {
       listEl.innerHTML = items.map(it => `
         <div class="pet-card" data-key="${it.key}">
@@ -591,15 +1124,15 @@
       listEl.querySelectorAll('.pet-card').forEach(el => {
         el.addEventListener('click', () => {
           const info = petMarkers.get(el.dataset.key);
-          if (info) map.setView(info.latlng, Math.max(map.getZoom(), 18));
+          if (info) map.setView(info.latlng, Math.max(map.getZoom(), 17));
         });
       });
     }
-    summaryEl.textContent = items.length ? `发现 ${items.length} 只` : '附近暂无';
+    summaryEl.textContent = items.length ? `发现 ${items.length} 只` : (meLatLng ? '附近暂无' : '等待定位…');
   }
 
   function updateBadges() {
-    const owned = Object.keys(state.dex).filter(id => state.dex[id] > 0).length;
+    const owned = Object.keys(state.dex).filter(id => state.dex[id] > 0 && SPECIES_BY_ID[id]).length;
     document.getElementById('dexCount').textContent = owned + '/' + CONFIG.SPECIES.length;
     document.getElementById('petCount').textContent = String(state.pets.length);
   }
@@ -619,7 +1152,7 @@
   function renderPets() {
     const el = document.getElementById('petsList');
     if (!state.pets.length) {
-      el.innerHTML = '<div style="color:#6b7f9e;font-size:12px;padding:10px 2px">还没有宠物，先去地图上抓一只吧。</div>';
+      el.innerHTML = '<div style="color:#6b7fa8;font-size:12px;padding:10px 2px">还没有宠物，先去地图上抓一只吧。</div>';
       return;
     }
     const ap = activePet();
@@ -651,7 +1184,9 @@
     });
   }
 
-  /* ============================ 对战（打 AI） ============================ */
+  /* ======================================================================
+     15. 对战
+     ====================================================================== */
   function openBattle() {
     if (!state.pets.length) { toast('先去抓一只宠物再对战', 'warn'); return; }
     newEnemy();
@@ -662,9 +1197,7 @@
     const me = activePet();
     if (!me) return;
     const sp = SPECIES_BY_ID[me.sid];
-    const baseEvo = sp && sp.base ? sp.evolveTo : null;
-    const pool = BASE_SPECIES;
-    const enemySp = pool[Math.floor(Math.random() * pool.length)];
+    const enemySp = BASE_SPECIES[Math.floor(Math.random() * BASE_SPECIES.length)];
     const myLv = me.level;
     const enemyLv = clamp(myLv + Math.floor(Math.random() * 3) - 1, 1, 50);
     const estats = statsFor({ sid: enemySp.id, level: enemyLv });
@@ -673,7 +1206,7 @@
       myStats: statsFor(me),
       mySp: sp,
       myHp: statsFor(me).hp,
-      enemy: { sp: enemySp, level: enemyLv, ...estats },
+      enemy: { sp: enemySp, level: enemyLv, atk: estats.atk, def: estats.def, hp: estats.hp },
       enemyHp: estats.hp,
       log: [],
       over: false,
@@ -681,8 +1214,10 @@
     };
     document.getElementById('battleTitle').textContent = '对战 · 打 AI';
     document.getElementById('battleLog').innerHTML = '';
-    document.getElementById('btnAttack').disabled = false;
-    document.getElementById('btnAttack').textContent = '攻击';
+    const atkBtn = document.getElementById('btnAttack');
+    atkBtn.disabled = false;
+    atkBtn.textContent = '攻击';
+    atkBtn.onclick = defaultAttack;
     renderBattle('野外出现了一只 ' + enemySp.name + '（Lv.' + enemyLv + '）！');
   }
 
@@ -710,10 +1245,8 @@
   }
   function setHp(side, cur, max) {
     const pct = Math.max(0, Math.round(cur / max * 100));
-    const fill = document.getElementById(side + 'HpFill');
-    const bar = document.getElementById(side + 'HpBar');
-    fill.style.width = pct + '%';
-    bar.classList.toggle('low', pct <= 33);
+    document.getElementById(side + 'HpFill').style.width = pct + '%';
+    document.getElementById(side + 'HpBar').classList.toggle('low', pct <= 33);
     document.getElementById(side + 'HpText').textContent = cur + '/' + max;
   }
 
@@ -734,18 +1267,15 @@
     battle.busy = true;
     document.getElementById('btnAttack').disabled = true;
 
-    const my = battle.my, mySp = battle.mySp, en = battle.enemy, enSp = en.sp;
-    // 玩家攻击
-    const r1 = calcDamage(battle.myStats.atk, en.def, mySp.type, enSp.type);
+    const mySp = battle.mySp, enSp = battle.enemy.sp;
+    const r1 = calcDamage(battle.myStats.atk, battle.enemy.def, mySp.type, enSp.type);
     battle.enemyHp = Math.max(0, battle.enemyHp - r1.dmg);
     renderBattle(mySp.name + ' 攻击！造成 ' + r1.dmg + ' 伤害' + multLabel(r1.mult));
-
     if (battle.enemyHp <= 0) return finishBattle(true);
 
-    // 敌方反击
     setTimeout(() => {
       if (!battle || battle.over) return;
-      const r2 = calcDamage(en.atk, battle.myStats.def, enSp.type, mySp.type);
+      const r2 = calcDamage(battle.enemy.atk, battle.myStats.def, enSp.type, mySp.type);
       battle.myHp = Math.max(0, battle.myHp - r2.dmg);
       renderBattle(enSp.name + ' 反击！造成 ' + r2.dmg + ' 伤害' + multLabel(r2.mult));
       if (battle.myHp <= 0) return finishBattle(false);
@@ -757,58 +1287,129 @@
   function finishBattle(win) {
     battle.over = true;
     battle.busy = false;
-    document.getElementById('btnAttack').disabled = true;
+    const atkBtn = document.getElementById('btnAttack');
+    atkBtn.disabled = true;
     if (win) {
       const expGain = CONFIG.BATTLE_EXP_BASE + battle.enemy.level * CONFIG.BATTLE_EXP_PER_LEVEL;
-      const beforeSid = battle.my.sid;
       const res = grantExp(battle.my, expGain);
       let msg = '胜利！获得 ' + expGain + ' 经验。';
       if (res.leveled) msg += ' 升到 Lv.' + battle.my.level + '！';
-      if (res.evolved) {
-        const newSp = SPECIES_BY_ID[battle.my.sid];
-        msg += ' 进化成了 ' + newSp.name + '！';
-      }
+      if (res.evolved) msg += ' 进化成了 ' + SPECIES_BY_ID[battle.my.sid].name + '！';
       renderBattle(msg);
       if (res.evolved) toast('进化！' + SPECIES_BY_ID[battle.my.sid].name, 'ok');
       else toast('战斗胜利！', 'ok');
       saveState();
       updateBadges();
-      document.getElementById('btnAttack').textContent = '再战一场';
+      atkBtn.textContent = '再战一场';
     } else {
       renderBattle('失败… ' + battle.mySp.name + ' 输掉了这场对战。');
       toast('战斗失败', 'fail');
-      document.getElementById('btnAttack').textContent = '再来一次';
+      atkBtn.textContent = '再来一次';
     }
-    // 战斗结束自动回满，避免卡死
     battle.myHp = battle.myStats.hp;
-    document.getElementById('btnAttack').disabled = false;
-    document.getElementById('btnAttack').onclick = function () {
-      document.getElementById('btnAttack').onclick = defaultAttack;
-      newEnemy();
-    };
+    atkBtn.disabled = false;
+    atkBtn.onclick = function () { atkBtn.onclick = defaultAttack; newEnemy(); };
   }
   const defaultAttack = doAttack;
 
-  /* ============================ 定位 ============================ */
-  function onPosition(pos) {
-    const { latitude, longitude, accuracy } = pos.coords;
-    const ll = L.latLng(latitude, longitude);
+  /* ======================================================================
+     16. 道馆 / 补给站（确定性网格生成）
+     ====================================================================== */
+  const STOP_NAMES = ['青松', '望月', '流萤', '铁桥', '雨亭', '古槐', '霓虹', '石阶', '星港', '霜叶', '云顶', '琥珀'];
+  const GYM_NAMES = ['烈焰道场', '苍岩道场', '潮汐道场', '森语道场', '金锋道场'];
+
+  function clearPoi() {
+    poiMarkers.forEach(m => map.removeLayer(m));
+    poiMarkers.length = 0;
+  }
+
+  function addPoi(kind, lat, lng, name, desc) {
+    const icon = L.icon({
+      iconUrl: kind === 'gym' ? ICON_GYM : ICON_STOP,
+      iconSize: kind === 'gym' ? [30, 34] : [22, 26],
+      iconAnchor: kind === 'gym' ? [15, 33] : [11, 25],
+      className: 'marker-poi'
+    });
+    const m = L.marker([lat, lng], { icon: icon, zIndexOffset: 300 });
+    m.bindPopup('<b>' + name + '</b><br>' + desc);
+    m.addTo(map);
+    poiMarkers.push(m);
+  }
+
+  function refreshPoi() {
+    clearPoi();
+    if (!map) return;
+    const b = map.getBounds().pad(0.08);
+    /* 补给站 */
+    const sg = CONFIG.STOP_GRID_DEG;
+    const sx0 = Math.floor(b.getWest() / sg), sx1 = Math.floor(b.getEast() / sg);
+    const sy0 = Math.floor(b.getSouth() / sg), sy1 = Math.floor(b.getNorth() / sg);
+    if ((sx1 - sx0 + 1) * (sy1 - sy0 + 1) < 900) {
+      for (let gx = sx0; gx <= sx1; gx++) {
+        for (let gy = sy0; gy <= sy1; gy++) {
+          if (rand01(gx, gy, 101) >= CONFIG.STOP_CHANCE) continue;
+          const lat = (gy + 0.2 + rand01(gx, gy, 103) * 0.6) * sg;
+          const lng = (gx + 0.2 + rand01(gx, gy, 107) * 0.6) * sg;
+          const nm = STOP_NAMES[hash32(gx, gy, 109) % STOP_NAMES.length] + '补给站';
+          addPoi('stop', lat, lng, nm, '补给站 · 可领取补给道具');
+        }
+      }
+    }
+    /* 道馆 */
+    const gg = CONFIG.GYM_GRID_DEG;
+    const gx0 = Math.floor(b.getWest() / gg), gx1 = Math.floor(b.getEast() / gg);
+    const gy0 = Math.floor(b.getSouth() / gg), gy1 = Math.floor(b.getNorth() / gg);
+    if ((gx1 - gx0 + 1) * (gy1 - gy0 + 1) < 900) {
+      for (let gx = gx0; gx <= gx1; gx++) {
+        for (let gy = gy0; gy <= gy1; gy++) {
+          if (rand01(gx, gy, 201) >= CONFIG.GYM_CHANCE) continue;
+          const lat = (gy + 0.25 + rand01(gx, gy, 203) * 0.5) * gg;
+          const lng = (gx + 0.25 + rand01(gx, gy, 207) * 0.5) * gg;
+          const nm = GYM_NAMES[hash32(gx, gy, 209) % GYM_NAMES.length];
+          addPoi('gym', lat, lng, nm, '道馆 · 占领后可防守');
+        }
+      }
+    }
+  }
+
+  /* ======================================================================
+     17. 定位
+     ====================================================================== */
+  function updateDomainHud() {
+    if (!meLatLng) return;
+    const el = domainElementAt(meLatLng);
+    document.getElementById('domainName').textContent = el.name + '灵域';
+    document.getElementById('domainDot').style.background = el.color;
+    document.getElementById('domainDot').style.color = el.color;
+  }
+
+  function applyPosition(lat, lng, accuracy, isDemo) {
+    const ll = toMapLatLng(lat, lng);
     meLatLng = ll;
     if (!meMarker) {
       const meIcon = L.icon({ iconUrl: ME_SPRITE, iconSize: [26, 26], iconAnchor: [13, 13], className: 'marker-me' });
       meMarker = L.marker(ll, { icon: meIcon, zIndexOffset: 1000 }).addTo(map);
-      meCircle = L.circle(ll, {
-        radius: Math.max(accuracy || 20, 10), color: '#3b82f6', weight: 1, opacity: 0.6,
-        fillColor: '#3b82f6', fillOpacity: 0.08
+      meAccCircle = L.circle(ll, {
+        radius: Math.max(accuracy || 20, 10), color: '#3b82f6', weight: 1, opacity: 0.55,
+        fillColor: '#3b82f6', fillOpacity: 0.06
       }).addTo(map);
       map.setView(ll, 17);
     } else {
       meMarker.setLatLng(ll);
-      meCircle.setLatLng(ll);
-      meCircle.setRadius(Math.max(accuracy || 20, 10));
+      meAccCircle.setLatLng(ll);
+      meAccCircle.setRadius(Math.max(accuracy || 20, 10));
     }
     banner(null);
+    markVisited(ll, isDemo ? CONFIG.DEMO_REVEAL_M : CONFIG.REVEAL_RADIUS_M);
+    updateDomainHud();
     refreshPets();
+    refreshPoi();
+    scheduleDraw();
+  }
+
+  function onPosition(pos) {
+    const c = pos.coords;
+    applyPosition(c.latitude, c.longitude, c.accuracy, false);
   }
   function onGeoError(err) {
     const msgs = {
@@ -828,17 +1429,33 @@
     });
   }
 
-  /* ============================ 初始化 ============================ */
+  /* ======================================================================
+     18. 初始化
+     ====================================================================== */
   function init() {
     loadState();
     updateBadges();
 
-    map = L.map('map', { zoomControl: false, attributionControl: true, preferCanvas: true })
-      .setView([39.9042, 116.4074], 16);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19, attribution: '© OpenStreetMap contributors'
-    }).addTo(map);
-    map.on('moveend', () => { if (meLatLng) refreshPets(); });
+    map = L.map('map', { zoomControl: false, attributionControl: true })
+      .setView(CONFIG.DEMO_LATLNG, 16);
+
+    const t = CONFIG.TILE;
+    const layer = new PixelTileLayer(t.url, {
+      subdomains: t.subdomains,
+      attribution: t.attribution,
+      minZoom: CONFIG.ZOOM_MIN,
+      maxZoom: CONFIG.ZOOM_MAX,
+      keepBuffer: 2
+    });
+    layer.addTo(map);
+
+    map.setMinZoom(CONFIG.ZOOM_MIN);
+    map.setMaxZoom(CONFIG.ZOOM_MAX);
+    map.on('move zoom viewreset', scheduleDraw);
+    map.on('moveend', () => { refreshPets(); refreshPoi(); });
+    map.on('resize', () => { scheduleDraw(); });
+
+    ensureOverlay();
 
     document.getElementById('btnDex').addEventListener('click', () => {
       renderDex(); document.getElementById('dexModal').classList.add('open');
@@ -846,7 +1463,7 @@
     document.getElementById('btnCloseDex').addEventListener('click', () => {
       document.getElementById('dexModal').classList.remove('open');
     });
-    document.getElementById('dexModal').addEventListener('click', (e) => {
+    document.getElementById('dexModal').addEventListener('click', e => {
       if (e.target.id === 'dexModal') e.target.classList.remove('open');
     });
     document.getElementById('btnPets').addEventListener('click', () => {
@@ -855,14 +1472,15 @@
     document.getElementById('btnClosePets').addEventListener('click', () => {
       document.getElementById('petsModal').classList.remove('open');
     });
-    document.getElementById('petsModal').addEventListener('click', (e) => {
+    document.getElementById('petsModal').addEventListener('click', e => {
       if (e.target.id === 'petsModal') e.target.classList.remove('open');
     });
     document.getElementById('btnBattle').addEventListener('click', openBattle);
     document.getElementById('btnCloseBattle').addEventListener('click', () => {
       document.getElementById('battleModal').classList.remove('open');
     });
-    document.getElementById('btnAttack').addEventListener('click', defaultAttack);
+    /* 攻击按钮只用一个 onclick 通道：战斗结束后同一次点击不能顺带开下一场 */
+    document.getElementById('btnAttack').onclick = defaultAttack;
     document.getElementById('btnNewEnemy').addEventListener('click', () => {
       if (battle && !battle.over) { toast('先打完这一场', 'warn'); return; }
       newEnemy();
@@ -873,7 +1491,24 @@
       toast('正在定位…', 'warn');
     });
 
+    /* 本地预览（localhost / file://）兜底演示定位：1.2s 内没拿到真实定位就用北京坐标。
+       线上域名不生效，也不暴露任何按钮给玩家。 */
+    if (isLocalHost()) {
+      setTimeout(() => {
+        if (meLatLng) return;
+        applyPosition(CONFIG.DEMO_LATLNG[0], CONFIG.DEMO_LATLNG[1], 15, true);
+        console.info('[map] localhost 演示定位：' + CONFIG.DEMO_LATLNG.join(','));
+      }, 1200);
+    }
     startGeolocation();
+    refreshPoi();
+    /* 本地验证用的调试出口（无 UI 入口） */
+    window.__mapPoc = {
+      CONFIG: CONFIG, state: state, map: () => map, PAL: PAL_LIST,
+      petMarkers: petMarkers, poiMarkers: poiMarkers, visitedSet: visitedSet,
+      domainElementAt: domainElementAt, refreshPets: refreshPets, me: () => meLatLng,
+      tryCatch: tryCatch, haversine: haversine, redraw: scheduleDraw
+    };
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

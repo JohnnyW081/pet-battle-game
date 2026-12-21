@@ -1,0 +1,268 @@
+{
+  "url": "http://127.0.0.1:8099/index.html",
+  "checks": {
+    "leaflet 已加载": {
+      "ok": true,
+      "detail": "object"
+    },
+    "瓦片全部落在 16 色调色盘内": {
+      "ok": true,
+      "detail": "0/196608 越界"
+    },
+    "瓦片是 4x4 像素块（无抗锯齿）": {
+      "ok": true,
+      "detail": true
+    },
+    "调色盘正好 16 色": {
+      "ok": true,
+      "detail": 16
+    },
+    "像素瓦片数量 > 0": {
+      "ok": true,
+      "detail": 8
+    },
+    "覆盖层 canvas 有内容": {
+      "ok": true,
+      "detail": {
+        "w": 910,
+        "h": 1380,
+        "opaquePx": 1255800,
+        "colors": 500
+      }
+    },
+    "图鉴为 5 只（金木水火土）": {
+      "ok": true,
+      "detail": "0/5"
+    },
+    "精灵表就是 5 只五行": {
+      "ok": true,
+      "detail": [
+        "金甲兽/metal",
+        "木芽灵/wood",
+        "水泡鱼/water",
+        "火兔/fire",
+        "土壳龟/earth"
+      ]
+    },
+    "灵域 HUD 已显示": {
+      "ok": true,
+      "detail": "木灵域"
+    },
+    "探索度已点亮（>0%）": {
+      "ok": true,
+      "detail": "探索 8% visited=2"
+    },
+    "宠物按灵域加权刷出": {
+      "ok": true,
+      "detail": [
+        {
+          "name": "火兔",
+          "type": "fire",
+          "dist": 142
+        }
+      ]
+    },
+    "宠物全在玩家 200m 内": {
+      "ok": true,
+      "detail": 142
+    },
+    "道馆/补给站已生成": {
+      "ok": true,
+      "detail": 2
+    },
+    "缩放限制 15~18": {
+      "ok": true,
+      "detail": [
+        15,
+        18
+      ]
+    },
+    "五行相克表正确": {
+      "ok": true,
+      "detail": {
+        "metal": [
+          "wood"
+        ],
+        "wood": [
+          "earth"
+        ],
+        "earth": [
+          "water"
+        ],
+        "water": [
+          "fire"
+        ],
+        "fire": [
+          "metal"
+        ]
+      }
+    },
+    "WGS-84 → GCJ-02 纠偏生效（400~900m 且偏东北）": {
+      "ok": true,
+      "detail": "555m"
+    },
+    "灵域半透明色块按属性着色（关雾统计）": {
+      "ok": true,
+      "detail": {
+        "fill": {
+          "metal": 0,
+          "wood": 402514,
+          "water": 80080,
+          "fire": 60513,
+          "earth": 0
+        },
+        "present": [
+          "wood",
+          "water",
+          "fire"
+        ]
+      }
+    },
+    "灵域色块有 Bayer 抖动边（点阵描边）": {
+      "ok": true,
+      "detail": {
+        "edge": {
+          "metal": 0,
+          "wood": 3569,
+          "water": 2702,
+          "fire": 940,
+          "earth": 0
+        },
+        "present": [
+          "wood",
+          "water",
+          "fire"
+        ]
+      }
+    },
+    "z15 / z18 极限缩放都有像素化瓦片": {
+      "ok": true,
+      "detail": {
+        "15": {
+          "tileCount": 15,
+          "badPx": 0,
+          "totalPx": 196608,
+          "uniformBlocks": true,
+          "palSize": 16
+        },
+        "18": {
+          "tileCount": 12,
+          "badPx": 0,
+          "totalPx": 196608,
+          "uniformBlocks": true,
+          "palSize": 16
+        }
+      }
+    },
+    "点宠物能捕捉成功并入库": {
+      "ok": true,
+      "detail": {
+        "before": {
+          "dex": 0,
+          "pets": 0
+        },
+        "after": {
+          "dex": 1,
+          "pets": 1
+        },
+        "toast": "捕捉成功！火兔",
+        "dexText": "1/5",
+        "petBadge": "1"
+      }
+    },
+    "捕捉后图鉴/宠物角标更新": {
+      "ok": true,
+      "detail": {
+        "before": {
+          "dex": 0,
+          "pets": 0
+        },
+        "after": {
+          "dex": 1,
+          "pets": 1
+        },
+        "toast": "捕捉成功！火兔",
+        "dexText": "1/5",
+        "petBadge": "1"
+      }
+    },
+    "对战面板可开、双方精灵已就位": {
+      "ok": true,
+      "detail": {
+        "modalOpen": true,
+        "title": "对战 · 打 AI",
+        "myName": "火兔火",
+        "enemyName": "土壳龟土"
+      }
+    },
+    "攻击 → 回合结算写进战斗日志": {
+      "ok": true,
+      "detail": {
+        "logLines": 3,
+        "log": [
+          "野外出现了一只 土壳龟（Lv.2）！",
+          "火兔 攻击！造成 6 伤害",
+          "土壳龟 反击！造成 8 伤害"
+        ],
+        "myHp": "34/42",
+        "enemyHp": "58/64"
+      }
+    },
+    "战斗可正常结束并给出结果按钮": {
+      "ok": true,
+      "detail": "再来一次"
+    },
+    "图鉴列出 5 只且有 1 只已解锁": {
+      "ok": true,
+      "detail": {
+        "count": 5,
+        "unlocked": 1,
+        "names": [
+          "???",
+          "???",
+          "???",
+          "火兔火",
+          "???"
+        ]
+      }
+    },
+    "拖动地图后宠物仍在玩家 200m 内（修掉拖图抓怪）": {
+      "ok": true,
+      "detail": {
+        "n": 1,
+        "max": 142
+      }
+    },
+    "超出捕捉范围给\"太远了\"提示": {
+      "ok": true,
+      "detail": "太远了，走近点（还差 142m）"
+    },
+    "道馆/补给站可点出名称+类型": {
+      "ok": true,
+      "detail": {
+        "text": "古槐补给站补给站 · 可领取补给道具",
+        "n": 3,
+        "icon": "data:image/png;base64,iVBORw0K"
+      }
+    },
+    "file:// 直开也能像素化（CORS 未被污染）": {
+      "ok": true,
+      "detail": {
+        "tiles": 8,
+        "tainted": false,
+        "pets": 1,
+        "explore": "探索 8%"
+      }
+    },
+    "console 无 error": {
+      "ok": true,
+      "detail": []
+    },
+    "无未捕获页面异常": {
+      "ok": true,
+      "detail": []
+    }
+  },
+  "console": [],
+  "pageErrors": []
+}
