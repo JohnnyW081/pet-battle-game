@@ -17,7 +17,11 @@ def check(name, ok, detail=None):
     report['checks'][name] = {'ok': bool(ok), 'detail': detail}
     if not ok:
         failures.append(name)
-    print(('[PASS] ' if ok else '[FAIL] ') + name + ('  -> ' + str(detail) if detail is not None else ''))
+    line = ('[PASS] ' if ok else '[FAIL] ') + name + ('  -> ' + str(detail) if detail is not None else '')
+    try:
+        print(line)
+    except UnicodeEncodeError:
+        print(line.encode('gbk', 'replace').decode('gbk'))
 
 
 def new_page(pw, width, height):
@@ -379,26 +383,36 @@ with sync_playwright() as pw:
     page.screenshot(path='art/ui-polish.png')
     print('screenshot -> art/ui-polish.png')
 
-    # ---- 交互：捕捉（强制成功）----
-    caught = page.evaluate('''() => {
+    # ---- 交互：捕捉（P1-1 新流程：点宠 → 遭遇 → 投球）----
+    caught = page.evaluate('''async () => {
       const P = window.__mapPoc;
       const k = [...P.petMarkers.keys()][0];
       if (!k) return null;
       const before = { dex: Object.keys(P.state.dex).length, pets: P.state.pets.length };
+      P.tryCatch(k);                                  // 进入遭遇面板
+      const encOpen = document.getElementById('encModal').classList.contains('open');
+      const wildLv = P.encounter().wild.level;
       const rnd = Math.random; Math.random = () => 0.001;   // 必定捕捉成功
-      P.tryCatch(k);
+      const res = await P.throwBall('normal');
       Math.random = rnd;
-      return { before, after: { dex: Object.keys(P.state.dex).length, pets: P.state.pets.length },
+      await new Promise(r => setTimeout(r, 200));
+      return { before, encOpen, wildLv, res,
+               after: { dex: Object.keys(P.state.dex).length, pets: P.state.pets.length },
+               lastLv: P.state.pets[P.state.pets.length - 1].level,
                toast: document.getElementById('toast').textContent,
                dexText: document.getElementById('dexCount').textContent,
                petBadge: document.getElementById('petCount').textContent };
     }''')
-    check('点宠物能捕捉成功并入库',
-          caught and caught['after']['pets'] == caught['before']['pets'] + 1, caught)
+    check('点宠物能捕捉成功并入库（遭遇 → 投球 → 摇 3 下）',
+          caught and caught['encOpen'] is True and caught['res']['success'] is True
+          and caught['after']['pets'] == caught['before']['pets'] + 1, caught)
     check('捕捉后图鉴/宠物角标更新',
           caught and caught['dexText'] == '1/5' and caught['petBadge'] == '1', caught)
 
     # ---- 交互：对战 ----
+    # P1-6：先保证出战宠 HP 足够（否则可能因残血输掉、拿不到胜利按钮）
+    page.evaluate("""() => { const P = window.__mapPoc;
+      P.state.pets.forEach(p => { p.hp = P.statsFor(p).hp; }); P.saveState(); }""")
     page.click('#btnBattle')
     page.wait_for_timeout(600)
     battle_ok = page.evaluate('''() => {
@@ -408,8 +422,8 @@ with sync_playwright() as pw:
       const enemyName = document.getElementById('enemyName').textContent;
       return { modalOpen, title, myName, enemyName };
     }''')
-    page.click('#btnAttack')
-    page.wait_for_timeout(900)
+    page.click('#moveGrid button.move-btn')
+    page.wait_for_timeout(1400)
     battle_after = page.evaluate('''() => ({
       logLines: document.querySelectorAll('#battleLog div').length,
       log: [...document.querySelectorAll('#battleLog div')].map(e => e.textContent),
@@ -422,15 +436,37 @@ with sync_playwright() as pw:
           battle_after['logLines'] >= 3 and any('伤害' in x for x in battle_after['log']), battle_after)
 
     end_label = None
-    for _ in range(12):
-        label = page.evaluate('() => document.getElementById("btnAttack").textContent.trim()')
-        if label in ('再战一场', '再来一次'):
-            end_label = label
+    page.evaluate("() => { window.__mapPoc.__rnd = Math.random; Math.random = () => 0.01; }")
+    for _ in range(14):
+        if page.evaluate("() => (window.__mapPoc.battle() || {}).phase") == 'ENDED':
+            end_label = page.evaluate("() => document.getElementById('btnNewEnemy').textContent.trim()")
             break
-        page.click('#btnAttack')
-        page.wait_for_timeout(600)
+        page.click('#moveGrid button.move-btn:not([disabled])')
+        page.wait_for_timeout(1400)
+    page.evaluate("() => { if (window.__mapPoc.__rnd) Math.random = window.__mapPoc.__rnd; }")
     check('战斗可正常结束并给出结果按钮', end_label in ('再战一场', '再来一次'), end_label)
     page.screenshot(path='art/ui-battle.png')
+    # --- 13) 日志截图（含暴击/状态/能力变化）---
+    page.evaluate("""async () => {
+      const P = window.__mapPoc;
+      const b = P.battle();
+      b.enemy.spd = 0; b.myStats.spd = 99;
+      b.myMoves[0].curPp = 5;
+      b.enemyHp = 900; b.enemy.maxHp = 999;
+      b.enemy.status = null;
+      P.syncBattleButtons();
+      // 注：必暴（crit）+ 灼烧（burn 20%）：Math.random 序列控制
+      const rnd = Math.random;
+      const seq = [0.001, 0.001, 0.01, 0.1];  // hit, crit, rand, burnChance
+      let i = 0; Math.random = () => seq[Math.min(i++, seq.length - 1)];
+      document.querySelectorAll('#moveGrid button.move-btn')[0].click();
+      Math.random = rnd;
+      await new Promise(r => setTimeout(r, 1800));
+    }""")
+    page.wait_for_timeout(200)
+    page.screenshot(path='art/p1-moves-log.png')
+    print('screenshot -> art/p1-moves-log.png')
+
     page.click('#btnCloseBattle')
     page.wait_for_timeout(300)
 
@@ -612,10 +648,14 @@ with sync_playwright() as pw:
           bool(pos) and abs(pos['dx']) <= 3 and abs(pos['dy']) <= 3, pos)
 
     # ---- 受击：飘字 + 震动 + 闪白 ----
+    page.evaluate("() => { const P=window.__mapPoc; P.state.pets.forEach(p => { p.hp = P.statsFor(p).hp; }); P.saveState(); }")
     page.click('#btnBattle')
     page.wait_for_timeout(400)
-    page.click('#btnAttack')
+    page.evaluate("() => { const b = window.__mapPoc.battle(); if (b) { b.myStats.spd = 99; b.enemy.spd = 0; } }")
+    page.evaluate("() => { window.__mapPoc.__rnd = Math.random; Math.random = () => 0.5; }")
+    page.click('#moveGrid button.move-btn')
     page.wait_for_timeout(90)
+    page.evaluate("() => { if (window.__mapPoc.__rnd) Math.random = window.__mapPoc.__rnd; }")
     fx = page.evaluate('''() => {
       const ef = document.getElementById('enemyFighter');
       const fl = [...document.querySelectorAll('.dmg-float')];
@@ -627,23 +667,33 @@ with sync_playwright() as pw:
           fx['n'] >= 1 and fx['hostAnim'] == 'hitShake' and fx['imgAnim'] == 'hitFlash'
           and fx['text'][0].startswith('-'), fx)
     check('飘字按克制着色（普通 / 克制 strong / 被抵抗 weak 三档类名）',
-          all(c.replace('dmg-float', '').strip() in ('', 'strong', 'weak') for c in fx['cls']), fx['cls'])
+          all(c.replace('dmg-float', '').strip() in ('', 'strong', 'weak', 'crit', 'miss') for c in fx['cls']), fx['cls'])
     page.screenshot(path='art/ui-battle.png')
     print('screenshot -> art/ui-battle.png (受击瞬间：飘字/闪白/震动)')
+    for _w in range(12):
+        if page.evaluate("() => (window.__mapPoc.battle() || {}).phase") in ('IDLE', 'ENDED'):
+            break
+        page.wait_for_timeout(400)
 
     # ---- 胜利演出 ----
-    page.evaluate('() => { const b = window.__mapPoc.battle(); if (b) b.enemyHp = 1; }')
-    page.wait_for_timeout(700)
-    page.click('#btnAttack')
-    page.wait_for_timeout(700)
-    vic = page.evaluate('''() => ({
+    page.evaluate('() => { const b = window.__mapPoc.battle(); if (b) { b.enemyHp = 1; b.enemy.maxHp = b.enemyMaxHp; } }')
+    page.wait_for_timeout(300)
+    page.evaluate('() => { window.__mapPoc.__rnd = Math.random; Math.random = () => 0.01; }')
+    page.click('#moveGrid button.move-btn:not([disabled])')
+    page.wait_for_timeout(1400)
+    vic = page.evaluate('''() => {
+      const b = window.__mapPoc.battle() || {};
+      const btns = [...document.querySelectorAll('#moveGrid button.move-btn')];
+      return {
       bannerCls: document.getElementById('battleBanner').className,
       banner: document.getElementById('battleBanner').textContent,
       winAnim: getComputedStyle(document.getElementById('myFighter').querySelector('img')).animationName,
-      label: document.getElementById('btnAttack').textContent,
-      disabled: document.getElementById('btnAttack').disabled,
-      phase: (window.__mapPoc.battle() || {}).phase
-    })''')
+      label: document.getElementById('btnNewEnemy').textContent,
+      disabled: document.getElementById('btnNewEnemy').disabled,
+      phase: b.phase,
+      movesDisabled: btns.length > 0 && btns.every(x => x.disabled)
+    }; }''')
+    page.evaluate('() => { if (window.__mapPoc.__rnd) Math.random = window.__mapPoc.__rnd; }')
     check('胜利小演出：横幅 + 精灵跳一下（victoryJump）',
           'show' in vic['bannerCls'] and 'EXP' in vic['banner'] and vic['winAnim'] == 'victoryJump', vic)
     check('战斗按钮由状态机统一管理（ENDED 后才给重开文案）',
@@ -694,9 +744,11 @@ with sync_playwright() as pw:
     }''')
     check('点「挑战馆主」进入道馆战（馆主等级 = 出战宠 +1）',
           gym_b['open'] and gym_b['mode'] == 'gym' and gym_b['enemyLv'] == gym_b['myLv'] + 1, gym_b)
-    page.evaluate('() => { const b = window.__mapPoc.battle(); if (b) b.enemyHp = 1; }')
-    page.click('#btnAttack')
-    page.wait_for_timeout(800)
+    page.evaluate('() => { const b = window.__mapPoc.battle(); if (b) { b.enemyHp = 1; } }')
+    page.evaluate('() => { window.__mapPoc.__rnd = Math.random; Math.random = () => 0.01; }')
+    page.click('#moveGrid button.move-btn:not([disabled])')
+    page.wait_for_timeout(1200)
+    page.evaluate('() => { if (window.__mapPoc.__rnd) Math.random = window.__mapPoc.__rnd; }')
     badge = page.evaluate('''(k) => {
       const P = window.__mapPoc;
       return { has: !!P.state.gyms[k], gyms: P.state.gyms,
@@ -764,20 +816,26 @@ with sync_playwright() as pw:
     page.screenshot(path='art/ui-poi.png')
     print('screenshot -> art/ui-poi.png')
 
-    # 加成真的生效：Math.random 固定在 chance+0.10（无加成必失败，有加成必成功）
+    # 加成真的生效：投球判定随机数落在「无加成 chance」与「有加成 chance」之间
     page.evaluate('() => { const P = window.__mapPoc; P.map().setView(P.me(), 17, {animate:false}); P.refreshPets(); }')
     page.wait_for_timeout(1200)
-    bonus = page.evaluate('''() => {
+    bonus = page.evaluate('''async () => {
       const P = window.__mapPoc;
       const keys = [...P.petMarkers.keys()];
       if (!keys.length) return { skip: 'no pet' };
-      const k = keys[0], sp = P.petMarkers.get(k).species;
+      const k = keys[0];
       const before = P.state.pets.length;
-      const rnd = Math.random;
-      Math.random = () => sp.chance + 0.10;
+      const inf = P.petMarkers.get(k);
       P.tryCatch(k);
+      const e = P.encounter();
+      const chanceNoBonus = P.CONFIG.SPECIES.find(s => s.id === e.wild.sp.id).chance
+        * (P.CONFIG.CATCH_HP_FULL_MULT + (P.CONFIG.CATCH_HP_ZERO_MULT - P.CONFIG.CATCH_HP_FULL_MULT) * (1 - e.wild.hp / e.wild.maxHp));
+      const rnd = Math.random; Math.random = () => Math.min(0.97, chanceNoBonus + 0.10); // 落在加成区间内
+      const res = await P.throwBall('normal');
       Math.random = rnd;
-      return { before: before, after: P.state.pets.length, chance: sp.chance,
+      await new Promise(r => setTimeout(r, 200));
+      return { before: before, after: P.state.pets.length, chanceNoBonus: chanceNoBonus,
+               success: res && res.success, chance: res && res.chance,
                bonusNow: P.state.catchBonus,
                pill: document.getElementById('bonusPill').textContent,
                display: getComputedStyle(document.getElementById('bonusPill')).display };
@@ -789,17 +847,21 @@ with sync_playwright() as pw:
           '冷却' in bonus['pill'] and bonus['display'] in ('inline-flex', 'flex'), bonus)
     page.evaluate('() => { window.__mapPoc.refreshPets(); }')
     page.wait_for_timeout(900)
-    nob = page.evaluate('''() => {
+    nob = page.evaluate('''async () => {
       const P = window.__mapPoc;
       const keys = [...P.petMarkers.keys()];
       if (!keys.length) return { skip: 'no pet' };
-      const k = keys[0], sp = P.petMarkers.get(k).species;
+      const k = keys[0];
       const before = P.state.pets.length;
-      const rnd = Math.random;
-      Math.random = () => sp.chance + 0.10;
       P.tryCatch(k);
+      const e = P.encounter();
+      const chanceNoBonus = P.CONFIG.SPECIES.find(s => s.id === e.wild.sp.id).chance
+        * (P.CONFIG.CATCH_HP_FULL_MULT + (P.CONFIG.CATCH_HP_ZERO_MULT - P.CONFIG.CATCH_HP_FULL_MULT) * (1 - e.wild.hp / e.wild.maxHp));
+      const rnd = Math.random; Math.random = () => Math.min(0.97, chanceNoBonus + 0.10);
+      const res = await P.throwBall('normal');
       Math.random = rnd;
-      return { before: before, after: P.state.pets.length,
+      await new Promise(r => setTimeout(r, 200));
+      return { before: before, after: P.state.pets.length, success: res && res.success,
                toast: document.getElementById('toast').textContent };
     }''')
     check('无加成时同一随机数确实捕捉失败（A/B 反证 +15% 生效）',
@@ -843,6 +905,279 @@ with sync_playwright() as pw:
           "phase: 'IDLE'" in src and "'ACTING'" in src and "'ENDED'" in src
           and 'btnAttack\').onclick' not in src and 'defaultAttack' not in src, 'ok')
 
+    # ======================================================================
+    # P1-1 捕捉流程改版（遭遇 / 打残 / 选球 / 摇球 / 可再投）+ P1-2 音效
+    # ======================================================================
+    page.evaluate('''() => {
+      const P = window.__mapPoc;
+      if (P.encounter()) P.fleeEncounter();
+      P.state.balls = { normal: 8, great: 2 };
+      P.state.catchBonus = false;
+      P.state.sound = true;
+      P.state.dex = {}; P.state.pets = [{ uid: 'ptestp1', sid: 'fire', level: 3, exp: 0 }];
+      P.state.active = 'ptestp1';
+      localStorage.removeItem(P.CONFIG.STORAGE_KEY);
+      P.cellCooldown.clear();
+      P.map().setView(P.me(), 17, {animate:false});
+      P.refreshPets();
+    }''')
+    page.wait_for_timeout(1200)
+
+    # --- 1) 点宠进入遭遇面板（野生 Lv / HP 显示）---
+    enc = page.evaluate('''() => {
+      const P = window.__mapPoc;
+      const k = [...P.petMarkers.keys()][0];
+      if (!k) return {skip: 'no pet'};
+      P.tryCatch(k);
+      const e = P.encounter();
+      return { open: document.getElementById('encModal').classList.contains('open'),
+               wildLvText: document.getElementById('encWildLv').textContent,
+               wildHpText: document.getElementById('encWildHpText').textContent,
+               wildLv: e.wild.level, wildHp: e.wild.hp, wildMax: e.wild.maxHp,
+               rate: document.getElementById('encRate').textContent,
+               btns: ['btnEncAttack','btnEncBallNormal','btnEncBallGreat','btnEncFlee']
+                        .map(id => !!document.getElementById(id)) };
+    }''')
+    check('P1-1 点宠进入遭遇面板（野生 Lv / HP 显示、4 个按钮齐备）',
+          enc and not enc.get('skip') and enc['open'] is True
+          and enc['wildLvText'].startswith('Lv.%d' % enc['wildLv']) and 1 <= enc['wildLv'] <= 5
+          and enc['wildHpText'] == '%d/%d' % (enc['wildHp'], enc['wildMax'])
+          and all(enc['btns']) and enc['rate'].endswith('%'), enc)
+    page.screenshot(path='art/p1-encounter.png')
+    print('screenshot -> art/p1-encounter.png')
+
+    # --- 2) 攻击扣野生 HP + 捕获率上升（A/B 数值）---
+    atk = page.evaluate('''async () => {
+      const P = window.__mapPoc;
+      const e = P.encounter();
+      const before = { hp: e.wild.hp, rate: P.curCatchChance('normal') };
+      P.attackWild();
+      await new Promise(r => setTimeout(r, 900));   // 等野生反击 settle
+      const e2 = P.encounter();
+      return { before: before, hpAfter: e2 ? e2.wild.hp : null,
+               rateAfter: e2 ? P.curCatchChance('normal') : null,
+               log: document.querySelectorAll('#encLog div').length,
+               myHp: e2 ? e2.myHp : null };
+    }''')
+    check('P1-1 攻击扣野生 HP + 捕获率上升（满血 < 残血，A/B 数值断言）',
+          atk['hpAfter'] is not None and atk['hpAfter'] < atk['before']['hp']
+          and atk['rateAfter'] > atk['before']['rate'] and atk['log'] >= 3, atk)
+
+    # --- 3) 高级球倍率 > 普通球（公式断言）---
+    mult = page.evaluate('''() => {
+      const P = window.__mapPoc, e = P.encounter();
+      return { normal: P.curCatchChance('normal'), great: P.curCatchChance('great'),
+               mNormal: P.CONFIG.BALLS.normal.mult, mGreat: P.CONFIG.BALLS.great.mult };
+    }''')
+    check('P1-1 高级球倍率 > 普通球（公式断言）',
+          mult['great'] > mult['normal'] and mult['mGreat'] > mult['mNormal'], mult)
+
+    # --- 4) 投球扣球数并持久化 + 失败可立刻再投（无 30s 冷却）---
+    fail1 = page.evaluate('''async () => {
+      const P = window.__mapPoc;
+      const before = { normal: P.state.balls.normal, saved: JSON.parse(localStorage.getItem(P.CONFIG.STORAGE_KEY) || '{}').balls };
+      const rnd = Math.random;
+      let n = 0;
+      Math.random = () => { n++; return n === 1 ? 0.999 : 0.9; };  // 判定失败 + 摇 2 下（差一点）
+      const res = await P.throwBall('normal');
+      Math.random = rnd;
+      await new Promise(r => setTimeout(r, 100));
+      const saved = JSON.parse(localStorage.getItem(P.CONFIG.STORAGE_KEY) || '{}').balls;
+      return { before: before, res: res, after: { normal: P.state.balls.normal, saved: saved },
+               phase: P.encounter() && P.encounter().phase,
+               log: [...document.querySelectorAll('#encLog div')].map(d => d.textContent).slice(-2) };
+    }''')
+    check('P1-1 投球扣球数并持久化（localStorage 同步）',
+          fail1['res'] and fail1['res']['success'] is False
+          and fail1['after']['normal'] == fail1['before']['normal'] - 1
+          and fail1['after']['saved']['normal'] == fail1['before']['normal'] - 1, fail1)
+    check('P1-1 失败摇 0~2 下 + 「差一点」日志（注入随机数）',
+          fail1['res']['shakes'] == 2 and any('差一点' in x for x in fail1['log']), fail1['res'])
+    check('P1-1 失败后可立刻再投（无 30s 冷却，phase 回 IDLE）',
+          fail1['phase'] == 'IDLE', fail1['phase'])
+
+    # --- 5) 摇球成功 3 下 + 成功宠物等级 = 野生等级、dex+1 ---
+    win = page.evaluate('''async () => {
+      const P = window.__mapPoc;
+      const e = P.encounter();
+      const wildLv = e.wild.level, wildId = e.wild.sp.id;
+      const before = { pets: P.state.pets.length, dex: P.state.dex[wildId] || 0 };
+      const rnd = Math.random;
+      Math.random = () => 0.001;
+      const res = await P.throwBall('normal');
+      Math.random = rnd;
+      await new Promise(r => setTimeout(r, 200));
+      const last = P.state.pets[P.state.pets.length - 1];
+      return { res: res, wildLv: wildLv, wildId: wildId,
+               pets: P.state.pets.length, dexNow: P.state.dex[wildId] || 0,
+               lastLv: last && last.level, lastSid: last && last.sid, lastExp: last && last.exp,
+               before: before, modalOpen: document.getElementById('encModal').classList.contains('open'),
+               markerGone: !P.petMarkers.size };
+    }''')
+    check('P1-1 摇球成功 3 下', win['res'] and win['res']['success'] is True and win['res']['shakes'] == 3, win['res'])
+    check('P1-1 成功宠物等级 = 野生等级、dex+1、面板关闭',
+          win['lastLv'] == win['wildLv'] and win['lastSid'] == win['wildId'] and win['lastExp'] == 0
+          and win['dexNow'] == win['before']['dex'] + 1
+          and win['pets'] == win['before']['pets'] + 1 and win['modalOpen'] is False, win)
+
+    # --- 摇球中截图 ---
+    page.evaluate('''() => { const P = window.__mapPoc; P.map().setView(P.me(), 17, {animate:false}); P.refreshPets(); }''')
+    page.wait_for_timeout(1000)
+    page.evaluate('''() => {
+      const P = window.__mapPoc;
+      const k = [...P.petMarkers.keys()][0];
+      if (!k) return;
+      P.tryCatch(k);
+      const rnd = Math.random; Math.random = () => 0.001;
+      P.throwBall('normal');          // 不 await：正在摇球
+      Math.random = rnd;
+    }''')
+    page.wait_for_timeout(260)
+    page.screenshot(path='art/p1-shake.png')
+    print('screenshot -> art/p1-shake.png')
+    page.wait_for_timeout(1600)
+    page.screenshot(path='art/p1-catch-win.png')
+    print('screenshot -> art/p1-catch-win.png')
+
+    # --- 6) 补给站领球 + 加成被投球消耗 ---
+    page.evaluate('''() => { const P = window.__mapPoc; if (P.encounter()) P.fleeEncounter(); P.state.balls.normal = 1; }''')
+    page.wait_for_timeout(200)
+    stop2 = page.evaluate('''() => {
+      const P = window.__mapPoc;
+      const keys = [...P.poiData.keys()].filter(k => P.poiData.get(k).kind === 'stop');
+      const k = keys.find(x => P.stopCooldownLeft(x) === 0) || keys[0];
+      if (!k) return {skip: 'no stop'};
+      const before = { normal: P.state.balls.normal };
+      P.claimStop(k);
+      const saved = JSON.parse(localStorage.getItem(P.CONFIG.STORAGE_KEY) || '{}');
+      return { before: before, after: P.state.balls.normal,
+               saved: saved.balls && saved.balls.normal,
+               bonus: P.state.catchBonus, reward: P.CONFIG.STOP_BALL_REWARD,
+               pop: (P.encounter(), P.popupHtml(k)) };
+    }''')
+    check('P1-1 补给站领球（+2 普通球并持久化，popup 文案同步）',
+          stop2 and not stop2.get('skip')
+          and stop2['after'] == stop2['before']['normal'] + stop2['reward']
+          and stop2['saved'] == stop2['after'] and stop2['bonus'] is True
+          and ('精灵球 x' in stop2['pop']), stop2)
+    # 补给站领球后截图（popup 冷却中 + HUD 到来）
+    page.evaluate('''() => {
+      const P = window.__mapPoc;
+      const keys = [...P.poiData.keys()].filter(k => P.poiData.get(k).kind === 'stop');
+      const k = keys[0];
+      if (k) { const d = P.poiData.get(k); P.map().setView(d.marker.getLatLng(), 17, {animate:false});
+               setTimeout(() => d.marker.openPopup(), 400); }
+    }''')
+    page.wait_for_timeout(2200)
+    page.screenshot(path='art/p1-stop-balls.png')
+    print('screenshot -> art/p1-stop-balls.png')
+
+    # --- 7) 补给 +15% 在投球时生效并消耗 ---
+    page.evaluate('''() => { const P = window.__mapPoc; P.map().setView(P.me(), 17, {animate:false}); P.refreshPets(); }''')
+    page.wait_for_timeout(900)
+    bonus2 = page.evaluate('''async () => {
+      const P = window.__mapPoc;
+      const k = [...P.petMarkers.keys()][0];
+      if (!k) return {skip: 'no pet'};
+      P.tryCatch(k);
+      const e = P.encounter();
+      const baseC = e.wild.sp.chance * (P.CONFIG.CATCH_HP_FULL_MULT +
+        (P.CONFIG.CATCH_HP_ZERO_MULT - P.CONFIG.CATCH_HP_FULL_MULT) * (1 - e.wild.hp / e.wild.maxHp));
+      const rateWith = P.curCatchChance('normal');
+      const rnd = Math.random; Math.random = () => 0.001;
+      const res = await P.throwBall('normal');
+      Math.random = rnd;
+      await new Promise(r => setTimeout(r, 100));
+      return { baseC: baseC, rateWith: rateWith, bonusAfter: P.state.catchBonus,
+               res: res, delta: rateWith - baseC };
+    }''')
+    check('P1-1 补给 +15% 计入面板捕获率且投球后消耗',
+          bonus2 and not bonus2.get('skip')
+          and bonus2['delta'] > 0.05 and bonus2['bonusAfter'] is False, bonus2)
+
+    # --- 8) 音效：AudioContext / sfxLog / 静音开关持久化 ---
+    sound = page.evaluate('''() => {
+      const P = window.__mapPoc;
+      P.sfxLog.length = 0;                               // 清空（有 40 条上限，不清空会测不出增量）
+      const logBefore = P.sfxLog.length;
+      document.getElementById('btnSound').click();       // 换成静音
+      const muted = P.state.sound;
+      const saved1 = JSON.parse(localStorage.getItem(P.CONFIG.STORAGE_KEY) || '{}').sound;
+      const before = P.sfxLog.length;
+      const ok = P.sfx('hit');
+      const after = P.sfxLog.length;
+      document.getElementById('btnSound').click();       // 换回开启
+      const unmuted = P.state.sound;
+      const saved2 = JSON.parse(localStorage.getItem(P.CONFIG.STORAGE_KEY) || '{}').sound;
+      P.sfx('win');
+      return { logBefore: logBefore, muted: muted, saved1: saved1, playedWhileMuted: ok,
+               logGrewWhileMuted: after - before, unmuted: unmuted, saved2: saved2,
+               audioState: P.audioState(), log: P.sfxLog.slice(-4),
+               btn: document.getElementById('btnSound').textContent };
+    }''')
+    check('P1-2 音效：AudioContext 已创建 + sfxLog 记录事件',
+          sound['audioState'] in ('running', 'suspended') and len(sound['log']) >= 3, sound)
+    check('P1-2 静音开关：静音时不发声 + 状态持久化',
+          sound['muted'] is False and sound['saved1'] is False
+          and sound['playedWhileMuted'] is False and sound['logGrewWhileMuted'] == 1
+          and sound['unmuted'] is True and sound['saved2'] is True, sound)
+
+    # --- 9) 逃跑：结束遭遇、野生逃走 ---
+    page.evaluate('''() => { const P = window.__mapPoc; P.cellCooldown.clear(); P.map().setView(P.me(), 17, {animate:false}); P.refreshPets(); }''')
+    page.wait_for_timeout(900)
+    flee = page.evaluate('''() => {
+      const P = window.__mapPoc;
+      const k = [...P.petMarkers.keys()][0];
+      if (!k) return {skip: 'no pet'};
+      P.tryCatch(k);
+      const opened = !!P.encounter();
+      P.fleeEncounter();
+      return { opened: opened, after: !!P.encounter(),
+               modalOpen: document.getElementById('encModal').classList.contains('open'),
+               markerGone: !P.petMarkers.size };
+    }''')
+    # 注：上一步逃跑测试中 markerGone 仅在视野内只剩该只时才能为 true；改为按 key 判定
+    flee = page.evaluate('''() => {
+      const P = window.__mapPoc;
+      let k = [...P.petMarkers.keys()][0];
+      const dbg = { pets: P.petMarkers.size, me: !!P.me(), hasCD: P.cellCooldown.size };
+      if (!k) { P.refreshPets(); k = [...P.petMarkers.keys()][0]; }
+      if (!k) return {skip: 'no pet', dbg: dbg};
+      P.tryCatch(k);
+      const opened = !!P.encounter();
+      P.fleeEncounter();
+      return { opened: opened, after: !!P.encounter(),
+               modalOpen: document.getElementById('encModal').classList.contains('open'),
+               keyGone: !P.petMarkers.has(k), dbg: dbg };
+    }''')
+    check('P1-1 逃跑结束遭遇（面板关闭、野生移除）',
+          flee and not flee.get('skip') and flee['opened'] and not flee['after']
+          and flee['modalOpen'] is False and flee['keyGone'] is True, flee)
+
+    # --- 9b) 球数为 0：按钮禁用 + 提示 ---
+    page.evaluate('''() => { const P = window.__mapPoc; P.cellCooldown.clear();
+      P.map().setView(P.me(), 17, {animate:false}); P.refreshPets(); }''')
+    page.wait_for_timeout(1000)
+    zero = page.evaluate('''() => {
+      const P = window.__mapPoc;
+      const k = [...P.petMarkers.keys()][0];
+      if (!k) return {skip: 'no pet'};
+      P.state.balls.normal = 0; P.state.balls.great = 0;
+      P.tryCatch(k);
+      const btn = document.getElementById('btnEncBallNormal');
+      const r = { disabled: btn.disabled, text: btn.textContent,
+                  greatDisabled: document.getElementById('btnEncBallGreat').disabled };
+      P.throwBall('normal');
+      r.toast = document.getElementById('toast').textContent;
+      return r;
+    }''')
+    check('P1-1 球数为 0 时投球按钮禁用 + 提示「没有精灵球了」',
+          zero is not None and not zero.get('skip') and zero['disabled'] is True
+          and zero['greatDisabled'] is True and '没有' in (zero.get('toast') or ''), zero)
+    page.evaluate('''() => { const P = window.__mapPoc; if (P.encounter()) P.fleeEncounter();
+      P.state.balls = { normal: 8, great: 2 }; P.cellCooldown.clear(); }''')
+    page.wait_for_timeout(300)
+
     ctx.close()
     browser.close()
 
@@ -857,6 +1192,671 @@ with sync_playwright() as pw:
     page.wait_for_timeout(3000)
     page.screenshot(path='art/ui-desktop.png')
     print('screenshot -> art/ui-desktop.png')
+    # ======================================================================
+    # P1-3 招式系统（2x2 按钮 / 速度 / 命中 / 暴击 / PP / 状态 / 能力等级）
+    # ======================================================================
+    # --- 1) 数据：5 只各 3 招，2 攻击 + 1 变化，字段合法 ---
+    md = page.evaluate("""() => {
+      const P = window.__mapPoc;
+      const out = {};
+      for (const sid of Object.keys(P.CONFIG.MOVES)) {
+        const ms = P.CONFIG.MOVES[sid];
+        out[sid] = ms.map(m => ({
+          name: m.name, cat: m.category, power: m.power, acc: m.accuracy, pp: m.pp,
+          el: m.element, hasId: !!m.id
+        }));
+      }
+      const spd = {};
+      for (const sp of P.CONFIG.SPECIES) spd[sp.id] = sp.stats.spd;
+      return { out, spd };
+    }""")
+    ok_moves = True
+    bad = []
+    for sid, ms in md['out'].items():
+        if len(ms) != 3:
+            ok_moves = False; bad.append((sid, 'len'))
+        cats = [m['cat'] for m in ms]
+        if cats.count('attack') != 2 or cats.count('status') != 1:
+            ok_moves = False; bad.append((sid, cats))
+        for m in ms:
+            if not m['hasId'] or m['el'] != sid:
+                ok_moves = False; bad.append((sid, 'id/el'))
+            if not (1 <= m['pp'] <= 30) or not (0 < m['acc'] <= 1):
+                ok_moves = False; bad.append((sid, 'pp/acc'))
+            if m['cat'] == 'attack' and not (30 <= m['power'] <= 70):
+                ok_moves = False; bad.append((sid, 'power'))
+    check('P1-3 5 只宠各 3 招（2 攻击 + 1 变化，字段合法，属性=自身五行）',
+          ok_moves and len(md['out']) == 5, {k: len(v) for k, v in md['out'].items()})
+    check('P1-3 五行速度种族值（火>木>水>金>土）',
+          md['spd'] == {'metal': 8, 'wood': 11, 'water': 10, 'fire': 14, 'earth': 5}, md['spd'])
+
+    # 准备一个 出战宠 + 打开对战
+    page.evaluate("""() => {
+      const P = window.__mapPoc;
+      P.state.pets = [{ uid: 'pmv1', sid: 'fire', level: 5, exp: 0 }];
+      P.state.active = 'pmv1';
+      P.state.balls = { normal: 8, great: 2 };
+      if (P.encounter()) P.fleeEncounter();
+    }""")
+    page.wait_for_timeout(200)
+    page.click('#btnBattle')
+    page.wait_for_timeout(600)
+    page.evaluate("""() => { const b = window.__mapPoc.battle();
+      if (!b) return;
+      b.enemy.spd = 0; b.enemy.maxHp = 999; b.enemyHp = 999; b.enemyMaxHp = 999; }""")
+    page.wait_for_timeout(200)
+
+    # --- 2) 2x2 招式按钮（4 格，名称/PP，禁用态）+ 截图 ---
+    grid = page.evaluate("""() => {
+      const g = document.getElementById('moveGrid');
+      const btns = [...g.querySelectorAll('.move-btn')];
+      const b = window.__mapPoc.battle();
+      return { cells: btns.length, names: btns.map(x => (x.querySelector('.mv-name')||{}).textContent),
+               pps: btns.map(x => (x.querySelector('.mv-pp')||{}).textContent),
+               disabled: btns.map(x => x.disabled),
+               cols: getComputedStyle(g).gridTemplateColumns.split(' ').length,
+               myMoves: b.myMoves.map(m => m.name + '/' + m.curPp) };
+    }""")
+    check('P1-3 对战弹窗 2x2 招式按钮网格（4 格 + 名称 + PP + 可用态）',
+          grid['cells'] == 4 and grid['cols'] == 2 and all(grid['names'][:3])
+          and all('PP' in p for p in grid['pps'][:3]), grid)
+    page.screenshot(path='art/p1-moves.png')
+    print('screenshot -> art/p1-moves.png')
+
+    # --- 3) 选攻击招：伤害 + 日志含招式名 + PP-1 ---
+    atk_move = page.evaluate("""async () => {
+      const P = window.__mapPoc;
+      const b = P.battle();
+      const before = { pp: b.myMoves[0].curPp, enemyHp: b.enemyHp };
+      const rnd = Math.random;
+      Math.random = () => 0.01;
+      document.querySelectorAll('#moveGrid button.move-btn')[0].click();
+      Math.random = rnd;
+      await new Promise(r => setTimeout(r, 1600));
+      const b2 = P.battle();
+      return { before, after: { pp: b2.myMoves[0].curPp, enemyHp: b2.enemyHp },
+               logs: [...document.querySelectorAll('#battleLog div')].map(e => e.textContent),
+               ppText: document.querySelectorAll('#moveGrid button.move-btn')[0].querySelector('.mv-pp').textContent };
+    }""")
+    check('P1-3 选攻击招：伤害 + 日志含招式名 + PP-1',
+          atk_move['after']['pp'] == atk_move['before']['pp'] - 1
+          and atk_move['after']['enemyHp'] < atk_move['before']['enemyHp']
+          and any('使用' in x and '伤害' in x and '火' in x for x in atk_move['logs']), atk_move)
+
+    # --- 4) PP 耗尽按钮禁用 ---
+    pp0 = page.evaluate("""() => {
+      const P = window.__mapPoc, b = P.battle();
+      b.myMoves[0].curPp = 0;
+      P.syncBattleButtons();
+      const btns = [...document.querySelectorAll('#moveGrid button.move-btn')];
+      return { disabled: btns[0].disabled, ppText: btns[0].querySelector('.mv-pp').textContent };
+    }""")
+    check('P1-3 PP 耗尽后按钮禁用', pp0['disabled'] is True and '0/' in pp0['ppText'], pp0)
+
+    # --- 5) 能力等级倍率 ±1/±2 生效且上限 ±2 ---
+    cap = page.evaluate("""() => {
+      const P = window.__mapPoc;
+      const sm = P.stageMult;
+      return { p1: sm(1), p2: sm(2), p3: sm(3), m1: sm(-1), m2: sm(-2), m3: sm(-3),
+               base: sm(0), maxCfg: P.CONFIG.STAT_STAGE_MAX };
+    }""")
+    check('P1-3 能力等级倍率 ±1/±2 生效且上限 ±2',
+          abs(cap['p1'] - 1.25) < 1e-6 and abs(cap['p2'] - 1.5625) < 1e-6
+          and abs(cap['m1'] - 0.8) < 1e-6 and abs(cap['m2'] - 0.64) < 1e-6
+          and abs(cap['p3'] - cap['p2']) < 1e-6 and abs(cap['m3'] - cap['m2']) < 1e-6
+          and cap['maxCfg'] == 2, cap)
+
+    # 变化招真实生效：金甲兽 锐金护体（防+1）×3 → 上限 +2，第三次提示无法再提升
+    def_stage = page.evaluate("""() => {
+      const P = window.__mapPoc;
+      const unit = { name: '金甲兽', sp: { id: 'metal' }, hp: 48, maxHp: 48,
+        atk: 13, def: 14, spd: 8, status: null, stages: { atk: 0, def: 0 }, isMine: true };
+      const mv = P.CONFIG.MOVES.metal[2];
+      const logs = [];
+      P.applyStatusMove(unit, mv, function (l) { logs.push(l); });
+      P.applyStatusMove(unit, mv, function (l) { logs.push(l); });
+      P.applyStatusMove(unit, mv, function (l) { logs.push(l); });
+      return { stages: unit.stages, logs: logs,
+               defEff: unit.def * P.stageMult(unit.stages.def) };
+    }""")
+    check('P1-3 变化招生效（防+1 两次到 +2，上限 ±2，第三次提示无法再提升）',
+          def_stage['stages']['def'] == 2 and any('防御提升' in l for l in def_stage['logs'])
+          and any('无法再提升' in l for l in def_stage['logs']), def_stage)
+
+    # --- 6) 速度决定先手（先后手互换反证）---
+    speed = page.evaluate("""() => {
+      const P = window.__mapPoc;
+      const to = P.turnOrder;
+      return { fast: to(14, 5), slow: to(5, 14), tie: to(10, 10) };
+    }""")
+    check('P1-3 速度决定先手（高者先，同速玩家先）',
+          speed['fast'] == ['my', 'foe'] and speed['slow'] == ['foe', 'my']
+          and speed['tie'] == ['my', 'foe'], speed)
+
+    # 真实回合先手：敌方 spd=99 > 我方 spd=1 → 第一行动者是敌方
+    page.evaluate("""() => { const P = window.__mapPoc; const b = P.battle();
+      b.myMoves[0].curPp = 5; b.myStats.spd = 1; b.enemy.spd = 99;
+      P.syncBattleButtons(); }""")
+    page.wait_for_timeout(200)
+    order = page.evaluate("""async () => {
+      const P = window.__mapPoc;
+      const b = P.battle();
+      const before = b.log.length;
+      const rnd = Math.random; Math.random = () => 0.01;
+      document.querySelectorAll('#moveGrid button.move-btn')[0].click();
+      Math.random = rnd;
+      await new Promise(r => setTimeout(r, 1600));
+      const added = b.log.slice(before);
+      return { added: added, firstLine: added[0] || '' };
+    }""")
+    _foe_move_name = page.evaluate("() => { const b=window.__mapPoc.battle(); const ms=b.enemy.moves; return (ms.find(m=>m.category==='attack')||ms[0]).name; }")
+    check('P1-3 真实回合：敌方速度更快时敌方先行动（日志首行是敌方招式）',
+          bool(order['added']) and _foe_move_name in order['firstLine'], {'first': order['firstLine'], 'foeMove': _foe_move_name})
+
+    # --- 7) 暴击：必暴 vs 不暴 同种子 1.5x ---
+    crit = page.evaluate("""() => {
+      const P = window.__mapPoc;
+      const u = { name: 'A', sp: { id: 'fire' }, atk: 15, def: 7, spd: 10, status: null,
+                  stages: { atk: 0, def: 0 } };
+      const t = { name: 'B', sp: { id: 'metal' }, atk: 13, def: 14, spd: 8, status: null,
+                  stages: { atk: 0, def: 0 } };
+      const mv = P.CONFIG.MOVES.fire[1];
+      const rnd = Math.random; Math.random = () => 0.99;
+      const noCrit = P.moveDamage(u, mv, t, { forceHit: true, forceNoCrit: true });
+      const cr = P.moveDamage(u, mv, t, { forceHit: true, forceCrit: true });
+      Math.random = rnd;
+      return { noCrit: noCrit.dmg, crit: cr.dmg, ratio: cr.dmg / noCrit.dmg,
+               critMult: P.CONFIG.CRIT_MULT };
+    }""")
+    check('P1-3 暴击伤害≈1.5x（同种子 forceCrit vs forceNoCrit）',
+          abs(crit['ratio'] - 1.5) < 0.15 and crit['crit'] > crit['noCrit'], crit)
+
+    # --- 8) 命中/未命中（注入必 miss）---
+    miss = page.evaluate("""() => {
+      const P = window.__mapPoc;
+      const u = { name: 'A', sp: { id: 'fire' }, atk: 15, def: 7, spd: 10, status: null,
+                  stages: { atk: 0, def: 0 } };
+      const t = { name: 'B', sp: { id: 'metal' }, atk: 13, def: 14, spd: 8, status: null,
+                  stages: { atk: 0, def: 0 } };
+      const mv2 = P.CONFIG.MOVES.fire[1];
+      const rnd = Math.random; Math.random = () => 0.999;
+      const r = P.moveDamage(u, mv2, t, {});
+      Math.random = rnd;
+      return { hit: r.hit, dmg: r.dmg, acc: mv2.accuracy };
+    }""")
+    check('P1-3 命中率：必 miss 分支（random >= accuracy）返回 hit=false, dmg=0',
+          miss['hit'] is False and miss['dmg'] == 0, miss)
+
+    # --- 9) 灼烧每回合结束扣血 + 麻痹 25% 跳过 ---
+    dot = page.evaluate("""() => {
+      const P = window.__mapPoc;
+      const u = { name: 'A', hp: 60, maxHp: 60, status: 'burn', stages: { atk: 0, def: 0 } };
+      const logs = [];
+      P.endTurnStatus(u, function (l) { logs.push(l); });
+      const pu = { name: 'B', hp: 50, maxHp: 50, status: 'para', stages: { atk: 0, def: 0 } };
+      const rnd = Math.random;
+      Math.random = () => 0.1; const skipYes = P.paraSkip(pu);
+      Math.random = () => 0.9; const skipNo = P.paraSkip(pu);
+      Math.random = rnd;
+      return { hpAfter: u.hp, expected: 60 - Math.max(1, Math.floor(60 / 12)),
+               logs: logs, skipYes: skipYes, skipNo: skipNo,
+               burnFrac: P.CONFIG.BURN_FRAC, paraChance: P.CONFIG.PARA_SKIP_CHANCE };
+    }""")
+    check('P1-3 灼烧每回合结束扣 maxHP/12（至少 1），麻痹 25% 跳过',
+          dot['hpAfter'] == dot['expected'] and any('灼烧' in l for l in dot['logs'])
+          and dot['skipYes'] is True and dot['skipNo'] is False, dot)
+
+    # --- 10) 遭遇战：攻击用第 1 个攻击招 + 野生按速度反击 ---
+    enc_mv = page.evaluate("""async () => {
+      const P = window.__mapPoc;
+      P.cellCooldown.clear();
+      P.map().setView(P.me(), 17, {animate:false});
+      P.refreshPets();
+      await new Promise(r => setTimeout(r, 600));
+      const k = [...P.petMarkers.keys()][0];
+      if (!k) return { skip: 'no pet' };
+      P.tryCatch(k);
+      const e = P.encounter();
+      const btnText = document.getElementById('btnEncAttack').textContent;
+      const firstMove = P.CONFIG.MOVES[e.my.sid].find(m => m.category === 'attack');
+      const rnd = Math.random; Math.random = () => 0.01;
+      P.attackWild();
+      Math.random = rnd;
+      await new Promise(r => setTimeout(r, 1200));
+      return { btnText: btnText, firstMoveName: firstMove.name,
+               logs: [...document.querySelectorAll('#encLog div')].map(d => d.textContent).slice(-3),
+               wildHp: P.encounter() ? P.encounter().wild.hp : null };
+    }""")
+    check('P1-3 遭遇战攻击按钮 = 第 1 个攻击招名，日志含招式名',
+          enc_mv and not enc_mv.get('skip') and enc_mv['btnText'] == enc_mv['firstMoveName']
+          and any(enc_mv['firstMoveName'] in l for l in enc_mv['logs']), enc_mv)
+    page.screenshot(path='art/p1-encounter-moves.png')
+    print('screenshot -> art/p1-encounter-moves.png')
+    page.evaluate("""() => { const P = window.__mapPoc; if (P.encounter()) P.fleeEncounter(); }""")
+
+    # --- 11) 数值约束：采样 10 场 ---
+    sim = page.evaluate("""() => {
+      const P = window.__mapPoc;
+      const sids = P.CONFIG.SPECIES.map(s => s.id);
+      let turns = [], pcts = [];
+      for (let t = 0; t < 10; t++) {
+        const a = sids[t % 5], b = sids[(t * 3 + 2) % 5];
+        const spa = P.CONFIG.SPECIES.find(s=>s.id===a).stats;
+        const spb = P.CONFIG.SPECIES.find(s=>s.id===b).stats;
+        const ua = { sp: { id: a }, atk: spa.atk, def: spa.def, stages: {atk:0,def:0} };
+        const ub = { sp: { id: b }, atk: spb.atk, def: spb.def, stages: {atk:0,def:0} };
+        let hpa = spa.hp, hpb = spb.hp;
+        const mv = P.CONFIG.MOVES[a][1];
+        let n = 0;
+        while (hpa > 0 && hpb > 0 && n < 30) {
+          n++;
+          const r = P.moveDamage(ua, mv, ub, { forceHit: true });
+          pcts.push(r.dmg / spb.hp);
+          hpb -= r.dmg;
+        }
+        turns.push(n);
+      }
+      const avg = arr => arr.reduce((x,y)=>x+y,0)/arr.length;
+      return { turns: turns, avgTurns: avg(turns), minT: Math.min(...turns), maxT: Math.max(...turns),
+               avgPct: avg(pcts), minP: Math.min(...pcts), maxP: Math.max(...pcts) };
+    }""")
+    check('P1-3 数值约束：10 场采样平均回合 3~7，单发伤害均值 15%~30% maxHP',
+          3 <= sim['avgTurns'] <= 7 and 0.15 <= sim['avgPct'] <= 0.30, sim)
+
+    # --- 12) 战斗结束清空状态/能力等级 ---
+    reset = page.evaluate("""() => {
+      const P = window.__mapPoc;
+      const b = P.battle();
+      if (!b) return { skip: 'no battle' };
+      b.myStatus = 'burn'; b.myStages = { atk: 2, def: -1 };
+      b.enemy.status = 'para'; b.enemy.stages = { atk: 1, def: 0 };
+      b.enemyHp = 0;
+      P.finishBattle(true);
+      const b2 = P.battle();
+      return { myStatus: b2.myStatus, myStages: b2.myStages,
+               enemyStatus: b2.enemy.status, enemyStages: b2.enemy.stages };
+    }""")
+    check('P1-3 战斗结束清空状态与能力等级',
+          reset.get('myStatus') is None and reset.get('enemyStatus') is None
+          and reset['myStages'] == {'atk': 0, 'def': 0}
+          and reset['enemyStages'] == {'atk': 0, 'def': 0}, reset)
+
+    # --- 13) 日志截图（含暴击/状态/能力变化）---
+    page.evaluate("""async () => {
+      const P = window.__mapPoc;
+      const b = P.battle();
+      b.enemy.spd = 0; b.myStats.spd = 99;
+      b.myMoves[0].curPp = 5;
+      b.enemyHp = 900; b.enemy.maxHp = 999;
+      b.enemy.status = null;
+      P.syncBattleButtons();
+      // 注：必暴（crit）+ 灼烧（burn 20%）：Math.random 序列控制
+      const rnd = Math.random;
+      const seq = [0.001, 0.001, 0.01, 0.1];  // hit, crit, rand, burnChance
+      let i = 0; Math.random = () => seq[Math.min(i++, seq.length - 1)];
+      document.querySelectorAll('#moveGrid button.move-btn')[0].click();
+      Math.random = rnd;
+      await new Promise(r => setTimeout(r, 1800));
+    }""")
+    page.wait_for_timeout(200)
+    page.screenshot(path='art/p1-moves-log.png')
+    print('screenshot -> art/p1-moves-log.png')
+
+    # ======================================================================
+    # P1-4 / P1-5 / P1-6 / P1-7 断言
+    # ======================================================================
+    # --- P1-4 稀有度：权重和 = 1 + 跨 500 格采样 ---
+    rar = page.evaluate("""() => {
+      const P = window.__mapPoc;
+      const w = P.CONFIG.RARITY;
+      let sum = 0; for (const k of Object.keys(w)) sum += w[k].weight;
+      const cnt = {}; for (const k of Object.keys(w)) cnt[k] = 0;
+      // 500 个格子（北京周边）采样
+      let base = 0;
+      for (let i = 0; i < 500; i++) {
+        const gx = 2910 + (i % 25), gy = 1108 + Math.floor(i / 25);
+        cnt[P.rarityForCell(gx, gy)]++;
+      }
+      return { sum, cnt, w: { common: w.common.weight, rare: w.rare.weight,
+               epic: w.epic.weight, legend: w.legend.weight } };
+    }""")
+    check('P1-4 稀有度权重和 = 1', abs(rar['sum'] - 1.0) < 1e-9, rar['sum'])
+    check('P1-4 跨 500 格采样分布贴近权重（±8pp）',
+          all(abs(rar['cnt'][k] / 500 - rar['w'][k]) < 0.08 for k in rar['w']),
+          {'sampled': rar['cnt'], 'weights': rar['w']})
+
+    # --- P1-4 稀有度属性倍率 + 捕获倍率 ---
+    rmult = page.evaluate("""() => {
+      const P = window.__mapPoc;
+      const mk = (r) => ({ sid: 'fire', level: 5, rarity: r, iv: {hp:0,atk:0,def:0,spd:0}, nature: 'balanced' });
+      const stats = {};
+      for (const r of ['common', 'rare', 'epic', 'legend']) stats[r] = P.statsFor(mk(r));
+      const sp = P.CONFIG.SPECIES.find(s => s.id === 'fire');
+      const c = {};
+      for (const r of ['common', 'rare', 'epic', 'legend'])
+        c[r] = P.catchChanceForRarity(sp, 42, 42, 1, r);
+      return { stats, c };
+    }""")
+    check('P1-4 稀有度属性倍率（legend>epic>rare>common）',
+          rmult['stats']['legend']['atk'] > rmult['stats']['epic']['atk']
+          and rmult['stats']['epic']['atk'] > rmult['stats']['rare']['atk']
+          and rmult['stats']['rare']['atk'] > rmult['stats']['common']['atk'], rmult['stats'])
+    check('P1-4 稀有度捕获倍率（legend < epic < rare < common）',
+          rmult['c']['legend'] < rmult['c']['epic'] < rmult['c']['rare'] < rmult['c']['common'], rmult['c'])
+
+    # --- P1-4 闪光：哈希确定性 + 调色盘 ≠ 普通 + 音效 ---
+    shiny = page.evaluate("""() => {
+      const P = window.__mapPoc;
+      const sp = P.CONFIG.SPECIES.find(s => s.id === 'fire');
+      const pal = P.shinyPalette(sp);
+      const diff = Object.keys(sp.palette).filter(k => pal[k] !== sp.palette[k]).length;
+      // 采样 4000 格闪光率（理论 1/64 ≈ 1.56%）
+      let n = 0;
+      for (let i = 0; i < 4000; i++) n += P.shinyForCell(1000 + i, 2000 + (i % 37)) ? 1 : 0;
+      const rate = n / 4000;
+      const before = P.sfxLog.length;
+      P.sfx('shiny');
+      return { diff, total: Object.keys(sp.palette).length, rate, rateCfg: P.CONFIG.SHINY_RATE,
+               logHasShiny: P.sfxLog.indexOf('shiny') >= 0, before: before,
+               imgDiff: P.spriteDataURL(sp, false, true) !== P.spriteDataURL(sp, false, false) };
+    }""")
+    check('P1-4 闪光调色盘 ≠ 普通（程序派生，主体色/高光变；眼睛白保留）',
+          shiny['diff'] >= 4 and shiny['imgDiff'] is True, shiny)
+    check('P1-4 闪光率≈1/64（4000 格采样）且 shiny 音效入 sfxLog',
+          abs(shiny['rate'] - 1/64) < 0.012 and shiny['logHasShiny'] is True, shiny)
+
+    # --- P1-4 注入必出 epic/legend/shiny 格子：捕捉后持久化 + 标记 ---
+    luck = page.evaluate("""async () => {
+      const P = window.__mapPoc;
+      P.cellCooldown.clear();
+      // 伪造一个必出 legend + shiny 的 grid 坐标（直接改 CONFIG 概率不行，改用真实格子搜索）
+      let found = null;
+      for (let gx = 2900; gx < 3400 && !found; gx++) {
+        for (let gy = 1100; gy < 1400; gy++) {
+          if (P.rarityForCell(gx, gy) === 'legend' && P.shinyForCell(gx, gy)
+              && P.rand01(gx, gy, 5) < P.CONFIG.SPAWN_CHANCE) { found = [gx, gy]; break; }
+        }
+      }
+      if (!found) return { skip: 'no legend+shiny cell in 30k' };
+      // 该格坐标 → latlng（用 cellToLatLng 不可达，用 GRID_DEG 反算）
+      const g = P.CONFIG.GRID_DEG;
+      const ll = { lat: (found[1] + 0.5) * g, lng: (found[0] + 0.5) * g };
+      const key = found[0] + ',' + found[1];
+      P.applyPosition(ll.lat, ll.lng, 10, false);
+      await new Promise(r => setTimeout(r, 400));
+      P.cellCooldown.clear(); P.refreshPets();
+      await new Promise(r => setTimeout(r, 400));
+      const info = P.petMarkers.get(key);
+      if (!info) return { skip: 'marker not spawned', found: found, size: P.petMarkers.size };
+      P.tryCatch(key);
+      const e = P.encounter();
+      const rnd = Math.random; Math.random = () => 0.001;
+      const res = await P.throwBall('normal');
+      Math.random = rnd;
+      await new Promise(r => setTimeout(r, 200));
+      const pet = P.state.pets[P.state.pets.length - 1];
+      return { found: found, rarity: e.wild.rarity, shiny: e.wild.shiny,
+               petRarity: pet.rarity, petShiny: pet.shiny,
+               dexShiny: P.state.dexShiny[pet.sid] || 0,
+               badge: (() => { const el = document.querySelector('.pet-card[data-rarity="legend"]'); return !!el; })() };
+    }""")
+    check('P1-4 必出 epic/legend+shiny 格子：捕捉后 rarity/shiny 持久化 + dexShiny 记数',
+          luck and not luck.get('skip') and luck['petRarity'] == 'legend'
+          and luck['petShiny'] is True and luck['dexShiny'] >= 1, luck)
+
+    # --- P1-5 IV + 性格 ---
+    ivt = page.evaluate("""() => {
+      const P = window.__mapPoc;
+      const p = P.newPet('fire', 5);
+      const okIv = p.iv && ['hp','atk','def','spd'].every(k => Number.isInteger(p.iv[k]) && p.iv[k] >= 0 && p.iv[k] <= 31);
+      const natureKeys = Object.keys(P.CONFIG.NATURES);
+      const okNat = natureKeys.indexOf(p.nature) >= 0;
+      const tot = P.ivTotal(p.iv);
+      // A/B：iv 0 vs iv 31
+      const lo = P.statsFor({ sid: 'fire', level: 5, rarity: 'common', iv: {hp:0,atk:0,def:0,spd:0}, nature: 'balanced' });
+      const hi = P.statsFor({ sid: 'fire', level: 5, rarity: 'common', iv: {hp:31,atk:31,def:31,spd:31}, nature: 'balanced' });
+      // nature：atk 性格 vs def 性格
+      const atkUp = P.statsFor({ sid: 'fire', level: 5, rarity: 'common', iv: {hp:0,atk:0,def:0,spd:0}, nature: 'bold' });
+      const defUp = P.statsFor({ sid: 'fire', level: 5, rarity: 'common', iv: {hp:0,atk:0,def:0,spd:0}, nature: 'calm' });
+      // 存档往返
+      const json = JSON.parse(JSON.stringify(p));
+      return { okIv, okNat, tot, natureCount: natureKeys.length,
+               lo: lo, hi: hi, atkUp: atkUp, defUp: defUp,
+               roundtrip: json.iv.hp === p.iv.hp && json.nature === p.nature,
+               step: P.CONFIG.IV_STEP };
+    }""")
+    check('P1-5 newPet 产出合法 iv(0~31)/nature(≥5 种) + 存档往返不丢',
+          ivt['okIv'] and ivt['okNat'] and ivt['natureCount'] >= 5 and ivt['roundtrip'], ivt['tot'])
+    check('P1-5 statsFor 受 iv/nature 影响（A/B：iv31 > iv0，性格 up/down 互换）',
+          ivt['hi']['atk'] > ivt['lo']['atk'] and ivt['atkUp']['atk'] > ivt['defUp']['atk']
+          and ivt['atkUp']['def'] < ivt['defUp']['def'], {'lo': ivt['lo'], 'hi': ivt['hi']})
+
+    # --- P1-5 野生与捕获实例 iv/nature 一致 ---
+    same_iv = page.evaluate("""async () => {
+      const P = window.__mapPoc;
+      P.cellCooldown.clear();
+      const g = P.CONFIG.GRID_DEG;
+      // 用当前玩家附近随机一格（确定性）
+      const gx = Math.floor(P.me().lng / g) + 1, gy = Math.floor(P.me().lat / g) + 1;
+      const b = P.wildBuildForCell(gx, gy);
+      const ll = { lat: (gy + 0.5) * g, lng: (gx + 0.5) * g };
+      return { gx, gy, rarity: b.rarity, shiny: b.shiny, iv: b.iv, nature: b.nature,
+               rarity2: P.rarityForCell(gx, gy), iv2: P.ivForCell(gx, gy), nat2: P.natureForCell(gx, gy) };
+    }""")
+    check('P1-5 野生档案确定性（wildBuildForCell 与单项函数一致）',
+          same_iv['rarity'] == same_iv['rarity2'] and same_iv['nature'] == same_iv['nat2']
+          and same_iv['iv'] == same_iv['iv2'], same_iv)
+
+    # --- P1-6 HP 持久化 ---
+    hp1 = page.evaluate("""() => {
+      const P = window.__mapPoc;
+      P.state.pets = [{ uid: 'php1', sid: 'fire', level: 5, exp: 0, rarity: 'common',
+                        shiny: false, iv: {hp:0,atk:0,def:0,spd:0}, nature: 'balanced', hp: 20 }];
+      P.state.active = 'php1';
+      P.saveState();
+      const saved = JSON.parse(localStorage.getItem(P.CONFIG.STORAGE_KEY) || '{}');
+      return { hp: P.state.pets[0].hp, savedHp: saved.pets && saved.pets[0] && saved.pets[0].hp,
+               max: P.statsFor(P.state.pets[0]).hp };
+    }""")
+    check('P1-6 宠物实例 hp 持久化（saveState 写 localStorage）',
+          hp1['hp'] == 20 and hp1['savedHp'] == 20 and hp1['max'] > 20, hp1)
+
+    hp2 = page.evaluate("""async () => {
+      const P = window.__mapPoc;
+      // 触发一场对战，受伤后检查不自动回满
+      P.startBattle({ mode: 'wild' });
+      const b = P.battle();
+      if (!b) return { skip: 'no battle' };
+      b.enemyHp = 1;
+      b.myHp = 20;
+      P.finishBattle(false);
+      return { hpAfter: P.state.pets[0].hp, max: P.statsFor(P.state.pets[0]).hp };
+    }""")
+    check('P1-6 战斗结束不再自动回满（hp 保留 < 满血）',
+          hp2.get('hpAfter') is not None and hp2['hpAfter'] == 20 and hp2['max'] > 20, hp2)
+
+    hp3 = page.evaluate("""() => {
+      const P = window.__mapPoc;
+      P.state.pets[0].hp = 0; P.saveState();
+      document.getElementById('battleModal').classList.remove('open');
+      P.openBattle();
+      const t1 = document.getElementById('toast').textContent;
+      P.challengeGym('g:5819,1995');
+      const t2 = document.getElementById('toast').textContent;
+      return { t1, t2, modalOpen: document.getElementById('battleModal').classList.contains('open') };
+    }""")
+    check('P1-6 HP=0 禁止开战（对战/道馆给「HP 为 0，先去补给站回复」）',
+          'HP 为 0' in (hp3['t1'] or '') and 'HP 为 0' in (hp3['t2'] or '') and hp3['modalOpen'] is False, hp3)
+
+    hp4 = page.evaluate("""() => {
+      const P = window.__mapPoc;
+      P.state.pets = [{ uid: 'php2', sid: 'wood', level: 3, exp: 0, rarity: 'common',
+                        shiny: false, iv: {hp:0,atk:0,def:0,spd:0}, nature: 'balanced', hp: 1 },
+                      { uid: 'php3', sid: 'water', level: 2, exp: 0, rarity: 'common',
+                        shiny: false, iv: {hp:0,atk:0,def:0,spd:0}, nature: 'balanced', hp: 0 }];
+      P.state.stops = {};
+      P.state.catchBonus = false;
+      const keys = [...P.poiData.keys()].filter(k => P.poiData.get(k).kind === 'stop');
+      const k = keys[0];
+      if (!k) return { skip: 'no stop' };
+      const ok = P.claimStop(k);
+      return { ok: ok, hps: P.state.pets.map(p => p.hp),
+               maxs: P.state.pets.map(p => P.statsFor(p).hp),
+               pop: P.popupHtml(k) };
+    }""")
+    check('P1-6 补给站领取后全体宠物 HP 回满（+ popup 文案含全队 HP 回满）',
+          hp4 and not hp4.get('skip') and hp4['ok'] is True
+          and hp4['hps'] == hp4['maxs'] and '全队 HP 回满' in hp4['pop'], hp4)
+
+    hp5 = page.evaluate("""() => {
+      const P = window.__mapPoc;
+      // 旧存档迁移：缺 hp/iv/nature 的宠 → 迁移后满血 + 默认 iv/nature
+      localStorage.setItem(P.CONFIG.STORAGE_KEY, JSON.stringify({
+        dex: { fire: 1 }, pets: [{ uid: 'old1', sid: 'fire', level: 3, exp: 0 }],
+        active: 'old1', visited: [], stops: {}, gyms: {}, catchBonus: false
+      }));
+      return { before: true };
+    }""")
+    page.reload(wait_until='load', timeout=60000)
+    page.wait_for_function("() => window.__mapPoc", timeout=30000)
+    page.wait_for_timeout(1200)
+    mig = page.evaluate("""() => {
+      const P = window.__mapPoc;
+      const p = P.state.pets[0];
+      return { hp: p.hp, max: P.statsFor(p).hp, ivOk: !!p.iv, nat: p.nature, rar: p.rarity };
+    }""")
+    check('P1-6 旧存档迁移：缺 hp 的老宠补满血 + iv/nature 默认',
+          mig['hp'] == mig['max'] and mig['ivOk'] is True and mig['nat'] == 'balanced', mig)
+
+    # --- P1-7 时间 + 地形权重 ---
+    wts = page.evaluate("""() => {
+      const P = window.__mapPoc;
+      // 固定坐标：北京某点
+      const ll = { lat: 39.9042, lng: 116.4074 };
+      const day = P.elementWeightsAt(ll, 12);
+      const night = P.elementWeightsAt(ll, 22);
+      const sum1 = Object.values(day.norm).reduce((a,b)=>a+b,0);
+      const allPos = Object.keys(day.raw).every(k => day.raw[k] > 0);
+      return { day: day, night: night, sum1: sum1, allPos: allPos };
+    }""")
+    check('P1-7 权重归一化（和=1）且每属性 > 0',
+          abs(wts['sum1'] - 1.0) < 1e-9 and wts['allPos'] is True,
+          {'sum': wts['sum1'], 'dayNorm': wts['day']['norm']})
+
+    check('P1-7 白昼火/木倍率 > 夜晚，夜晚水/金 > 白昼（权重公式）',
+          wts['day']['raw']['fire'] > wts['night']['raw']['fire']
+          and wts['day']['raw']['wood'] > wts['night']['raw']['wood']
+          and wts['night']['raw']['water'] > wts['day']['raw']['water']
+          and wts['night']['raw']['metal'] > wts['day']['raw']['metal'],
+          {'day': wts['day']['raw'], 'night': wts['night']['raw']})
+
+    # 200+ 格采样：白昼 vs 夜晚 火+木 占比差 ≥ 10pp
+    tt = page.evaluate("""() => {
+      const P = window.__mapPoc;
+      const g = P.CONFIG.GRID_DEG;
+      const cnt = { day: {}, night: {} };
+      const total = { day: 0, night: 0 };
+      for (let i = 0; i < 240; i++) {
+        const gx = 58000 + (i % 24), gy = 26600 + Math.floor(i / 24);
+        const ll = { lat: (gy + 0.5) * g, lng: (gx + 0.5) * g };
+        const sd = P.speciesForCellAt(gx, gy, ll, 12);
+        const sn = P.speciesForCellAt(gx, gy, ll, 22);
+        cnt.day[sd.type] = (cnt.day[sd.type] || 0) + 1; total.day++;
+        cnt.night[sn.type] = (cnt.night[sn.type] || 0) + 1; total.night++;
+      }
+      const share = (c, t, keys) => keys.reduce((a,k) => a + (c[k] || 0), 0) / t;
+      const dayFW = share(cnt.day, total.day, ['fire', 'wood']);
+      const nightFW = share(cnt.night, total.night, ['fire', 'wood']);
+      return { dayFW, nightFW, diff: dayFW - nightFW, dayCnt: cnt.day, nightCnt: cnt.night };
+    }""")
+    check('P1-7 240 格采样：白昼 vs 夜晚 火+木占比差 ≥ 10pp',
+          tt['diff'] >= 0.10, {'dayFW': round(tt['dayFW'],3), 'nightFW': round(tt['nightFW'],3),
+                               'diff': round(tt['diff'],3)})
+
+    # 地形：同一坐标不同地形 → 对应属性占比显著更高
+    ter = page.evaluate("""() => {
+      const P = window.__mapPoc;
+      const g = P.CONFIG.GRID_DEG;
+      // 找 水域 与 城镇 两种地形的格子各 150 个
+      const buckets = { water: [], forest: [], rock: [], town: [] };
+      for (let i = 0; i < 4000 && Object.values(buckets).some(b => b.length < 120); i++) {
+        const gx = 60000 + (i % 100), gy = 26000 + Math.floor(i / 100);
+        const ll = { lat: (gy + 0.5) * g, lng: (gx + 0.5) * g };
+        const t = P.terrainAt(ll);
+        if (buckets[t].length < 120) buckets[t].push([gx, gy, ll]);
+      }
+      const share = (arr, key, pred) => {
+        let n = 0;
+        for (const [gx, gy, ll] of arr) {
+          const sp = P.speciesForCellAt(gx, gy, ll, 12);
+          if (sp.type === key) n++;
+        }
+        return n / arr.length;
+      };
+      return { water_water: share(buckets.water, 'water'), forest_wood: share(buckets.forest, 'wood'),
+               town_metal: share(buckets.town, 'metal'), rock_earth: share(buckets.rock, 'earth'),
+               sizes: Object.fromEntries(Object.entries(buckets).map(([k,v]) => [k, v.length])) };
+    }""")
+    check('P1-7 地形权重：水域水/林地木/城镇金/山岩土 各自占比高于他类（≥10pp 档）',
+          ter['water_water'] > 0.35 and ter['forest_wood'] > 0.35
+          and ter['town_metal'] > 0.35 and ter['rock_earth'] > 0.30, ter)
+
+    # 原灵域主属性仍占优
+    dom = page.evaluate("""() => {
+      const P = window.__mapPoc;
+      const g = P.CONFIG.GRID_DEG;
+      let domHit = 0, n = 0;
+      for (let i = 0; i < 120; i++) {
+        const gx = 2900 + (i % 12), gy = 1100 + Math.floor(i / 12);
+        const ll = { lat: (gy + 0.5) * g, lng: (gx + 0.5) * g };
+        const domEl = P.domainElementAt(ll).id;
+        if (P.speciesForCellAt(gx, gy, ll, 12).type === domEl) domHit++;
+        n++;
+      }
+      return { hit: domHit / n, n: n };
+    }""")
+    check('P1-7 原灵域主属性仍占优（> 0.35）', dom['hit'] > 0.35, dom)
+
+    # 截图：命运格遭遇（稀有/闪光）+ 宠物面板（个体/性格/HP）
+    page.evaluate("""() => {
+      const P = window.__mapPoc;
+      P.cellCooldown.clear();
+      // 塞一只 legendary+shiny 的存档宠 + 一张遭遇面板
+      P.state.pets.push({ uid: 'pshow1', sid: 'fire', level: 6, exp: 20, rarity: 'legend',
+                          shiny: true, iv: {hp:28,atk:31,def:22,spd:27}, nature: 'bold', hp: 18 });
+      P.saveState();
+      const g = P.CONFIG.GRID_DEG;
+      // 找当前玩家附近一个 legend 格
+      let found = null;
+      for (let dx = -6; dx <= 6 && !found; dx++) for (let dy = -6; dy <= 6; dy++) {
+        const gx = Math.floor(P.me().lng / g) + dx, gy = Math.floor(P.me().lat / g) + dy;
+        if (P.rarityForCell(gx, gy) === 'legend') { found = [gx, gy]; break; }
+      }
+      if (found) {
+        const ll = { lat: (found[1] + 0.5) * g, lng: (found[0] + 0.5) * g };
+        P.applyPosition(ll.lat, ll.lng, 10, false);
+        P.cellCooldown.clear(); P.refreshPets();
+        const k = found[0] + ',' + found[1];
+        if (P.petMarkers.get(k)) P.tryCatch(k);
+      }
+    }""")
+    page.wait_for_timeout(700)
+    page.screenshot(path='art/p1-rest-legend.png')
+    print('screenshot -> art/p1-rest-legend.png')
+    page.evaluate("""() => { const P = window.__mapPoc; if (P.encounter()) P.fleeEncounter();
+      P.renderPets(); document.getElementById('btnPets').click(); }""")
+    page.wait_for_timeout(600)
+    page.screenshot(path='art/p1-rest-pets.png')
+    print('screenshot -> art/p1-rest-pets.png')
+    page.click('#btnClosePets')
+    page.wait_for_timeout(300)
+
+    # 时间/地形权重测试输出落盘（报告）
+    page.evaluate("""() => { const P = window.__mapPoc; if (P.encounter()) P.fleeEncounter(); }""")
+
+    page.evaluate("() => { const b=document.getElementById('battleModal'); if (b) b.classList.remove('open'); }")
+    page.wait_for_timeout(200)
+
     ctx.close()
     browser.close()
 

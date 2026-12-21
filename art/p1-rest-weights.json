@@ -1,0 +1,178 @@
+{
+ "time": {
+  "day": {
+   "water": 22,
+   "fire": 59,
+   "wood": 24,
+   "metal": 66,
+   "earth": 69
+  },
+  "night": {
+   "water": 43,
+   "metal": 75,
+   "wood": 16,
+   "earth": 67,
+   "fire": 39
+  }
+ },
+ "terrain": {
+  "water": {
+   "n": 120,
+   "counts": {
+    "metal": 26,
+    "water": 45,
+    "fire": 13,
+    "wood": 32,
+    "earth": 4
+   }
+  },
+  "forest": {
+   "n": 120,
+   "counts": {
+    "wood": 57,
+    "fire": 16,
+    "water": 26,
+    "earth": 11,
+    "metal": 10
+   }
+  },
+  "rock": {
+   "n": 120,
+   "counts": {
+    "earth": 52,
+    "wood": 16,
+    "fire": 14,
+    "metal": 30,
+    "water": 8
+   }
+  },
+  "town": {
+   "n": 120,
+   "counts": {
+    "water": 27,
+    "metal": 46,
+    "fire": 14,
+    "wood": 21,
+    "earth": 12
+   }
+  }
+ },
+ "base": {
+  "dayW": {
+   "raw": {
+    "metal": 0.572,
+    "wood": 0.11249999999999999,
+    "water": 0.5599999999999999,
+    "fire": 0.11249999999999999,
+    "earth": 0.6125
+   },
+   "norm": {
+    "metal": 0.2904290429042904,
+    "wood": 0.057121096725057115,
+    "water": 0.2843361259202843,
+    "fire": 0.057121096725057115,
+    "earth": 0.310992637725311
+   },
+   "total": 1.9695,
+   "terrain": "rock",
+   "time": "day",
+   "domain": "water"
+  },
+  "nightW": {
+   "raw": {
+    "metal": 0.635,
+    "wood": 0.06,
+    "water": 1.0499999999999998,
+    "fire": 0.06,
+    "earth": 0.6125
+   },
+   "norm": {
+    "metal": 0.2626680455015512,
+    "wood": 0.02481902792140641,
+    "water": 0.4343329886246121,
+    "fire": 0.02481902792140641,
+    "earth": 0.2533609100310238
+   },
+   "total": 2.4175,
+   "terrain": "rock",
+   "time": "night",
+   "domain": "water"
+  },
+  "config": {
+   "TIME_WEIGHTS": {
+    "day": {
+     "fire": 1.5,
+     "wood": 1.5,
+     "water": 0.8,
+     "metal": 0.8,
+     "earth": 1
+    },
+    "night": {
+     "water": 1.5,
+     "metal": 1.5,
+     "fire": 0.8,
+     "wood": 0.8,
+     "earth": 1
+    }
+   },
+   "TERRAIN_BIOMES": {
+    "water": {
+     "name": "水域",
+     "weights": {
+      "water": 1.7
+     }
+    },
+    "forest": {
+     "name": "林地",
+     "weights": {
+      "wood": 1.7
+     }
+    },
+    "rock": {
+     "name": "山岩",
+     "weights": {
+      "earth": 1.5,
+      "metal": 1.2
+     }
+    },
+    "town": {
+     "name": "城镇",
+     "weights": {
+      "metal": 1.7
+     }
+    }
+   },
+   "TERRAIN_ADDITIVE": 0.5,
+   "RARITY": {
+    "common": {
+     "name": "普通",
+     "weight": 0.7,
+     "statMult": 1,
+     "catchMult": 1,
+     "cls": "r-common"
+    },
+    "rare": {
+     "name": "稀有",
+     "weight": 0.2,
+     "statMult": 1.06,
+     "catchMult": 0.9,
+     "cls": "r-rare"
+    },
+    "epic": {
+     "name": "史诗",
+     "weight": 0.08,
+     "statMult": 1.12,
+     "catchMult": 0.8,
+     "cls": "r-epic"
+    },
+    "legend": {
+     "name": "传说",
+     "weight": 0.02,
+     "statMult": 1.2,
+     "catchMult": 0.65,
+     "cls": "r-legend"
+    }
+   }
+  }
+ }
+}

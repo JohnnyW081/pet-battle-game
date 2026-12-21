@@ -85,13 +85,13 @@
 
 | # | 做什么 | 验收标准 | 涉及文件 |
 |---|---|---|---|
-| P1-1 | **捕捉流程改版**：野生宠带等级与血条 → 先打残再抓（HP 越低捕获率越高）→ 精灵球道具（普通/高级）→ 摇球 1–3 下 → 失败可再扔 | 同一只宠：满血抓 3 次全失败、残血 3 次内成功；摇球有 1/2/3 摇与失败分支；断言写进 `verify_poc.py` | `index.html`（`tryCatch` `:1357`、刷宠 `:1287`、新增球/血条 UI） |
-| P1-2 | **音效**：WebAudio 程序化（零素材）——捕捉成功/失败、摇球、受击、升级、道馆徽章 | 首次交互后 AudioContext 正常；`prefers-reduced-motion` 之外再给静音开关；断言：`AudioContext` 实例存在且各事件触发 | `index.html` |
-| P1-3 | **招式系统**：每只宠 2–4 招（属性/威力/PP/附加效果），2×2 按钮；速度定先手、命中率、暴击、状态（灼烧/麻痹/回复/降防） | 对战中可换招；速度差可反证先手互换；暴击/未命中在日志可见；状态影响伤害或回合 | `index.html`（`doAttack` `:1636`、`calcDamage`、`CONFIG`） |
-| P1-4 | **稀有度 / 闪光**：普通/稀有/史诗/传说权重不同，闪光 1/64 + 专属提示，稀有出现时地图脉冲高亮 | 断言权重和 = 1；闪光触发概率区间合理；闪光与普通视觉可区分 | `index.html`（`speciesForCell` `:1280`、`addPetMarker` `:1317`） |
-| P1-5 | **个体值 + 性格**：抓到即随机天赋（影响成长）+ 性格（+一维 −一维），重复抓同种有「挑极品」动机 | `newPet` 生成 IV/性格字段；`statsFor` 读入；存档往返不丢；「我的宠物」面板展示 | `index.html`（`newPet` `:805`、`statsFor` `:809`、`renderPets` `:1470`） |
-| P1-6 | **HP 持久化**：战斗后不回满，靠药水/回复点；输掉有代价 | 存档含 `hp`；战后 HP 保留；补给站/药水可回复；断言往返读档 | `index.html`（`newPet`、`finishBattle` `:1670`、`statsFor`） |
-| P1-7 | **生态 + 时间分布**（`GAMEPLAY` P0 第 4 项的剩余部分）：夜幽魂/昼火电式的时间权重、水边水宠/绿地木宠的地形权重 | 不同时段/地形抽样 100 格，属性分布差异显著；断言抽 30 格统计 | `index.html`（`speciesForCell`、`CONFIG.DOMAIN_WEIGHT_*`） |
+| P1-1 | ~~**捕捉流程改版**：野生宠带等级与血条 → 先打残再抓（HP 越低捕获率越高）→ 精灵球道具（普通/高级）→ 摇球 1–3 下 → 失败可再扔~~ ✅ **已完成（2026-12-21，本地未提交）** | 同一只宠：满血抓 3 次全失败、残血 3 次内成功；摇球有 1/2/3 摇与失败分支；断言写进 `verify_poc.py` | `index.html`（`tryCatch` `:1357`、刷宠 `:1287`、新增球/血条 UI）；见 `art/P1-CATCH-DONE.md` |
+| P1-2 | ~~**音效**：WebAudio 程序化（零素材）——捕捉成功/失败、摇球、受击、升级、道馆徽章~~ ✅ **已完成（2026-12-21，本地未提交）** | 首次交互后 AudioContext 正常；`prefers-reduced-motion` 之外再给静音开关；断言：`AudioContext` 实例存在且各事件触发 | `index.html`；见 `art/P1-CATCH-DONE.md` |
+| P1-3 | ~~**招式系统**：每只宠 2–4 招（属性/威力/PP/附加效果），2×2 按钮；速度定先手、命中率、暴击、状态（灼烧/麻痹/回复/降防）~~ ✅ **已完成（2026-12-22，本地未提交）** | 对战中可换招；速度差可反证先手互换；暴击/未命中在日志可见；状态影响伤害或回合 | `index.html`；见 `art/P1-MOVES-DONE.md` |
+| P1-4 | ~~**稀有度 / 闪光**：普通/稀有/史诗/传说 权重不同，闪光 1/64 + 专属提示，稀有出现时地图脉冲高亮~~ ✅ **已完成（2026-12-22，本地未提交）** | 权重和=1；闪光率采样 0.01475（≈1/64）；派生调色盘≠普通；`✦` 标记；dexShiny 记数 | `index.html`；见 `art/P1-REST-DONE.md` |
+| P1-5 | ~~**个体值 + 性格**：抓到即随机天赋（影响成长）+ 性格（+一维 −一维），重复抓同种有「挑极品」动机~~ ✅ **已完成（2026-12-22，本地未提交）** | IV 0~31 / 5 种性格 / statsFor A/B / 面板显示 ✦极品；见 `art/P1-REST-DONE.md` | `index.html`；见 `art/P1-REST-DONE.md` |
+| P1-6 | ~~**HP 持久化**：战斗后不回满，靠药水/回复点；输掉有代价~~ ✅ **已完成（2026-12-22，本地未提交）** | hp 存档往返 / 战后不回满 / HP=0 禁战 / 补给站全队回满 / 旧档迁移；见 `art/P1-REST-DONE.md` | `index.html`；见 `art/P1-REST-DONE.md` |
+| P1-7 | ~~**生态 + 时间分布**（`GAMEPLAY` P0 第 4 项的剩余部分）：夜幽魂/昼火电式的时间权重、水边水宠/绿地木宠的地形权重~~ ✅ **已完成（2026-12-22，本地未提交）** | 240 格白昼 vs 夜晚火木差 11.2pp；4 地形各自占比 0.375~0.475；权重和=1 | `index.html`；见 `art/P1-REST-DONE.md` |
 
 > 注：`GAMEPLAY-ANALYSIS.md` P0 里「修定位漏洞（拖图抓怪）」「修图鉴进化 bug」「进化型进野生池」三项**已随五行改版失效或已修**（`refreshPets` 已用 `meLatLng`；进化链已删），不要再排期。
 
@@ -198,3 +198,7 @@ grep -n "6 属性\|12 种\|进化\|OSM\|879\|22%~85%\|42%" ROADMAP.md DESIGN.md 
 | 2026-12-21 | 地图视觉降噪（第 1 步，依据 `art/google建议.txt` 1–2 节） | 37 项通过（`art/MAP-POLISH-DONE.md`） | 本地未提交；`index.html.bak-polish` |
 | 2026-12-21 | UI 抛光（第 2 步）：像素 HUD + 内嵌字体 + 动效 + 补给站/道馆闭环 + 5 项技术债 | 68 项通过（`art/UI-POLISH-DONE.md`） | 本地未提交；`index.html.bak-ui` |
 | — | 待办：commit+push、线上三级验证、文档对齐、真机实测 | 见第 5 节命令 | 下一步从 P0-1 开始 |
+| 2026-12-21 | **上线**：commit `aff210a`（61 文件 / +4229 −334）并 push 到 `origin/main`，GitHub Pages 生效；线上 = 本地最新版 | `curl -I` 200 / `Content-Length` 124,303（与本地零差异）/ `backdrop-filter`=0 / 含 `FusionPixel`+`PixelTileLayer`；线上无头验证 **19 项通过 / 0 失败**（console error 0、warning 0、pageErrors 0），含 像素瓦片 16 色 0 越界、定位、200m 刷宠、捕捉、对战回合 | commit **`aff210a1ed1fb073654cf9190fe7824451a07431`**；push 遇 github.com 直连阻断，经本地 TCP relay 指向 140.82.114.3 成功；详见 `art/DEPLOY-DONE.md` |
+| 2026-12-21 | **P1-1 + P1-2**（本地未提交）：捕捉流程改版（野生 Lv/HP、遭遇面板、捕获率公式、精灵球/高级球库存、摇球 3 下成功 / 0–2 下失败可再投、补给站 +2 球）+ WebAudio 音效 7 事件 + 静音开关；`index.html` 2032→2446 行 / 124,303→142,098 字节 | `verify_poc.py` **82 项通过 / 0 失败**（连跑两遍一致；原 68 项中 2 条旧捕捉断言改写，新增 16 条 P1 断言）；console error 0、pageErrors 0（仍 1 条测试自身 warning）；新截图 `art/p1-encounter.png` / `p1-shake.png` / `p1-catch-win.png` / `p1-stop-balls.png` | 未 commit / 未 push；备份 `index.html.bak-p1-catch`；详见 `art/P1-CATCH-DONE.md` |
+| 2026-12-22 | **P1-3 招式系统**（本地未提交）：5 只各 3 招（2 攻击+1 变化）、2×2 招式按钮网格、`spd` 速度定先手、命中/暴击 1/16×1.5、PP 每场重置、灼烧/麻痹状态、能力等级 ±2；`index.html` 2446→2855 行 / 142,098→161,505 字节 | `verify_poc.py` **97 项通过 / 0 失败**（连跑两遍一致；原 82 项中 6 处 `#btnAttack` 改为点招按钮，新增 15 条 P1-3 断言）；console error 0、pageErrors 0；新截图 `art/p1-moves.png` / `p1-moves-log.png` / `p1-encounter-moves.png` | 未 commit / 未 push；备份 `index.html.bak-p1-moves`；详见 `art/P1-MOVES-DONE.md` |
+| 2026-12-22 | **P1-REST 四项**（本地未提交）：HP 持久化（战后不回满/HP=0 禁战/补给站全队回满/旧档迁移）+ 稀有度(70/20/8/2)与闪光(1/64、派生调色盘、shiny 音效、dexShiny) + IV(0~31)/性格(5 种) + 时间/地形权重（白昼夜晚 + 4 地形，加性 0.5）；`index.html` 2855→3175 行 / 161,505→179,514 字节 | `verify_poc.py` **117 项通过 / 0 失败**（连跑两遍一致；原 97 项全保留、旧断言按新规则改写，新增 20 条 P1-4~P1-7 断言）；console error 0、pageErrors 0；截图 `art/p1-rest-legend.png` / `art/p1-rest-pets.png` + 数据 `art/p1-rest-weights.json` | 未 commit / 未 push；备份 `index.html.bak-p1-rest`；过程笔记 `art/P1-REST-NOTES.md`；详见 `art/P1-REST-DONE.md` |

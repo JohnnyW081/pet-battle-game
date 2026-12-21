@@ -183,6 +183,68 @@
   .mult-strong { color:#4ade80; }
   .mult-weak { color:#f87171; }
 
+  /* ---------- P1-1 遭遇面板 ---------- */
+  .enc-rate-row { color:#9fb4d4; font-size:12px; margin-top:8px; }
+  .enc-rate-row b { color:#fde68a; font-size:13px; font-variant-numeric:tabular-nums; }
+  .enc-actions { display:flex; gap:6px; margin-top:8px; flex-wrap:wrap; }
+  .enc-actions .btn { flex:1 1 30%; padding:10px 4px; font-size:12px; }
+  .enc-ball-stage { position:absolute; left:50%; bottom:2px; transform:translateX(-50%);
+                    display:none; pointer-events:none; }
+  .enc-ball-stage.show { display:block; }
+  .pball { width:16px; height:16px; border:2px solid #05070f; border-radius:50%;
+           background:linear-gradient(#ef4444 0 45%, #05070f 45% 55%, #dbe7ff 55% 100%);
+           box-shadow:0 0 0 1px #dbe7ff inset; }
+  .pball.shaking { animation:ballShake .5s steps(1) 1; }
+  @keyframes ballShake {
+    0% { transform:rotate(0deg) translateY(0); }
+    25% { transform:rotate(-25deg) translateY(-2px); }
+    50% { transform:rotate(25deg) translateY(0); }
+    75% { transform:rotate(-15deg) translateY(-1px); }
+    100% { transform:rotate(0deg) translateY(0); }
+  }
+  #btnSound.off { color:#6b7fa8; }
+
+  /* ---------- P1-3 招式系统 UI ---------- */
+  .move-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:8px; }
+  .move-btn { display:flex; flex-direction:column; align-items:flex-start; gap:2px;
+              padding:7px 8px; font-size:12px; text-align:left; }
+  .move-btn.empty { visibility:hidden; }
+  .move-btn .mv-name { color:#eaf1ff; font-size:12px; }
+  .move-btn .mv-meta { display:flex; gap:6px; align-items:center; }
+  .move-btn .mv-tag { font-size:10px; padding:1px 3px; border:1px solid; }
+  .move-btn .mv-pp { color:#9fb4d4; font-size:10px; font-variant-numeric:tabular-nums; }
+  .move-btn .mv-pow { color:#cbd5e1; font-size:10px; }
+  .el-metal .mv-tag { color:#fbbf24; border-color:#8a6420; }
+  .el-wood  .mv-tag { color:#4ade80; border-color:#1b5c34; }
+  .el-water .mv-tag { color:#67e8f9; border-color:#123f63; }
+  .el-fire  .mv-tag { color:#fb923c; border-color:#7c2d12; }
+  .el-earth .mv-tag { color:#d6b37a; border-color:#6b5420; }
+  .status-chips { min-height:14px; margin-top:4px; display:flex; flex-wrap:wrap; gap:3px; }
+  .st-chip { font-size:10px; padding:0 3px; border:1px solid; line-height:1.4; }
+  .st-burn { color:#fb923c; border-color:#9a3412; }
+  .st-para { color:#fde047; border-color:#854d0e; }
+  .st-up { color:#4ade80; border-color:#166534; }
+  .st-down { color:#f87171; border-color:#7f1d1d; }
+  .dmg-float.crit { color:#fde047; font-size:20px; text-shadow:0 0 3px #f59e0b; }
+  .dmg-float.miss { color:#93c5fd; font-size:14px; }
+  .crit-label { color:#fde047; }
+
+  /* ---------- P1-4 / P1-5 / P1-6 UI ---------- */
+  .rarity-badge { font-size:9px; padding:0 3px; margin-left:3px; border:1px solid; }
+  .rarity-badge.r-rare   { color:#cbd5e1; border-color:#6b7fa8; }
+  .rarity-badge.r-epic   { color:#c084fc; border-color:#6b21a8; }
+  .rarity-badge.r-legend { color:#fbbf24; border-color:#8a6420; }
+  .shiny-mark { color:#fde047; font-size:11px; margin-left:3px; text-shadow:0 0 3px #f59e0b; }
+  /* 闪光/稀有宠物行：金色脉冲边 */
+  .pet-card.shiny { border-color:#fbbf24; }
+  .pet-card.r-legend { border-color:#fbbf24; box-shadow:inset 0 0 0 1px #8a6420; }
+  .pet-card.r-epic { border-color:#c084fc; }
+  .pet-card.r-rare { border-color:#6b7fa8; }
+  .pet-row .hpbar { margin-top:4px; }
+  .pet-row .hpbar > i { display:block; height:100%; background:#22c55e; }
+  .pet-row .hpbar.low > i { background:#ef4444; }
+  #myStatus .shiny-mark { font-size:10px; }
+
   /* 受击：闪白 120ms + 容器位移震动 */
   .fighter.hit img { animation:hitFlash .12s steps(1) 1; }
   .fighter.hit { animation:hitShake .26s steps(1) 1; }
@@ -258,6 +320,8 @@
                 image-rendering:pixelated; filter:drop-shadow(0 3px 3px rgba(0,0,0,.7));
                 animation:idleBobMarker 2.4s steps(1) infinite; }
   .marker-pet.hl { animation:idleBobMarker 2.4s steps(1) infinite, hlRing 1.2s steps(1) 1; }
+  .marker-pet.shiny { filter:drop-shadow(0 0 3px #fbbf24); }
+  .marker-pet.r-legend { filter:drop-shadow(0 0 3px #f59e0b) drop-shadow(0 0 6px #fbbf24); }
   @keyframes idleBobMarker { 0%, 49% { translate:0 0; } 50%, 100% { translate:0 -1px; } }
   .marker-me { width:26px; height:26px; background:none; border:none; image-rendering:pixelated; }
   .marker-poi { background:none; border:none; image-rendering:pixelated;
@@ -297,6 +361,7 @@
     .pulse-ring > i, .pet-card img, .dex-item img, .pet-row img,
     .fighter img, .marker-pet { animation:none !important; }
     .dmg-float, .battle-banner { animation:none !important; }
+    .pball.shaking { animation:none !important; }
     .fighter.hit, .fighter.hit img, .fighter.win img { animation:none !important; }
   }
 
@@ -322,6 +387,7 @@
   <div class="hud-pill" id="bonusPill" style="display:none"></div>
   <div class="spacer"></div>
   <div class="hud-actions">
+    <button class="btn" id="btnSound" title="音效开">音效</button>
     <button class="btn" id="btnPets">宠物 <span class="badge" id="petCount">0</span></button>
     <button class="btn" id="btnDex">图鉴 <span class="badge" id="dexCount">0/0</span></button>
     <button class="btn primary" id="btnBattle">对战</button>
@@ -354,6 +420,37 @@
   </div>
 </div>
 
+<div class="modal" id="encModal">
+  <div class="sheet battle-sheet">
+    <h2><span id="encTitle">遭遇 · 野生宠物</span> <button class="btn small" id="btnEncFlee">逃跑</button></h2>
+    <div class="battle-banner" id="encBanner"></div>
+    <div class="battle-arena">
+      <div class="fighter" id="encMyFighter">
+        <img id="encMyImg" alt="">
+        <div class="fname" id="encMyName">-</div>
+        <div class="flv" id="encMyLv">-</div>
+        <div class="hpbar" id="encMyHpBar"><i id="encMyHpFill" style="width:100%"></i></div>
+        <div class="hptext" id="encMyHpText">-</div>
+      </div>
+      <div class="fighter" id="encWildFighter">
+        <img id="encWildImg" alt="">
+        <div class="fname" id="encWildName">-</div>
+        <div class="flv" id="encWildLv">-</div>
+        <div class="hpbar" id="encWildHpBar"><i id="encWildHpFill" style="width:100%"></i></div>
+        <div class="hptext" id="encWildHpText">-</div>
+        <div class="enc-ball-stage" id="encBallStage"><div class="pball" id="encBall"></div></div>
+      </div>
+    </div>
+    <div class="battle-log" id="encLog"></div>
+    <div class="enc-rate-row">当前捕获率（普通球） <b id="encRate">0%</b></div>
+    <div class="enc-actions">
+      <button class="btn primary" id="btnEncAttack">攻击</button>
+      <button class="btn" id="btnEncBallNormal">精灵球</button>
+      <button class="btn" id="btnEncBallGreat">高级球</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal" id="battleModal">
   <div class="sheet battle-sheet">
     <h2><span id="battleTitle">对战</span> <button class="btn small" id="btnCloseBattle">退出</button></h2>
@@ -365,6 +462,7 @@
         <div class="flv" id="myLv">-</div>
         <div class="hpbar" id="myHpBar"><i id="myHpFill" style="width:100%"></i></div>
         <div class="hptext" id="myHpText">-</div>
+        <div class="status-chips" id="myStatus"></div>
       </div>
       <div class="fighter" id="enemyFighter">
         <img id="enemyImg" alt="">
@@ -372,11 +470,12 @@
         <div class="flv" id="enemyLv">-</div>
         <div class="hpbar" id="enemyHpBar"><i id="enemyHpFill" style="width:100%"></i></div>
         <div class="hptext" id="enemyHpText">-</div>
+        <div class="status-chips" id="enemyStatus"></div>
       </div>
     </div>
     <div class="battle-log" id="battleLog"></div>
+    <div class="move-grid" id="moveGrid"></div>
     <div class="battle-actions">
-      <button class="btn primary" id="btnAttack">攻击</button>
       <button class="btn" id="btnNewEnemy">换个对手</button>
     </div>
   </div>
@@ -463,6 +562,103 @@ if (!window.L) {
     IDLE_BLINK_MS: 3600,
     IDLE_BLINK_HOLD_MS: 130,
 
+    /* ---------- P1-1 捕捉流程改版 ---------- */
+    WILD_LEVEL_MIN: 1,
+    WILD_LEVEL_MAX: 5,         // 野生宠等级 = 1 + hash%5（确定性，同一格永远同一只）
+    /* 捕获率：sp.chance * (满血倍率 → 残血倍率 线性插值) * 球倍率 + 补给加成 */
+    CATCH_HP_FULL_MULT: 0.4,
+    CATCH_HP_ZERO_MULT: 1.3,
+    CATCH_MIN: 0.05,
+    CATCH_MAX: 0.98,
+    BALLS: {
+      normal: { name: '精灵球', mult: 1,   key: 'normal' },
+      great:  { name: '高级球', mult: 1.5, key: 'great'  }
+    },
+    BALLS_INIT: { normal: 8, great: 2 },
+    STOP_BALL_REWARD: 2,       // 补给站领补给：+2 普通球
+    SHAKE_MS: 500,             // 摇球每下时长
+
+    /* ---------- P1-2 音效 ---------- */
+    SFX_VOLUME: 0.15,
+
+    /* ---------- P1-3 招式系统 ----------
+       伤害公式（全部在 moveDamage 里）：
+         dmg = max(1, round(power * atk/(atk+def) * DAMAGE_K * typeMult * critMult * rand(0.85~1.0)))
+         atk/def 先乘以能力等级倍率（每级 ×1.25 / ÷1.25，上限 ±2 级）
+       DAMAGE_K=0.34 实测：同级常规对战平均 5.2 回合（2~11），单发均值 20.1% 对手 maxHP（8%~33%） */
+    DAMAGE_K: 0.34,
+    CRIT_RATE: 1 / 16,          // 基础暴击率
+    CRIT_MULT: 1.5,             // 暴击 ×1.5
+    DMG_RAND_MIN: 0.85,         // 随机浮动下限（上限 1.0）
+    STAT_STAGE_MULT: 1.25,      // 每级攻/防倍率
+    STAT_STAGE_MAX: 2,          // 能力等级上限 ±2
+    /* ---------- P1-4 稀有度 + 闪光 ----------
+       每格稀有度由哈希 salt 55 决定（rand01(gx,gy,55) 落区间），权重和必须 = 1 */
+    RARITY: {
+      common: { name: '普通', weight: 0.70, statMult: 1.0,  catchMult: 1.0,  cls: 'r-common' },
+      rare:   { name: '稀有', weight: 0.20, statMult: 1.06, catchMult: 0.9,  cls: 'r-rare' },
+      epic:   { name: '史诗', weight: 0.08, statMult: 1.12, catchMult: 0.8,  cls: 'r-epic' },
+      legend: { name: '传说', weight: 0.02, statMult: 1.20, catchMult: 0.65, cls: 'r-legend' }
+    },
+    SHINY_RATE: 1 / 64,         // 闪光概率（格子哈希 salt 61 确定性）
+    SHINY_HUE_SHIFT: 150,       // 闪光调色盘：色相偏移（度），由主体/高光色程序派生
+    SHINY_GOLD_MIX: 0.35,       // 向金色 #fbbf24 混合比例
+
+    /* ---------- P1-5 个体值 + 性格 ---------- */
+    IV_MAX: 31,
+    IV_STEP: 0.005,             // ivMult = 1 + iv * 0.005 → 0→1.0，31→1.155
+    IV_TOTAL_MAX: 124,          // 4 项各 0~31
+    NATURES: {
+      balanced: { name: '均衡', up: null,   down: null   },
+      bold:     { name: '刚猛', up: 'atk',  down: 'def'  },
+      calm:     { name: '沉稳', up: 'def',  down: 'spd'  },
+      swift:    { name: '迅捷', up: 'spd',  down: 'atk'  },
+      hardy:    { name: '强健', up: 'hp',   down: 'spd'  }
+    },
+    NATURE_MULT_UP: 1.1,
+    NATURE_MULT_DOWN: 0.9,
+    SHINY_HUE_SHIFT_MIN: 0,     // (占位：无)
+
+    BURN_FRAC: 1 / 12,          // 灼烧：回合结束扣 maxHP/12（至少 1）
+    PARA_SKIP_CHANCE: 0.25,     // 麻痹：25% 无法行动
+    /* 五行 5 只各 3 招：2 攻击招 + 1 变化招，属性都是自己五行
+       power=0 表示变化招；accuracy 0~1；pp 每场重置；priority 默认 0 */
+    MOVES: {
+      metal: [
+        { id: 'm_metal_1', name: '金刃斩',   element: 'metal', power: 40, accuracy: 0.95, pp: 15, category: 'attack' },
+        { id: 'm_metal_2', name: '铁壁冲撞', element: 'metal', power: 55, accuracy: 0.85, pp: 10, category: 'attack' },
+        { id: 'm_metal_3', name: '锐金护体', element: 'metal', power: 0,  accuracy: 1,    pp: 10, category: 'status',
+          effect: { stat: 'def', statDelta: 1, target: 'self' } }
+      ],
+      wood: [
+        { id: 'm_wood_1',  name: '藤鞭',     element: 'wood',  power: 40, accuracy: 1.0,  pp: 20, category: 'attack' },
+        { id: 'm_wood_2',  name: '飞叶快刀', element: 'wood',  power: 55, accuracy: 0.90, pp: 15, category: 'attack', critBoost: 2 },
+        { id: 'm_wood_3',  name: '光合作用', element: 'wood',  power: 0,  accuracy: 1,    pp: 5,  category: 'status',
+          effect: { healRatio: 0.35, target: 'self' } }
+      ],
+      water: [
+        { id: 'm_water_1', name: '水弹',     element: 'water', power: 40, accuracy: 1.0,  pp: 20, category: 'attack' },
+        { id: 'm_water_2', name: '高压水炮', element: 'water', power: 60, accuracy: 0.80, pp: 10, category: 'attack' },
+        { id: 'm_water_3', name: '泡沫屏障', element: 'water', power: 0,  accuracy: 1,    pp: 10, category: 'status',
+          effect: { stat: 'def', statDelta: 1, target: 'self' } }
+      ],
+      fire: [
+        { id: 'm_fire_1',  name: '火花',     element: 'fire',  power: 40, accuracy: 1.0,  pp: 20, category: 'attack',
+          effect: { status: 'burn', statusChance: 0.20, target: 'foe' } },
+        { id: 'm_fire_2',  name: '火焰喷射', element: 'fire',  power: 55, accuracy: 0.90, pp: 15, category: 'attack',
+          effect: { status: 'burn', statusChance: 0.15, target: 'foe' } },
+        { id: 'm_fire_3',  name: '蓄火',     element: 'fire',  power: 0,  accuracy: 1,    pp: 10, category: 'status',
+          effect: { stat: 'atk', statDelta: 1, target: 'self' } }
+      ],
+      earth: [
+        { id: 'm_earth_1', name: '落石',     element: 'earth', power: 40, accuracy: 0.95, pp: 20, category: 'attack' },
+        { id: 'm_earth_2', name: '震地',     element: 'earth', power: 55, accuracy: 0.90, pp: 15, category: 'attack',
+          effect: { status: 'para', statusChance: 0.20, target: 'foe' } },
+        { id: 'm_earth_3', name: '硬化甲壳', element: 'earth', power: 0,  accuracy: 1,    pp: 10, category: 'status',
+          effect: { stat: 'def', statDelta: 1, target: 'self' } }
+      ]
+    },
+
     GROWTH_PER_LEVEL: 0.18,
     EXP_BASE: 40,
     EXP_PER_LEVEL: 30,
@@ -479,6 +675,28 @@ if (!window.L) {
       water: ['fire'],
       fire:  ['metal']
     },
+    /* ---------- P1-7 时间 + 地形权重（生态分布）----------
+       权重 = 灵域基础权重 × 时间倍率 × 地形倍率，归一化后按格子哈希 salt 37 抽取
+       时间：本地小时 06:00–17:59 白昼 / 18:00–05:59 夜晚 */
+    TIME_WEIGHTS: {
+      day:   { fire: 1.5, wood: 1.5, water: 0.8, metal: 0.8, earth: 1.0 },
+      night: { water: 1.5, metal: 1.5, fire: 0.8, wood: 0.8, earth: 1.0 }
+    },
+    DAY_START_HOUR: 6,
+    NIGHT_START_HOUR: 18,
+    /* 确定性伪地形：粗网格哈希选 水域/林地/山岩/城镇
+       地形匹配属性 = base(0.075) × 地形倍率 + TERRAIN_ADDITIVE（加性，保证不被灵域 0.7 主属性完全压掉） */
+    TERRAIN_GRID_DEG: 0.015,    // ≈1.6km
+    TERRAIN_ADDITIVE: 0.5,
+    TERRAIN_LIST: ['water', 'forest', 'rock', 'town'],
+    TERRAIN_BIOMES: {
+      water:  { name: '水域', weights: { water: 1.7 } },
+      forest: { name: '林地', weights: { wood: 1.7 } },
+      rock:   { name: '山岩', weights: { earth: 1.5, metal: 1.2 } },
+      town:   { name: '城镇', weights: { metal: 1.7 } }
+    },
+    MIN_ELEMENT_WEIGHT: 0.001,  // 归一化前每属性权重下限 > 0，避免完全不出
+
     TYPE_NAMES: { metal: '金', wood: '木', water: '水', fire: '火', earth: '土' }
   };
 
@@ -489,11 +707,11 @@ if (!window.L) {
 
   /* 五行属性数值 / 捕捉难度 */
   const ELEMENT_STATS = {
-    metal: { stats: { hp: 48, atk: 13, def: 14 }, chance: 0.55 },
-    wood:  { stats: { hp: 46, atk: 12, def: 9  }, chance: 0.68 },
-    water: { stats: { hp: 44, atk: 11, def: 8  }, chance: 0.70 },
-    fire:  { stats: { hp: 42, atk: 15, def: 7  }, chance: 0.60 },
-    earth: { stats: { hp: 54, atk: 9,  def: 16 }, chance: 0.80 }
+    metal: { stats: { hp: 48, atk: 13, def: 14, spd: 8  }, chance: 0.55 },
+    wood:  { stats: { hp: 46, atk: 12, def: 9,  spd: 11 }, chance: 0.68 },
+    water: { stats: { hp: 44, atk: 11, def: 8,  spd: 10 }, chance: 0.70 },
+    fire:  { stats: { hp: 42, atk: 15, def: 7,  spd: 14 }, chance: 0.60 },
+    earth: { stats: { hp: 54, atk: 9,  def: 16, spd: 5  }, chance: 0.80 }
   };
 
   /* 五行灵域：id 与精灵 type 对齐，颜色跟深色 UI 一致 */
@@ -743,7 +961,8 @@ if (!window.L) {
   const poiMarkers = [];
   const poiData = new Map();       // key → {kind, name, type}（popup 按钮要靠它找回目标）
   const cellCooldown = new Map();
-  let state = { dex: {}, pets: [], active: null, visited: [], stops: {}, gyms: {}, catchBonus: false };
+  let state = { dex: {}, dexShiny: {}, pets: [], active: null, visited: [], stops: {}, gyms: {}, catchBonus: false,
+                balls: { normal: 0, great: 0 }, sound: true };
   const visitedSet = new Set();
   let geolocationWatchId = null;
   let battle = null;
@@ -763,6 +982,9 @@ if (!window.L) {
           state.stops = (d.stops && typeof d.stops === 'object') ? d.stops : {};
           state.gyms = (d.gyms && typeof d.gyms === 'object') ? d.gyms : {};
           state.catchBonus = !!d.catchBonus;
+          state.dexShiny = (d.dexShiny && typeof d.dexShiny === 'object') ? d.dexShiny : {};
+          state.balls = { normal: (d.balls && d.balls.normal) || 0, great: (d.balls && d.balls.great) || 0 };
+          state.sound = (d.sound === undefined) ? true : !!d.sound;
         }
       }
       /* 老存档（6 属性 12 种）迁移：只保留现在存在的五行物种 */
@@ -782,6 +1004,20 @@ if (!window.L) {
         }
       }
       state.pets = state.pets.filter(p => SPECIES_BY_ID[p.sid]);
+      /* P1-6 / P1-5 旧宠迁移：缺 hp → 满血；缺 iv/nature/rarity/shiny → 默认 */
+      state.pets.forEach(function (p) {
+        if (!p.iv || typeof p.iv !== 'object') p.iv = { hp: 15, atk: 15, def: 15, spd: 15 };
+        if (!p.nature || !CONFIG.NATURES[p.nature]) p.nature = 'balanced';
+        if (!p.rarity || !CONFIG.RARITY[p.rarity]) p.rarity = 'common';
+        p.shiny = !!p.shiny;
+        const mx = statsFor(p).hp;
+        if (p.hp === undefined || p.hp === null) p.hp = mx;
+        p.hp = Math.max(0, Math.min(mx, p.hp));
+      });
+      /* 旧存档缺 balls / sound 字段时按默认值补齐（老玩家送初始球） */
+      if (!state.balls || (state.balls.normal === 0 && state.balls.great === 0)) {
+        state.balls = { normal: CONFIG.BALLS_INIT.normal, great: CONFIG.BALLS_INIT.great };
+      }
     } catch (e) { /* 损坏数据忽略 */ }
     state.visited.forEach(k => visitedSet.add(k));
   }
@@ -802,17 +1038,89 @@ if (!window.L) {
     return '<span class="type-tag t-' + t + '">' + (CONFIG.TYPE_NAMES[t] || t) + '</span>';
   }
 
-  function newPet(sid) {
-    return { uid: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), sid: sid, level: 1, exp: 0 };
+  /* ---------- P1-4 / P1-5 野生格子的确定性「个体档案」----------
+     同一格永远同一只：稀有度(salt55)、闪光(salt61)、iv(salt70~73)、性格(salt80) */
+  function rarityForCell(gx, gy) {
+    const r = rand01(gx, gy, 55);
+    let acc = 0;
+    for (const k of Object.keys(CONFIG.RARITY)) {
+      acc += CONFIG.RARITY[k].weight;
+      if (r < acc) return k;
+    }
+    return 'common';
+  }
+  function shinyForCell(gx, gy) { return rand01(gx, gy, 61) < CONFIG.SHINY_RATE; }
+  function ivForCell(gx, gy) {
+    const m = CONFIG.IV_MAX + 1;
+    return {
+      hp: Math.floor(rand01(gx, gy, 70) * m),
+      atk: Math.floor(rand01(gx, gy, 71) * m),
+      def: Math.floor(rand01(gx, gy, 72) * m),
+      spd: Math.floor(rand01(gx, gy, 73) * m)
+    };
+  }
+  function natureForCell(gx, gy) {
+    const keys = Object.keys(CONFIG.NATURES);
+    return keys[Math.floor(rand01(gx, gy, 80) * keys.length)];
+  }
+  /* 野生宠完整档案（地图 marker / 遭遇 / 捕获后实例共用同一份，保持一致） */
+  function wildBuildForCell(gx, gy) {
+    return {
+      rarity: rarityForCell(gx, gy),
+      shiny: shinyForCell(gx, gy),
+      iv: ivForCell(gx, gy),
+      nature: natureForCell(gx, gy)
+    };
+  }
+  function ivTotal(iv) {
+    if (!iv) return 0;
+    return (iv.hp || 0) + (iv.atk || 0) + (iv.def || 0) + (iv.spd || 0);
+  }
+
+  /* 宠物实例：opts = { rarity, shiny, iv, nature, hp }；缺省随机（newPet 给手动/测试走默认满血） */
+  function newPet(sid, level, opts) {
+    const o = opts || {};
+    const iv = o.iv || {
+      hp: Math.floor(Math.random() * (CONFIG.IV_MAX + 1)),
+      atk: Math.floor(Math.random() * (CONFIG.IV_MAX + 1)),
+      def: Math.floor(Math.random() * (CONFIG.IV_MAX + 1)),
+      spd: Math.floor(Math.random() * (CONFIG.IV_MAX + 1))
+    };
+    const natureKeys = Object.keys(CONFIG.NATURES);
+    const pet = {
+      uid: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+      sid: sid, level: level || 1, exp: 0,
+      rarity: o.rarity || 'common',
+      shiny: !!o.shiny,
+      iv: iv,
+      nature: o.nature || natureKeys[Math.floor(Math.random() * natureKeys.length)]
+    };
+    pet.hp = (o.hp !== undefined) ? o.hp : statsFor(pet).hp;   // 新宠满血
+    return pet;
   }
   function expNeed(level) { return CONFIG.EXP_BASE + level * CONFIG.EXP_PER_LEVEL; }
+
+  /* 数值：base × 等级成长 × 稀有度倍率 × ivMult × natureMult（逐项乘后四舍五入，最小 1）
+     ivMult = 1 + iv*IV_STEP；nature up ×1.1 / down ×0.9 */
   function statsFor(pet) {
     const sp = SPECIES_BY_ID[pet.sid];
     const k = 1 + CONFIG.GROWTH_PER_LEVEL * (pet.level - 1);
+    const rk = CONFIG.RARITY[pet.rarity || 'common'] || CONFIG.RARITY.common;
+    const rMult = rk.statMult;
+    const iv = pet.iv || { hp: 0, atk: 0, def: 0, spd: 0 };
+    const nat = CONFIG.NATURES[pet.nature] || CONFIG.NATURES.balanced;
+    function calc(base, key) {
+      const ivM = 1 + (iv[key] || 0) * CONFIG.IV_STEP;
+      let nM = 1;
+      if (nat && nat.up === key) nM = CONFIG.NATURE_MULT_UP;
+      else if (nat && nat.down === key) nM = CONFIG.NATURE_MULT_DOWN;
+      return Math.max(1, Math.round(base * k * rMult * ivM * nM));
+    }
     return {
-      hp: Math.round(sp.stats.hp * k),
-      atk: Math.round(sp.stats.atk * k),
-      def: Math.round(sp.stats.def * k)
+      hp: calc(sp.stats.hp, 'hp'),
+      atk: calc(sp.stats.atk, 'atk'),
+      def: calc(sp.stats.def, 'def'),
+      spd: calc(sp.stats.spd || 8, 'spd')
     };
   }
   function activePet() {
@@ -829,6 +1137,11 @@ if (!window.L) {
       pet.exp -= expNeed(pet.level);
       pet.level++;
       leveled = true;
+    }
+    /* P1-6：升级只提升上限，当前 hp 不变但 cap 到新上限 */
+    if (pet.hp !== undefined) {
+      const newMax = statsFor(pet).hp;
+      pet.hp = Math.max(0, Math.min(pet.hp, newMax));
     }
     saveState();
     return { leveled: leveled };
@@ -879,10 +1192,46 @@ if (!window.L) {
      ====================================================================== */
   const spriteCache = {};
   /* blink=true 时把白色眼睛像素(4)换成描边色(1) → 眨眼帧；不改 art/sprites.json */
-  function spriteDataURL(sp, blink) {
-    const ck = sp.id + (blink ? '#blink' : '');
+  /* 颜色工具：hex → hsl / hsl → hex（闪光调色盘程序派生用） */
+  function hexToHsl(hex) {
+    const h = hex.replace('#', '');
+    const r = parseInt(h.slice(0, 2), 16) / 255, g = parseInt(h.slice(2, 4), 16) / 255, b = parseInt(h.slice(4, 6), 16) / 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+    let hh = 0, s = 0, l = (mx + mn) / 2;
+    if (d) {
+      s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+      if (mx === r) hh = 60 * (((g - b) / d) % 6);
+      else if (mx === g) hh = 60 * ((b - r) / d + 2);
+      else hh = 60 * ((r - g) / d + 4);
+      if (hh < 0) hh += 360;
+    }
+    return [hh, s * 100, l * 100];
+  }
+  function hslToHex(hh, s, l) {
+    hh = ((hh % 360) + 360) % 360; s /= 100; l /= 100;
+    const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs(((hh / 60) % 2) - 1)), m = l - c / 2;
+    let r = 0, g = 0, b = 0;
+    if (hh < 60) { r = c; g = x; } else if (hh < 120) { r = x; g = c; }
+    else if (hh < 180) { g = c; b = x; } else if (hh < 240) { g = x; b = c; }
+    else if (hh < 300) { r = x; b = c; } else { r = c; b = x; }
+    const to = v => Math.round((v + m) * 255).toString(16).padStart(2, '0');
+    return '#' + to(r) + to(g) + to(b);
+  }
+  /* 闪光调色盘：每个非描边色相偏移 SHINY_HUE_SHIFT，度数由 CONFIG 控（不写 sprites.json） */
+  function shinyPalette(sp) {
+    const out = {};
+    Object.keys(sp.palette).forEach(function (k) {
+      const hsl = hexToHsl(sp.palette[k]);
+      out[k] = hslToHex(hsl[0] + CONFIG.SHINY_HUE_SHIFT, Math.min(100, hsl[1] * 1.15), hsl[2]);
+    });
+    return out;
+  }
+
+  function spriteDataURL(sp, blink, shiny) {
+    const ck = sp.id + (blink ? '#blink' : '') + (shiny ? '#shiny' : '');
     if (spriteCache[ck]) return spriteCache[ck];
     const g = sp.grid, N = g.length, SCALE = 2;
+    const pal = shiny ? shinyPalette(sp) : sp.palette;
     const cv = document.createElement('canvas');
     cv.width = N * SCALE; cv.height = N * SCALE;
     const ctx = cv.getContext('2d');
@@ -892,7 +1241,7 @@ if (!window.L) {
         let ch = row[x];
         if (!ch || ch === '.' || ch === ' ') continue;
         if (blink && ch === '4') ch = '1';
-        const col = sp.palette[ch];
+        const col = pal[ch];
         if (!col) continue;
         ctx.fillStyle = col;
         ctx.fillRect(x * SCALE, y * SCALE, SCALE, SCALE);
@@ -1273,15 +1622,53 @@ if (!window.L) {
   }
 
   /* 按所在灵域加权：主导属性 70%，其余各 7.5% */
-  function speciesForCell(gx, gy, ll) {
-    const el = domainElementAt(ll).id;
+  /* ---------- P1-7 生态分布：灵域基础权重 × 时间倍率 × 地形倍率，归一化后按 salt37 抽 ---------- */
+  /* 确定性伪地形：粗网格（TERRAIN_GRID_DEG≈1.6km）哈希选 水域/林地/山岩/城镇 */
+  function terrainAt(ll) {
+    const g = CONFIG.TERRAIN_GRID_DEG;
+    const tx = Math.floor(ll.lng / g), ty = Math.floor(ll.lat / g);
+    const idx = Math.floor(rand01(tx, ty, 97) * CONFIG.TERRAIN_LIST.length);
+    return CONFIG.TERRAIN_LIST[Math.min(idx, CONFIG.TERRAIN_LIST.length - 1)];
+  }
+  function timeKeyAt(hour) {
+    const h = (hour === undefined || hour === null) ? new Date().getHours() : hour;
+    return (h >= CONFIG.DAY_START_HOUR && h < CONFIG.NIGHT_START_HOUR) ? 'day' : 'night';
+  }
+  /* 每属性原始权重（未归一化）：灵域 0.7/0.075 基础 × 时间 × 地形；保证 > 0 */
+  function elementWeightsAt(ll, hour) {
+    const dom = domainElementAt(ll).id;
+    const tk = timeKeyAt(hour);
+    const ter = terrainAt(ll);
+    const tw = CONFIG.TIME_WEIGHTS[tk] || {};
+    const bw = (CONFIG.TERRAIN_BIOMES[ter] && CONFIG.TERRAIN_BIOMES[ter].weights) || {};
+    const raw = {};
+    let sum = 0;
+    for (const sp of BASE_SPECIES) {
+      const base = (sp.type === dom) ? CONFIG.DOMAIN_WEIGHT_MAIN : CONFIG.DOMAIN_WEIGHT_OTHER;
+      let w = base * (tw[sp.type] === undefined ? 1 : tw[sp.type]) * (bw[sp.type] === undefined ? 1 : bw[sp.type]);
+      /* 地形匹配属性额外加性加成（否则 0.7 的灵域主属性会把地形偏好完全压掉） */
+      if (bw[sp.type] !== undefined) w += CONFIG.TERRAIN_ADDITIVE;
+      w = Math.max(CONFIG.MIN_ELEMENT_WEIGHT, w);
+      raw[sp.type] = w;
+      sum += w;
+    }
+    const norm = {};
+    for (const k of Object.keys(raw)) norm[k] = raw[k] / sum;
+    return { raw: raw, norm: norm, total: sum, terrain: ter, time: tk, domain: dom };
+  }
+  /* 纯函数版本（验收采样用）：给定 grid 坐标 + 坐标 + 可选小时 */
+  function speciesForCellAt(gx, gy, ll, hour) {
+    const w = elementWeightsAt(ll, hour);
     const r = rand01(gx, gy, 37);
     let acc = 0;
     for (const sp of BASE_SPECIES) {
-      acc += (sp.type === el) ? CONFIG.DOMAIN_WEIGHT_MAIN : CONFIG.DOMAIN_WEIGHT_OTHER;
+      acc += w.norm[sp.type];
       if (r < acc) return sp;
     }
     return BASE_SPECIES[BASE_SPECIES.length - 1];
+  }
+  function speciesForCell(gx, gy, ll) {
+    return speciesForCellAt(gx, gy, ll, new Date().getHours());
   }
 
   function refreshPets() {
@@ -1333,63 +1720,440 @@ if (!window.L) {
     renderNearbyList();
   }
 
+  /* 野生宠等级：同一格确定性生成 1~5 级 */
+  function wildLevelForCell(gx, gy) {
+    const span = CONFIG.WILD_LEVEL_MAX - CONFIG.WILD_LEVEL_MIN + 1;
+    return CONFIG.WILD_LEVEL_MIN + Math.floor(rand01(gx, gy, 53) * span);
+  }
+
   function addPetMarker(key, gx, gy, ll, dist) {
     const sp = speciesForCell(gx, gy, ll);
+    const lv = wildLevelForCell(gx, gy);
+    const build = wildBuildForCell(gx, gy);          // 稀有度/闪光/iv/性格：同格确定性
+    const rk = CONFIG.RARITY[build.rarity] || CONFIG.RARITY.common;
+    /* 野生数值 = 同级同档位的 statsFor（rarity/iv/nature 与捕获后实例同源） */
+    const wst = statsFor({ sid: sp.id, level: lv, rarity: build.rarity,
+                           iv: build.iv, nature: build.nature });
     const icon = L.icon({
-      iconUrl: spriteDataURL(sp), iconSize: [44, 44], iconAnchor: [22, 22], className: 'marker-pet'
+      iconUrl: spriteDataURL(sp, false, build.shiny), iconSize: [44, 44], iconAnchor: [22, 22],
+      className: 'marker-pet' + (build.shiny ? ' shiny' : '') + ' ' + rk.cls
     });
     const marker = L.marker(ll, { icon: icon, zIndexOffset: 500 });
-    marker.on('click', () => tryCatch(key));
+    marker.on('click', () => openEncounter(key));
     marker.addTo(map);
     /* 待机呼吸/眨眼：给 marker 图标挂 data-sid + 错开的动画相位（Leaflet 的图标元素本身就是 <img>） */
     const el = marker.getElement && marker.getElement();
     const im = el && (el.tagName === 'IMG' ? el : el.querySelector('img'));
     if (im) {
       im.dataset.sid = sp.id;
+      im.dataset.rarity = build.rarity;
+      im.dataset.shiny = build.shiny ? '1' : '0';
       im.style.animationDelay = '-' + (rand01(gx, gy, 7) * 2.4).toFixed(2) + 's';
     }
-    petMarkers.set(key, { marker: marker, species: sp, latlng: ll, dist: dist });
+    petMarkers.set(key, {
+      marker: marker, species: sp, latlng: ll, dist: dist,
+      level: lv, maxHp: wst.hp, hp: wst.hp, atk: wst.atk, def: wst.def, spd: wst.spd,
+      rarity: build.rarity, shiny: build.shiny, iv: build.iv, nature: build.nature
+    });
   }
 
   /* ======================================================================
-     13. 捕捉（超出 200m 直接拒绝）
+     13. 遭遇 / 捕捉（P1-1）
+         点宠 → 遭遇面板（攻击 / 精灵球 / 高级球 / 逃跑）→ 摇球判定
+         捕获率 = sp.chance × (满血 0.4x → 残血 1.3x 线性插值) × 球倍率 + 补给加成
      ====================================================================== */
+  let encounter = null;
+
+  function catchChanceFor(sp, hp, maxHp, ballMult, rarityKey) {
+    const frac = Math.max(0, Math.min(1, hp / maxHp));         // 1 = 满血，0 = 濒死
+    const hpMult = CONFIG.CATCH_HP_FULL_MULT +
+      (CONFIG.CATCH_HP_ZERO_MULT - CONFIG.CATCH_HP_FULL_MULT) * (1 - frac);
+    const rk = CONFIG.RARITY[rarityKey || 'common'] || CONFIG.RARITY.common;
+    let c = sp.chance * hpMult * (ballMult || 1) * rk.catchMult;
+    if (state.catchBonus) c += CONFIG.STOP_CATCH_BONUS;
+    return clamp(c, CONFIG.CATCH_MIN, CONFIG.CATCH_MAX);
+  }
+
+  /* 距离校验 + 进遭遇（保留「太远了」提示） */
   function tryCatch(key) {
     const info = petMarkers.get(key);
-    if (!info) return;
-    if (!meLatLng) { toast('先定位再抓宠物', 'warn'); return; }
+    if (!info) return false;
+    if (!meLatLng) { toast('先定位再抓宠物', 'warn'); return false; }
     const d = haversine(meLatLng, info.latlng);
     if (d > CONFIG.CATCH_RADIUS_M) {
       toast('太远了，走近点（还差 ' + fmtDist(d - CONFIG.CATCH_RADIUS_M) + '）', 'warn');
-      return;
+      return false;
     }
-    const sp = info.species;
-    /* 补给站加成：下一次捕捉 +15%，用一次就清（多层不叠加） */
-    let chance = sp.chance;
-    if (state.catchBonus) {
-      chance = Math.min(0.98, chance + CONFIG.STOP_CATCH_BONUS);
+    openEncounter(key);
+    return true;
+  }
+
+  function openEncounter(key) {
+    const info = petMarkers.get(key);
+    if (!info) return;
+    const me = activePet();
+    const myStats = me ? statsFor(me) : null;
+    /* P1-6：开战用当前 pet.hp（不是满血）；HP=0 的宠不能出战 */
+    const myHpNow = (me && myStats) ? Math.min(me.hp === undefined ? myStats.hp : me.hp, myStats.hp) : 0;
+    encounter = {
+      key: key,
+      phase: 'IDLE',
+      my: me,
+      mySp: me ? SPECIES_BY_ID[me.sid] : null,
+      myStats: myStats,
+      myHp: myHpNow,
+      myMaxHp: myStats ? myStats.hp : 0,
+      myStatus: null,
+      myStages: { atk: 0, def: 0 },
+      wild: { sp: info.species, level: info.level, maxHp: info.maxHp, hp: info.hp,
+              atk: info.atk, def: info.def, spd: info.spd || 8,
+              rarity: info.rarity || 'common', shiny: !!info.shiny,
+              iv: info.iv, nature: info.nature,
+              status: null, stages: { atk: 0, def: 0 } },
+      log: [],
+      shakeCount: 0,
+      result: null
+    };
+    _encSink = null;
+    _fxHosts = { my: 'encMyFighter', enemy: 'encWildFighter' };
+    document.getElementById('encWildImg').src = spriteDataURL(info.species, false, info.shiny);
+    document.getElementById('encWildImg').className = info.shiny ? 'shiny' : '';
+    document.getElementById('encModal').classList.add('open');
+    const rk = CONFIG.RARITY[info.rarity || 'common'] || CONFIG.RARITY.common;
+    encLog('遭遇了野生的 ' + info.species.name + '（Lv.' + info.level + '）' +
+      (rk.name !== '普通' ? ' · ' + rk.name : '') + (info.shiny ? ' · ✦闪光' : '') + '！');
+    if (!me) encLog('你还没有宠物，无法派出出战宠（可直接投球或逃跑）。');
+    if (me && myHpNow <= 0) encLog('出战宠 HP 为 0，先回补给站回复！');
+    renderEncounter();
+  }
+
+  function encLog(line) {
+    if (!encounter) return;
+    encounter.log.push(line);
+    if (encounter.log.length > 40) encounter.log.shift();
+    const el = document.getElementById('encLog');
+    el.innerHTML = encounter.log.map(l => '<div>' + l + '</div>').join('');
+    el.scrollTop = el.scrollHeight;
+  }
+
+  function renderEncounter() {
+    if (!encounter) return;
+    const e = encounter;
+    const w = e.wild;
+    const rk = CONFIG.RARITY[w.rarity || 'common'] || CONFIG.RARITY.common;
+    document.getElementById('encWildName').innerHTML = w.sp.name + typeTag(w.sp.type) +
+      (rk.name !== '普通' ? '<span class="rarity-badge ' + rk.cls + '">' + rk.name + '</span>' : '') +
+      (w.shiny ? '<span class="shiny-mark" title="闪光">✦</span>' : '');
+    document.getElementById('encWildLv').textContent = 'Lv.' + w.level +
+      (w.nature && CONFIG.NATURES[w.nature] ? ' · ' + CONFIG.NATURES[w.nature].name : '');
+    setHpEl('encWild', w.hp, w.maxHp);
+    if (e.my) {
+      document.getElementById('encMyImg').src = spriteDataURL(e.mySp, false, e.my.shiny);
+      document.getElementById('encMyName').innerHTML = e.mySp.name + typeTag(e.mySp.type) +
+        (e.my.shiny ? '<span class="shiny-mark">✦</span>' : '');
+      document.getElementById('encMyLv').textContent = 'Lv.' + e.my.level;
+      setHpEl('encMy', e.myHp, e.myMaxHp || e.myStats.hp);
+    } else {
+      document.getElementById('encMyName').textContent = '无出战宠';
+      document.getElementById('encMyLv').textContent = '-';
+      document.getElementById('encMyHpText').textContent = '-';
+    }
+    syncEncounterButtons();
+  }
+
+  function setHpEl(prefix, cur, max) {
+    const pct = Math.max(0, Math.round(cur / max * 100));
+    document.getElementById(prefix + 'HpFill').style.width = pct + '%';
+    document.getElementById(prefix + 'HpBar').classList.toggle('low', pct <= 33);
+    document.getElementById(prefix + 'HpText').textContent = cur + '/' + max;
+  }
+
+  /* 当前捕获率（面板实时显示；球种按普通球算，高级球悬停时按钮自带倍率） */
+  function curCatchChance(ballKey) {
+    if (!encounter) return 0;
+    const b = CONFIG.BALLS[ballKey || 'normal'];
+    return catchChanceFor(encounter.wild.sp, encounter.wild.hp, encounter.wild.maxHp, b.mult,
+                          encounter.wild.rarity || 'common');
+  }
+
+  function syncEncounterButtons() {
+    if (!encounter) return;
+    const e = encounter;
+    const busy = e.phase !== 'IDLE';
+    const atk = document.getElementById('btnEncAttack');
+    const noHp = e.my && e.myHp <= 0;
+    atk.disabled = busy || !e.my || noHp;
+    atk.textContent = !e.my ? '无出战宠' : (noHp ? 'HP为0' : (firstAttackMove(e.my.sid).name || '攻击'));
+    ['normal', 'great'].forEach(k => {
+      const b = document.getElementById('btnEncBall' + (k === 'normal' ? 'Normal' : 'Great'));
+      const n = state.balls[k] || 0;
+      b.textContent = CONFIG.BALLS[k].name + ' (x' + n + ')';
+      b.disabled = busy || n <= 0;
+    });
+    document.getElementById('btnEncFlee').disabled = busy;
+    document.getElementById('encRate').textContent = Math.round(curCatchChance('normal') * 100) + '%';
+  }
+
+  /* 受击反馈（遭遇/对战共用）：闪白 + 震动 + 飘字 */
+  function fxOn(hostId, dmg, mult) {
+    const host = document.getElementById(hostId);
+    if (!host) return;
+    host.classList.remove('hit');
+    void host.offsetWidth;
+    host.classList.add('hit');
+    setTimeout(function () { host.classList.remove('hit'); }, 340);
+    const f = document.createElement('span');
+    f.className = 'dmg-float' + (mult > 1.1 ? ' strong' : (mult < 0.9 ? ' weak' : ''));
+    f.textContent = '-' + dmg;
+    host.appendChild(f);
+    setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); }, 900);
+  }
+
+  /* 攻击野生宠（P1-3）：用出战宠第 1 个攻击招，速度定先后，同一套命中/暴击/状态逻辑 */
+  function attackWild() {
+    if (!encounter || encounter.phase !== 'IDLE') return;
+    const e = encounter;
+    if (!e.my) { toast('没有出战宠，先投球或逃跑', 'warn'); return; }
+    e.phase = 'ACTING';
+    syncEncounterButtons();
+    const w = e.wild;
+    if (e.myHp <= 0) { e.phase = 'IDLE'; toast('HP 为 0，先去补给站回复', 'warn'); return; }
+    /* 构造统一战斗单位视图 */
+    const myU = {
+      name: e.mySp.name, sp: e.mySp, hp: e.myHp, maxHp: e.myMaxHp || e.myStats.hp,
+      atk: e.myStats.atk, def: e.myStats.def, spd: e.myStats.spd,
+      status: e.myStatus, stages: e.myStages, isMine: true
+    };
+    const foeU = {
+      name: w.sp.name, sp: w.sp, hp: w.hp, maxHp: w.maxHp,
+      atk: w.atk, def: w.def, spd: w.spd,
+      status: w.status, stages: w.stages, isMine: false
+    };
+    const myMove = Object.assign({}, firstAttackMove(e.my.sid), { curPp: 1 });
+    const foeMove = Object.assign({}, firstAttackMove(w.sp.id), { curPp: 1 });
+    _encSink = function (line) { encLog(line); };
+    const order = turnOrder(myU.spd, foeU.spd);
+    let step = 0;
+    function writeBack() {
+      e.myHp = myU.hp; e.myStatus = myU.status; e.myStages = myU.stages;
+      w.hp = foeU.hp; w.status = foeU.status; w.stages = foeU.stages;
+      /* P1-6：受伤写回 pet.hp 并落盘（不自动回满） */
+      if (e.my) { e.my.hp = Math.max(0, Math.min(e.myMaxHp || e.myStats.hp, myU.hp)); saveState(); }
+      /* 野怪 HP 写回 marker info，逃跑/重进保持同一只残血 */
+      const info2 = petMarkers.get(e.key);
+      if (info2) { info2.hp = w.hp; }
+    }
+    function nextStep() {
+      if (!encounter || encounter !== e || encounter.phase !== 'ACTING') return;
+      const actorSide = order[step];
+      const attacker = actorSide === 'my' ? myU : foeU;
+      const defender = actorSide === 'my' ? foeU : myU;
+      const mv = actorSide === 'my' ? myMove : foeMove;
+      const dead = performAction(attacker, defender, mv, actorSide);
+      if (actorSide === 'my') sfx('hit');
+      writeBack();
+      renderEncounter();
+      if (defender.hp <= 0) {
+        if (actorSide === 'my') {
+          encLog('野生 ' + w.sp.name + ' 倒下了…趁机投球！');
+          e.phase = 'IDLE';
+          e.wildFainted = true;
+          renderEncounter();
+        } else {
+          encLog('你的 ' + e.mySp.name + ' 撑不住了… 野生 ' + w.sp.name + ' 逃走了。');
+          endEncounter('lose');
+        }
+        return;
+      }
+      step++;
+      if (step >= 2) {
+        e.phase = 'IDLE';
+        renderEncounter();
+        return;
+      }
+      setTimeout(nextStep, 480);
+    }
+    nextStep();
+  }
+
+  /* 投球：扣球并立即持久化 → 判定 → 摇球（成功 3 下 / 失败 0~2 下） */
+  function throwBall(ballKey) {
+    if (!encounter || encounter.phase !== 'IDLE') return Promise.resolve(null);
+    const e = encounter;
+    const ball = CONFIG.BALLS[ballKey];
+    if (!ball) return Promise.resolve(null);
+    const have = state.balls[ballKey] || 0;
+    if (have <= 0) { toast('没有' + ball.name + '了', 'warn'); return Promise.resolve(null); }
+
+    e.phase = 'ACTING';
+    state.balls[ballKey] = have - 1;
+    saveState();                       // 球数立即落盘
+    const chance = catchChanceFor(e.wild.sp, e.wild.hp, e.wild.maxHp, ball.mult);
+    const roll = Math.random();
+    const success = roll < chance;
+    if (state.catchBonus && e.wild.sp) {   // 补给加成：投球即消耗（不管成否）
       state.catchBonus = false;
       saveState();
       updateBonusHud();
     }
-    if (Math.random() < chance) {
-      state.dex[sp.id] = (state.dex[sp.id] || 0) + 1;
-      const pet = newPet(sp.id);
-      state.pets.push(pet);
-      if (!state.active) state.active = pet.uid;
-      saveState();
-      updateBadges();
-      map.removeLayer(info.marker);
-      petMarkers.delete(key);
-      renderNearbyList();
-      toast('捕捉成功！' + sp.name, 'ok');
-    } else {
-      cellCooldown.set(key, Date.now() + CONFIG.CELL_COOLDOWN_MS);
-      map.removeLayer(info.marker);
-      petMarkers.delete(key);
-      renderNearbyList();
-      toast(sp.name + ' 逃走了…', 'fail');
+    e.phase = 'SHAKING';
+    e.shakeCount = 0;
+    syncEncounterButtons();
+    sfx('throw');
+    encLog('你投出了' + ball.name + '！（捕获率 ' + Math.round(chance * 100) + '%）');
+    renderEncounter();
+
+    const shakes = success ? 3 : Math.min(2, Math.floor(Math.random() * 3));
+    const stage = document.getElementById('encBallStage');
+    stage.classList.add('show');
+
+    const seq = [];
+    for (let i = 0; i < shakes; i++) {
+      seq.push(new Promise(res => {
+        setTimeout(() => {
+          if (!encounter || encounter !== e) return res();
+          e.shakeCount = i + 1;
+          const ballEl = document.getElementById('encBall');
+          if (ballEl) { ballEl.classList.remove('shaking'); void ballEl.offsetWidth; ballEl.classList.add('shaking'); }
+          sfx('shake');
+          setTimeout(res, CONFIG.SHAKE_MS);
+        }, i * CONFIG.SHAKE_MS);
+      }));
     }
+    return Promise.all(seq).then(() => {
+      if (!encounter || encounter !== e) return null;
+      stage.classList.remove('show');
+      if (success) {
+        sfx(e.wild.shiny ? 'shiny' : 'catch');
+        const rk = CONFIG.RARITY[e.wild.rarity || 'common'] || CONFIG.RARITY.common;
+        encLog('捕捉成功！' + e.wild.sp.name + ' 到手了！' +
+          (rk.name !== '普通' ? '（' + rk.name + '）' : '') + (e.wild.shiny ? ' ✦闪光！' : ''));
+        e.result = 'catch';
+        state.dex[e.wild.sp.id] = (state.dex[e.wild.sp.id] || 0) + 1;
+        if (e.wild.shiny) state.dexShiny[e.wild.sp.id] = (state.dexShiny[e.wild.sp.id] || 0) + 1;
+        /* P1-4/P1-5：等级 = 野生等级，exp 0，稀有度/闪光/iv/性格与野生一致（同格确定性） */
+        const pet = newPet(e.wild.sp.id, e.wild.level, {
+          rarity: e.wild.rarity || 'common', shiny: !!e.wild.shiny,
+          iv: e.wild.iv, nature: e.wild.nature,
+          hp: Math.max(1, e.wild.hp)              // 捕获后按当前野生 HP（残血可保留）
+        });
+        state.pets.push(pet);
+        if (!state.active) state.active = pet.uid;
+        saveState();
+        updateBadges();
+        endEncounter('catch');
+        toast('捕捉成功！' + e.wild.sp.name + ' Lv.' + e.wild.level +
+          (e.wild.shiny ? ' ✦闪光' : ''), 'ok');
+      } else {
+        sfx('fail');
+        encLog(shakes === 2 ? '差一点就抓到了！' : '精灵挣脱了！');
+        e.phase = 'IDLE';
+        e.result = 'fail';
+        syncEncounterButtons();
+        renderEncounter();
+      }
+      return { success: success, shakes: shakes, chance: chance };
+    });
+  }
+
+  /* 结束遭遇：'catch'（成功入库）/ 'flee'（主动逃）/ 'lose'（我方倒下） */
+  function endEncounter(reason) {
+    if (!encounter) return;
+    const e = encounter;
+    const info = petMarkers.get(e.key);
+    if (reason !== 'catch') {
+      if (info) { map.removeLayer(info.marker); petMarkers.delete(e.key); }
+      cellCooldown.set(e.key, Date.now() + CONFIG.CELL_COOLDOWN_MS);
+      renderNearbyList();
+    } else if (info) {
+      map.removeLayer(info.marker);
+      petMarkers.delete(e.key);
+      renderNearbyList();
+    }
+    encounter = null;
+    _encSink = null;
+    _fxHosts = { my: 'myFighter', enemy: 'enemyFighter' };
+    document.getElementById('encModal').classList.remove('open');
+    if (reason === 'flee') toast('你逃跑了…', 'warn');
+    else if (reason === 'lose') toast('战斗失败，野生宠物逃走了', 'fail');
+  }
+
+  function fleeEncounter() {
+    if (!encounter || encounter.phase !== 'IDLE') return;
+    endEncounter('flee');
+  }
+
+  /* ======================================================================
+     13b. 音效（P1-2）：WebAudio 程序化，懒创建；不可用/静音时静默降级
+     ====================================================================== */
+  let audioCtx = null;
+  const sfxLog = [];
+
+  function ensureAudio() {
+    if (!state.sound) return null;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended' && audioCtx.resume) audioCtx.resume();
+      return audioCtx;
+    } catch (err) { return null; }
+  }
+
+  const SFX_NOTES = {
+    throw: [[660, 0, 0.09], [440, 0.08, 0.10]],
+    shake: [[520, 0, 0.07]],
+    catch: [[523, 0, 0.10], [659, 0.10, 0.10], [784, 0.20, 0.14], [1047, 0.34, 0.16]],
+    fail: [[392, 0, 0.10], [294, 0.10, 0.16]],
+    hit: [[180, 0, 0.08]],
+    win: [[523, 0, 0.10], [659, 0.10, 0.10], [784, 0.20, 0.18]],
+    badge: [[659, 0, 0.10], [784, 0.10, 0.10], [988, 0.20, 0.10], [1319, 0.30, 0.22]],
+    shiny: [[880, 0, 0.07], [1320, 0.07, 0.07], [1760, 0.14, 0.08], [2093, 0.22, 0.14], [2637, 0.36, 0.18]]
+  };
+
+  function sfx(name) {
+    sfxLog.push(name);
+    if (sfxLog.length > 40) sfxLog.shift();
+    if (!state.sound) return false;
+    const ctx = ensureAudio();
+    if (!ctx) return false;
+    const notes = SFX_NOTES[name];
+    if (!notes) return false;
+    try {
+      const now = ctx.currentTime;
+      const master = ctx.createGain();
+      master.gain.value = CONFIG.SFX_VOLUME;
+      master.connect(ctx.destination);
+      notes.forEach(function (n) {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.value = n[0];
+        const t0 = now + n[1];
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(1, t0 + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + n[2]);
+        osc.connect(g); g.connect(master);
+        osc.start(t0); osc.stop(t0 + n[2] + 0.02);
+      });
+    } catch (err) { /* no-op */ }
+    return true;
+  }
+
+  function updateSoundBtn() {
+    const b = document.getElementById('btnSound');
+    if (!b) return;
+    b.textContent = state.sound ? '音效' : '静音';
+    b.title = state.sound ? '音效开' : '音效关';
+    b.classList.toggle('off', !state.sound);
+  }
+
+  function toggleSound() {
+    state.sound = !state.sound;
+    saveState();
+    updateSoundBtn();
+    if (state.sound) sfx('shake');
+    toast(state.sound ? '音效已开' : '音效已关', 'ok');
   }
 
   /* ======================================================================
@@ -1427,11 +2191,13 @@ if (!window.L) {
     } else {
       listEl.innerHTML = items.map(it => {
         const tier = distTier(it.dist);
+        const rk = CONFIG.RARITY[it.rarity || 'common'] || CONFIG.RARITY.common;
         return `
-        <div class="pet-card" data-key="${it.key}">
-          <img src="${spriteDataURL(it.species)}" data-sid="${it.species.id}" alt="">
+        <div class="pet-card ${rk.cls}${it.shiny ? ' shiny' : ''}" data-key="${it.key}" data-rarity="${it.rarity || 'common'}">
+          <img src="${spriteDataURL(it.species, false, it.shiny)}" data-sid="${it.species.id}" alt="">
           <div class="meta">
-            <span class="name">${it.species.name}${typeTag(it.species.type)}${counterChip(it.species.type)}</span>
+            <span class="name">${it.species.name}${typeTag(it.species.type)}${counterChip(it.species.type)}${rk.name !== '普通' ? '<span class="rarity-badge ' + rk.cls + '">' + rk.name + '</span>' : ''}${it.shiny ? '<span class="shiny-mark" title="闪光">✦</span>' : ''}</span>
+            <span class="lv">Lv.${it.level}</span>
             <span class="dist ${tier}" data-dist="${Math.round(it.dist)}"><span class="tier">${TIER_LABEL[tier]}</span> · ${fmtDist(it.dist)}</span>
           </div>
         </div>`;
@@ -1459,10 +2225,11 @@ if (!window.L) {
     const grid = document.getElementById('dexGrid');
     grid.innerHTML = CONFIG.SPECIES.map(sp => {
       const owned = state.dex[sp.id] || 0;
+      const shinyN = state.dexShiny[sp.id] || 0;
       return `<div class="dex-item ${owned ? '' : 'locked'}">
         <img src="${spriteDataURL(sp)}"${owned ? ` data-sid="${sp.id}"` : ''} alt="">
         <div class="dn">${owned ? sp.name : '???'}${owned ? typeTag(sp.type) : ''}</div>
-        <div class="dc">${owned ? '已抓 ' + owned : '未发现'}</div>
+        <div class="dc">${owned ? '已抓 ' + owned + (shinyN ? ' · ✦' + shinyN : '') : '未发现'}</div>
       </div>`;
     }).join('');
   }
@@ -1477,23 +2244,34 @@ if (!window.L) {
     el.innerHTML = state.pets.map(p => {
       const sp = SPECIES_BY_ID[p.sid];
       const st = statsFor(p);
+      const curHp = Math.max(0, Math.min(st.hp, p.hp === undefined ? st.hp : p.hp));
+      const hpPct = Math.round(curHp / st.hp * 100);
       const need = expNeed(p.level);
       const pct = Math.min(100, Math.round(p.exp / need * 100));
       const isActive = ap && ap.uid === p.uid;
-      return `<div class="pet-row ${isActive ? 'active' : ''}">
-        <img src="${spriteDataURL(sp)}" data-sid="${sp.id}" alt="">
+      const rk = CONFIG.RARITY[p.rarity || 'common'] || CONFIG.RARITY.common;
+      const nat = CONFIG.NATURES[p.nature] || CONFIG.NATURES.balanced;
+      const ivT = ivTotal(p.iv);
+      return `<div class="pet-row ${isActive ? 'active' : ''}" data-uid="${p.uid}" data-shiny="${p.shiny ? '1' : '0'}" data-rarity="${p.rarity || 'common'}">
+        <img src="${spriteDataURL(sp, false, p.shiny)}" data-sid="${sp.id}" alt="">
         <div class="info">
-          <div class="pname">${sp.name}${typeTag(sp.type)} <span style="color:#9fb4d4;font-weight:400">Lv.${p.level}</span></div>
-          <div class="pstat">HP ${st.hp} · 攻 ${st.atk} · 防 ${st.def}</div>
+          <div class="pname">${sp.name}${typeTag(sp.type)}${p.shiny ? '<span class="shiny-mark" title="闪光">✦</span>' : ''}${rk.name !== '普通' ? '<span class="rarity-badge ' + rk.cls + '">' + rk.name + '</span>' : ''} <span style="color:#9fb4d4;font-weight:400">Lv.${p.level}</span></div>
+          <div class="pstat">HP ${curHp}/${st.hp} · 攻 ${st.atk} · 防 ${st.def} · 速 ${st.spd}</div>
+          <div class="hpbar"><i style="width:${hpPct}%"></i></div>
+          <div class="pstat" style="font-size:10px">性格 ${nat.name}${nat.up ? '（' + nat.up + '+ / ' + nat.down + '−）' : ''} · 个体 ${ivT}/${CONFIG.IV_TOTAL_MAX}${ivT >= 90 ? ' ✦极品' : ''}</div>
           <div class="expbar"><i style="width:${pct}%"></i></div>
           <div class="pstat" style="font-size:10px">EXP ${p.exp}/${need}</div>
         </div>
         ${isActive ? '<span class="btn small" style="border-color:#60a5fa;color:#93c5fd">出战中</span>'
-                   : `<button class="btn small" data-uid="${p.uid}">出战</button>`}
+                   : `<button class="btn small" data-uid="${p.uid}"${curHp <= 0 ? ' disabled title="HP 为 0，先去补给站回复"' : ''}>${curHp <= 0 ? 'HP 0' : '出战'}</button>`}
       </div>`;
     }).join('');
     el.querySelectorAll('button[data-uid]').forEach(b => {
       b.addEventListener('click', () => {
+        const p = state.pets.find(x => x.uid === b.dataset.uid);
+        if (!p) return;
+        const mx = statsFor(p).hp;
+        if ((p.hp === undefined ? mx : p.hp) <= 0) { toast('HP 为 0，先去补给站回复', 'warn'); return; }
         state.active = b.dataset.uid;
         saveState();
         renderPets();
@@ -1503,18 +2281,129 @@ if (!window.L) {
   }
 
   /* ======================================================================
+     14b. 招式系统（P1-3）：命中 / 暴击 / 能力等级 / 状态异常 / PP
+     ====================================================================== */
+  /* 能力等级倍率：每级 ×(1.25 或 ÷1.25)，上限 ±2 级 */
+  function stageMult(stage) {
+    const s = clamp(stage || 0, -CONFIG.STAT_STAGE_MAX, CONFIG.STAT_STAGE_MAX);
+    return s >= 0 ? Math.pow(CONFIG.STAT_STAGE_MULT, s) : Math.pow(1 / CONFIG.STAT_STAGE_MULT, -s);
+  }
+  /* 给一只战斗单位生成带 PP 的招式副本（每场重置，不写存档） */
+  function makeMoveSet(sid) {
+    const defs = CONFIG.MOVES[sid] || CONFIG.MOVES.earth;
+    return defs.map(m => Object.assign({}, m, { curPp: m.pp }));
+  }
+  /* 首次攻击招（遭遇战「攻击」按钮用） */
+  function firstAttackMove(sid) {
+    const defs = CONFIG.MOVES[sid] || CONFIG.MOVES.earth;
+    return defs.find(m => m.category === 'attack') || defs[0];
+  }
+
+  /* 伤害：power × atk/(atk+def) × K × 相克 × 暴击 × 随机浮动，最小 1
+     返回 { hit, dmg, mult, crit, miss } */
+  function moveDamage(unit, move, target, opts) {
+    const o = opts || {};
+    const acc = o.forceHit ? 1 : (move.accuracy || 1);
+    if (!o.forceHit && Math.random() >= acc) return { hit: false, dmg: 0, mult: 1, crit: false };
+    const atkEff = unit.atk * stageMult(unit.stages.atk);
+    const defEff = target.def * stageMult(target.stages.def);
+    const mult = typeMult(move.element, target.sp.type);
+    const critRate = CONFIG.CRIT_RATE * (move.critBoost || 1);
+    const crit = o.forceCrit ? true : (o.forceNoCrit ? false : Math.random() < critRate);
+    const critMult = crit ? CONFIG.CRIT_MULT : 1;
+    const rand = CONFIG.DMG_RAND_MIN + Math.random() * (1 - CONFIG.DMG_RAND_MIN);
+    const raw = move.power * (atkEff / (atkEff + defEff)) * CONFIG.DAMAGE_K * mult * critMult * rand;
+    return { hit: true, dmg: Math.max(1, Math.round(raw)), mult: mult, crit: crit };
+  }
+
+  /* 行动顺序：速度高者先手；相同则玩家先（同速不掷骰） */
+  function turnOrder(playerSpd, enemySpd) {
+    return playerSpd >= enemySpd ? ['my', 'foe'] : ['foe', 'my'];
+  }
+
+  /* 状态标签 HTML（战斗/遭遇面板展示） */
+  function statusChips(unit) {
+    const chips = [];
+    if (unit.status === 'burn') chips.push('<span class="st-chip st-burn">灼烧</span>');
+    if (unit.status === 'para') chips.push('<span class="st-chip st-para">麻痹</span>');
+    if (unit.stages.atk > 0) chips.push('<span class="st-chip st-up">攻+' + unit.stages.atk + '</span>');
+    if (unit.stages.atk < 0) chips.push('<span class="st-chip st-down">攻' + unit.stages.atk + '</span>');
+    if (unit.stages.def > 0) chips.push('<span class="st-chip st-up">防+' + unit.stages.def + '</span>');
+    if (unit.stages.def < 0) chips.push('<span class="st-chip st-down">防' + unit.stages.def + '</span>');
+    return chips.join('');
+  }
+
+  /* 尝试施加状态异常（目标已有状态则不覆盖） */
+  function tryStatus(target, move, logFn) {
+    const ef = move.effect;
+    if (!ef || !ef.status) return false;
+    if (target.status) return false;
+    if (Math.random() >= (ef.statusChance || 1)) return false;
+    target.status = ef.status;
+    logFn((ef.status === 'burn' ? '灼烧' : '麻痹') + '了！');
+    return true;
+  }
+
+  /* 变化招：回血 / 能力等级 */
+  function applyStatusMove(unit, move, logFn) {
+    const ef = move.effect || {};
+    if (ef.healRatio) {
+      const maxHp = unit.maxHp || unit.stats.hp;
+      const before = unit.hp;
+      unit.hp = Math.min(maxHp, unit.hp + Math.round(maxHp * ef.healRatio));
+      logFn(unit.name + ' 回复了 ' + (unit.hp - before) + ' HP！');
+    }
+    if (ef.stat) {
+      const key = ef.stat;
+      const cur = unit.stages[key] || 0;
+      const next = clamp(cur + (ef.statDelta || 0), -CONFIG.STAT_STAGE_MAX, CONFIG.STAT_STAGE_MAX);
+      unit.stages[key] = next;
+      if (next !== cur) {
+        const label = (key === 'atk' ? '攻击' : '防御');
+        const dir = (ef.statDelta || 0) > 0 ? '提升了！' : '降低了！';
+        logFn(label + dir + '（' + (next > 0 ? '+' : '') + next + '）');
+      } else {
+        logFn('已经无法再提升了！');
+      }
+    }
+  }
+
+  /* 回合结束：灼烧扣血（至少 1） */
+  function endTurnStatus(unit, logFn) {
+    if (unit.status !== 'burn') return;
+    const maxHp = unit.maxHp || unit.stats.hp;
+    const dmg = Math.max(1, Math.floor(maxHp * CONFIG.BURN_FRAC));
+    unit.hp = Math.max(0, unit.hp - dmg);
+    logFn(unit.name + ' 受到灼烧伤害 -' + dmg + '！');
+  }
+
+  /* 麻痹：25% 无法行动（注入随机可验） */
+  function paraSkip(unit) {
+    if (unit.status !== 'para') return false;
+    return Math.random() < CONFIG.PARA_SKIP_CHANCE;
+  }
+
+  /* ======================================================================
      15. 对战
      ====================================================================== */
   /* 战斗状态机：IDLE（可出手）/ ACTING（结算中，按钮锁死）/ ENDED（等重开）
      按钮文案与 disabled 只由 syncBattleButtons 改 → 防连点、防中途关弹窗状态错乱 */
   function openBattle() {
     if (!state.pets.length) { toast('先去抓一只宠物再对战', 'warn'); return; }
+    const ap = activePet();
+    const mx = statsFor(ap).hp;
+    if ((ap.hp === undefined ? mx : ap.hp) <= 0) { toast('HP 为 0，先去补给站回复', 'warn'); return; }
     startBattle({ mode: 'wild' });
   }
 
   function startBattle(cfg) {
     const me = activePet();
     if (!me) return;
+    const myStats0 = statsFor(me);
+    if ((me.hp === undefined ? myStats0.hp : me.hp) <= 0) {
+      toast('HP 为 0，先去补给站回复', 'warn');
+      return;
+    }
     const mode = cfg.mode || 'wild';
     let enemySp, enemyLv;
     if (mode === 'gym') {
@@ -1526,6 +2415,9 @@ if (!window.L) {
     }
     const estats = statsFor({ sid: enemySp.id, level: enemyLv });
     const myStats = statsFor(me);
+    const mySp = SPECIES_BY_ID[me.sid];
+    const myMoves = makeMoveSet(me.sid);
+    const enemyMoves = makeMoveSet(enemySp.id);
     battle = {
       phase: 'IDLE',
       mode: mode,
@@ -1534,12 +2426,20 @@ if (!window.L) {
       gymType: enemySp.type,
       my: me,
       myStats: myStats,
-      mySp: SPECIES_BY_ID[me.sid],
-      myHp: myStats.hp,
-      enemy: { sp: enemySp, level: enemyLv, atk: estats.atk, def: estats.def, hp: estats.hp },
+      mySp: mySp,
+      myHp: Math.max(0, Math.min(myStats.hp, (me.hp === undefined ? myStats.hp : me.hp))),
+      myMaxHp: myStats.hp,
+      myStatus: null,
+      myStages: { atk: 0, def: 0 },
+      myMoves: myMoves,
+      enemy: { sp: enemySp, level: enemyLv, atk: estats.atk, def: estats.def, hp: estats.hp,
+               maxHp: estats.hp, spd: estats.spd, status: null, stages: { atk: 0, def: 0 },
+               moves: enemyMoves },
       enemyHp: estats.hp,
+      enemyMaxHp: estats.hp,
       log: [],
-      win: false
+      win: false,
+      turn: 0
     };
     document.getElementById('battleTitle').textContent =
       mode === 'gym' ? ('道馆战 · ' + (cfg.gymName || '馆主')) : '对战 · 打 AI';
@@ -1549,7 +2449,10 @@ if (!window.L) {
     ['myFighter', 'enemyFighter'].forEach(function (id) {
       document.getElementById(id).classList.remove('win', 'hit');
     });
+    _encSink = null;
+    _fxHosts = { my: 'myFighter', enemy: 'enemyFighter' };
     document.getElementById('battleModal').classList.add('open');
+    renderMoveButtons();
     renderBattle(mode === 'gym'
       ? ('馆主派出了 ' + enemySp.name + '（Lv.' + enemyLv + '）！')
       : ('野外出现了一只 ' + enemySp.name + '（Lv.' + enemyLv + '）！'));
@@ -1558,19 +2461,86 @@ if (!window.L) {
 
   function newEnemy() { startBattle({ mode: 'wild' }); }
 
-  function syncBattleButtons() {
-    const atk = document.getElementById('btnAttack');
-    const other = document.getElementById('btnNewEnemy');
-    if (!battle) { atk.disabled = true; return; }
-    if (battle.phase === 'ACTING') {
-      atk.disabled = true; atk.textContent = '…';
-      other.disabled = true;
-    } else if (battle.phase === 'ENDED') {
-      atk.disabled = false; atk.textContent = battle.win ? '再战一场' : '再来一次';
-      other.disabled = false;
+  /* 对战单位视图（给统一战斗逻辑用，不复制原始对象） */
+  function battleMyUnit() {
+    return {
+      name: battle.mySp.name, sp: battle.mySp, hp: battle.myHp, maxHp: battle.myMaxHp,
+      atk: battle.myStats.atk, def: battle.myStats.def, spd: battle.myStats.spd,
+      status: battle.myStatus, stages: battle.myStages, moves: battle.myMoves,
+      isMine: true
+    };
+  }
+  function battleEnemyUnit() {
+    return {
+      name: battle.enemy.sp.name, sp: battle.enemy.sp, hp: battle.enemyHp, maxHp: battle.enemyMaxHp,
+      atk: battle.enemy.atk, def: battle.enemy.def, spd: battle.enemy.spd,
+      status: battle.enemy.status, stages: battle.enemy.stages, moves: battle.enemy.moves,
+      isMine: false
+    };
+  }
+  function writeBackBattle(u, mine) {
+    if (mine) {
+      battle.myHp = u.hp; battle.myStatus = u.status; battle.myStages = u.stages;
+      /* P1-6 HP 持久化：受伤写回 pet.hp 并落盘 */
+      if (battle.my) {
+        battle.my.hp = Math.max(0, Math.min(battle.myStats.hp, u.hp));
+        saveState();
+      }
     } else {
-      atk.disabled = false; atk.textContent = '攻击';
+      battle.enemyHp = u.hp; battle.enemy.status = u.status; battle.enemy.stages = u.stages;
+    }
+  }
+
+  /* 2×2 招式按钮：渲染 + 禁用态统一在 syncBattleButtons */
+  function renderMoveButtons() {
+    const grid = document.getElementById('moveGrid');
+    if (!grid || !battle) return;
+    const moves = battle.myMoves || [];
+    grid.innerHTML = '';
+    for (let i = 0; i < 4; i++) {
+      const m = moves[i];
+      if (!m) {
+        const d = document.createElement('div');
+        d.className = 'move-btn empty';
+        grid.appendChild(d);
+        continue;
+      }
+      const b = document.createElement('button');
+      b.className = 'btn move-btn el-' + m.element;
+      b.dataset.move = m.id;
+      b.dataset.idx = String(i);
+      b.innerHTML = '<span class="mv-name">' + m.name + '</span>' +
+        '<span class="mv-meta"><span class="mv-tag">' + (CONFIG.TYPE_NAMES[m.element] || m.element) + '</span>' +
+        '<span class="mv-pp">PP ' + m.curPp + '/' + m.pp + '</span></span>' +
+        '<span class="mv-pow">' + (m.category === 'attack' ? ('威力 ' + m.power) : '变化') + '</span>';
+      b.addEventListener('click', function () { doMove(i); });
+      grid.appendChild(b);
+    }
+  }
+
+  function syncBattleButtons() {
+    const other = document.getElementById('btnNewEnemy');
+    const grid = document.getElementById('moveGrid');
+    if (!grid) return;
+    if (!battle) { grid.querySelectorAll('button').forEach(b => b.disabled = true); return; }
+    const busy = battle.phase !== 'IDLE';
+    grid.querySelectorAll('button.move-btn').forEach(function (b) {
+      const idx = +b.dataset.idx;
+      const m = battle.myMoves && battle.myMoves[idx];
+      if (m) {
+        const pp = b.querySelector('.mv-pp');
+        if (pp) pp.textContent = 'PP ' + m.curPp + '/' + m.pp;
+        b.disabled = busy || m.curPp <= 0 || battle.phase === 'ENDED';
+      } else {
+        b.disabled = true;
+      }
+    });
+    if (battle.phase === 'ENDED') {
       other.disabled = false;
+      other.textContent = battle.win ? '再战一场' : '再来一次';
+    } else {
+      other.disabled = busy;
+      other.textContent = '换个对手';
     }
   }
 
@@ -1597,8 +2567,12 @@ if (!window.L) {
     document.getElementById('enemyName').innerHTML = enSp.name + typeTag(enSp.type);
     document.getElementById('enemyLv').textContent = 'Lv.' + battle.enemy.level;
 
-    setHp('my', battle.myHp, ms.hp);
-    setHp('enemy', battle.enemyHp, es.hp);
+    setHp('my', battle.myHp, battle.myMaxHp);
+    setHp('enemy', battle.enemyHp, battle.enemyMaxHp);
+    const mySt = document.getElementById('myStatus');
+    if (mySt) mySt.innerHTML = statusChips({ status: battle.myStatus, stages: battle.myStages });
+    const enSt = document.getElementById('enemyStatus');
+    if (enSt) enSt.innerHTML = statusChips({ status: battle.enemy.status, stages: battle.enemy.stages });
   }
   function setHp(side, cur, max) {
     const pct = Math.max(0, Math.round(cur / max * 100));
@@ -1607,6 +2581,7 @@ if (!window.L) {
     document.getElementById(side + 'HpText').textContent = cur + '/' + max;
   }
 
+  /* 伤害（保留给旧调用方：遭遇战已走 moveDamage；这里仅作兼容工具） */
   function calcDamage(atk, def, atkType, defType) {
     const mult = typeMult(atkType, defType);
     let raw = atk * mult - def * 0.5;
@@ -1619,23 +2594,67 @@ if (!window.L) {
     return '';
   }
 
-  /* 受击反馈：容器闪白 120ms + 位移震动 + 伤害飘字（普通白/克制金/被抵抗灰） */
-  function battleFx(side, dmg, mult) {
-    const host = document.getElementById(side + 'Fighter');
+  /* 受击反馈：容器闪白 120ms + 位移震动 + 伤害飘字
+     opts: { mult, crit, miss, text } → 暴击金色更大 / 未命中蓝字 */
+  function battleFx(hostId, dmg, mult, opts) {
+    const o = opts || {};
+    const host = document.getElementById(hostId);
     host.classList.remove('hit');
     void host.offsetWidth;
     host.classList.add('hit');
     setTimeout(function () { host.classList.remove('hit'); }, 340);
     const f = document.createElement('span');
-    f.className = 'dmg-float' + (mult > 1.1 ? ' strong' : (mult < 0.9 ? ' weak' : ''));
-    f.textContent = '-' + dmg;
+    let cls = 'dmg-float';
+    if (o.miss) cls += ' miss';
+    else if (o.crit) cls += ' crit';
+    else if (mult > 1.1) cls += ' strong';
+    else if (mult < 0.9) cls += ' weak';
+    f.className = cls;
+    f.textContent = o.miss ? 'MISS' : ((o.crit ? '暴击 ' : '') + '-' + dmg);
     host.appendChild(f);
     setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); }, 900);
   }
 
-  function doAttack() {
+  /* 统一行动：执行一次出招（命中/暴击/状态/变化招），返回是否结束战斗 */
+  function performAction(attacker, defender, move, side) {
+    /* side: 'my' | 'enemy'；日志/飘字/精灵更新由回调处理 */
+    if (paraSkip(attacker)) {
+      logAction(attacker.name + ' 被麻痹，无法行动！');
+      return false;
+    }
+    move.curPp = Math.max(0, move.curPp - 1);
+    if (move.category === 'status') {
+      logAction(attacker.name + ' 使用了 ' + move.name + '！');
+      applyStatusMove(attacker, move, logAction);
+      return false;
+    }
+    const res = moveDamage(attacker, move, defender, {});
+    if (!res.hit) {
+      logAction(attacker.name + ' 的 ' + move.name + ' 未命中！');
+      battleFx(_fxHosts[defender.isMine ? 'my' : 'enemy'], 0, 1, { miss: true });
+      return false;
+    }
+    defender.hp = Math.max(0, defender.hp - res.dmg);
+    logAction(attacker.name + ' 使用 ' + move.name + '！造成 ' + res.dmg + ' 伤害' +
+      multLabel(res.mult) + (res.crit ? ' <span class="crit-label">暴击!</span>' : ''));
+    battleFx(_fxHosts[defender.isMine ? 'my' : 'enemy'], res.dmg, res.mult, { crit: res.crit });
+    sfx('hit');
+    tryStatus(defender, move, logAction);
+    return defender.hp <= 0;
+  }
+
+  /* 对战日志 + 渲染（统一回调，遭遇战用 encLog / renderEncounter） */
+  let _battleLogSink = null;
+  let _encSink = null;
+  let _fxHosts = { my: 'myFighter', enemy: 'enemyFighter' };
+  function logAction(line) {
+    if (_encSink) _encSink(line);
+    else if (_battleLogSink) _battleLogSink(line);
+  }
+
+  /* 选招出手：玩家选招 → 按速度排序行动 → 回合结束状态结算 */
+  function doMove(idx) {
     if (!battle) return;
-    /* ENDED 时同一次点击只负责开下一场，不会顺带出手 */
     if (battle.phase === 'ENDED') {
       if (battle.mode === 'gym') {
         startBattle({ mode: 'gym', gymKey: battle.gymKey, gymName: battle.gymName, type: battle.gymType });
@@ -1644,27 +2663,79 @@ if (!window.L) {
       }
       return;
     }
-    if (battle.phase !== 'IDLE') return;   // 结算中防连点
+    if (battle.phase !== 'IDLE') return;
+    const myMove = battle.myMoves[idx];
+    if (!myMove || myMove.curPp <= 0) { toast('这个招式没有 PP 了', 'warn'); return; }
     battle.phase = 'ACTING';
     syncBattleButtons();
 
-    const mySp = battle.mySp, enSp = battle.enemy.sp;
-    const r1 = calcDamage(battle.myStats.atk, battle.enemy.def, mySp.type, enSp.type);
-    battle.enemyHp = Math.max(0, battle.enemyHp - r1.dmg);
-    renderBattle(mySp.name + ' 攻击！造成 ' + r1.dmg + ' 伤害' + multLabel(r1.mult));
-    battleFx('enemy', r1.dmg, r1.mult);
-    if (battle.enemyHp <= 0) { finishBattle(true); return; }
+    battle.turn = (battle.turn || 0) + 1;
+    const myU = battleMyUnit();
+    const foeU = battleEnemyUnit();
+    _battleLogSink = function (line) {
+      renderBattle(line);
+    };
+    const order = turnOrder(myU.spd, foeU.spd);
+    const foeMove = coreFoeMove(foeU);
+    if (!foeMove) { finishBattle(true); return; }
 
-    setTimeout(function () {
+    let ended = false;
+    let win = false;
+    let step = 0;
+    function nextStep() {
       if (!battle || battle.phase !== 'ACTING') return;
-      const r2 = calcDamage(battle.enemy.atk, battle.myStats.def, enSp.type, mySp.type);
-      battle.myHp = Math.max(0, battle.myHp - r2.dmg);
-      renderBattle(enSp.name + ' 反击！造成 ' + r2.dmg + ' 伤害' + multLabel(r2.mult));
-      battleFx('my', r2.dmg, r2.mult);
-      if (battle.myHp <= 0) { finishBattle(false); return; }
-      battle.phase = 'IDLE';
-      syncBattleButtons();
-    }, 480);
+      if (step === 0) {
+        const actorSide = order[0];
+        const attacker = actorSide === 'my' ? myU : foeU;
+        const defender = actorSide === 'my' ? foeU : myU;
+        const mv = actorSide === 'my' ? myMove : foeMove;
+        ended = performAction(attacker, defender, mv, actorSide);
+        writeBackBattle(myU, true); writeBackBattle(foeU, false);
+        renderBattle(); syncBattleButtons();
+        if (ended) { win = (actorSide === 'my'); finishBattle(win); return; }
+        step = 1;
+        setTimeout(nextStep, 480);
+      } else {
+        const actorSide = order[1];
+        const attacker = actorSide === 'my' ? myU : foeU;
+        const defender = actorSide === 'my' ? foeU : myU;
+        const mv = actorSide === 'my' ? myMove : foeMove;
+        ended = performAction(attacker, defender, mv, actorSide);
+        writeBackBattle(myU, true); writeBackBattle(foeU, false);
+        renderBattle(); syncBattleButtons();
+        if (ended) { win = (actorSide === 'my'); finishBattle(win); return; }
+        /* 回合结束：双方灼烧结算 */
+        endTurnStatus(myU, logAction);
+        endTurnStatus(foeU, logAction);
+        writeBackBattle(myU, true); writeBackBattle(foeU, false);
+        renderBattle(); syncBattleButtons();
+        if (myU.hp <= 0 || foeU.hp <= 0) {
+          finishBattle(foeU.hp <= 0 && myU.hp > 0);
+          return;
+        }
+        battle.phase = 'IDLE';
+        syncBattleButtons();
+      }
+    }
+    nextStep();
+  }
+
+  /* 敌方选招：优先第 1 个攻击招（PP 耗尽则专场），没有可用招时返回 null */
+  function coreFoeMove(unit) {
+    const moves = unit.moves || [];
+    const atkMoves = moves.filter(m => m.category === 'attack' && m.curPp > 0);
+    if (atkMoves.length) return atkMoves[0];
+    const stMoves = moves.filter(m => m.curPp > 0);
+    return stMoves[0] || null;
+  }
+
+  /* 保留旧接口名（兼容旧断言/调用方）：等价于选第 1 个可用攻击招 */
+  function doAttack() {
+    if (!battle) return;
+    if (battle.phase === 'ENDED') { doMove(0); return; }
+    const atkIdx = (battle.myMoves || []).findIndex(m => m.category === 'attack' && m.curPp > 0);
+    if (atkIdx < 0) { toast('没有可用的攻击招了', 'warn'); return; }
+    doMove(atkIdx);
   }
 
   function finishBattle(win) {
@@ -1675,6 +2746,7 @@ if (!window.L) {
       const base = CONFIG.BATTLE_EXP_BASE + battle.enemy.level * CONFIG.BATTLE_EXP_PER_LEVEL;
       const expGain = Math.round(base * (battle.mode === 'gym' ? CONFIG.GYM_EXP_MULT : 1));
       const res = grantExp(battle.my, expGain);
+      sfx(battle.mode === 'gym' ? 'badge' : 'win');
       let msg = '胜利！获得 ' + expGain + ' 经验。';
       if (res.leveled) msg += ' 升到 Lv.' + battle.my.level + '！';
       if (battle.mode === 'gym') {
@@ -1709,7 +2781,17 @@ if (!window.L) {
       const enF = document.getElementById('enemyFighter');
       enF.classList.remove('win'); void enF.offsetWidth; enF.classList.add('win');
     }
-    battle.myHp = battle.myStats.hp;
+    /* P1-6：战斗结束不再自动回满（升级只提升上限，当前 hp 不变但 cap 到新上限） */
+    if (battle.my) {
+      const newMax = statsFor(battle.my).hp;
+      battle.my.hp = Math.max(0, Math.min(battle.my.hp === undefined ? battle.myHp : battle.my.hp, newMax));
+      battle.myMaxHp = newMax;
+      saveState();
+    }
+    battle.myStatus = null;
+    battle.myStages = { atk: 0, def: 0 };
+    if (battle.enemy) { battle.enemy.status = null; battle.enemy.stages = { atk: 0, def: 0 }; }
+    _battleLogSink = null;
     syncBattleButtons();
   }
 
@@ -1732,7 +2814,8 @@ if (!window.L) {
     if (d.kind === 'stop') {
       const left = stopCooldownLeft(key);
       return '<b>' + d.name + '</b><br>补给站 · 领取后 ' + Math.round(CONFIG.STOP_COOLDOWN_MS / 60000) +
-        ' 分钟内不可再领<br>' +
+        ' 分钟内不可再领<br>每次可领：精灵球 x' + CONFIG.STOP_BALL_REWARD +
+        ' + 全队 HP 回满 + 下次捕捉 +' + Math.round(CONFIG.STOP_CATCH_BONUS * 100) + '%<br>' +
         (left > 0
           ? '<span class="pop-cool">冷却中 ' + fmtCool(left) + '</span>'
           : '<button class="btn small pop-btn" data-act="stop" data-key="' + key + '">领取补给</button>');
@@ -1771,19 +2854,36 @@ if (!window.L) {
     if (left > 0) { toast('冷却中，还需 ' + fmtCool(left), 'warn'); return false; }
     state.stops[key] = Date.now();
     state.catchBonus = true;                 // 多层不叠加：只记一个布尔
+    state.balls.normal = (state.balls.normal || 0) + CONFIG.STOP_BALL_REWARD;   // 顺手发球
+    /* P1-6：全体宠物 HP 回满 */
+    let healed = 0;
+    state.pets.forEach(function (p) {
+      const mx = statsFor(p).hp;
+      if ((p.hp === undefined ? mx : p.hp) < mx) healed++;
+      p.hp = mx;
+    });
     saveState();
     updateBonusHud();
+    updateBallHud();
     const d = poiData.get(key);
     if (d && d.marker && d.marker.isPopupOpen()) d.marker.setPopupContent(popupHtml(key));
-    toast('领取补给：下次捕捉 +' + Math.round(CONFIG.STOP_CATCH_BONUS * 100) + '%', 'ok');
+    toast('领取补给：精灵球 +' + CONFIG.STOP_BALL_REWARD + '，全队 HP 回满' +
+          (healed ? '（回复 ' + healed + ' 只）' : '') +
+          '，下次捕捉 +' + Math.round(CONFIG.STOP_CATCH_BONUS * 100) + '%', 'ok');
     return true;
   }
+
+  /* HUD 球数小标（球是投球按钮上的 xN；这里只做无面板时的纯函数存盘） */
+  function updateBallHud() { /* 球数直接渲染在遭遇面板按钮上，此处保留占位以便未来加背包入口 */ }
 
   /* ---------- 道馆：打馆主（等级 = 出战宠 +1） ---------- */
   function challengeGym(key) {
     const d = poiData.get(key);
     if (!d) return;
     if (!state.pets.length) { toast('先去抓一只宠物再来挑战道馆', 'warn'); return; }
+    const ap = activePet();
+    const mx = statsFor(ap).hp;
+    if ((ap.hp === undefined ? mx : ap.hp) <= 0) { toast('HP 为 0，先去补给站回复', 'warn'); return; }
     map.closePopup();
     startBattle({ mode: 'gym', gymKey: key, gymName: d.name, type: d.type });
   }
@@ -1971,13 +3071,33 @@ if (!window.L) {
       if (e.target.id === 'petsModal') e.target.classList.remove('open');
     });
     document.getElementById('btnBattle').addEventListener('click', openBattle);
+    /* ---- P1-1 遭遇面板按钮 ---- */
+    document.getElementById('btnEncAttack').addEventListener('click', attackWild);
+    document.getElementById('btnEncBallNormal').addEventListener('click', function () { throwBall('normal'); });
+    document.getElementById('btnEncBallGreat').addEventListener('click', function () { throwBall('great'); });
+    document.getElementById('btnEncFlee').addEventListener('click', fleeEncounter);
+    document.getElementById('encModal').addEventListener('click', e => {
+      if (e.target.id === 'encModal' && encounter) fleeEncounter();
+    });
+    /* ---- P1-2 静音开关 ---- */
+    document.getElementById('btnSound').addEventListener('click', toggleSound);
+    updateSoundBtn();
     document.getElementById('btnCloseBattle').addEventListener('click', () => {
       document.getElementById('battleModal').classList.remove('open');
     });
     /* 攻击/换对手都走状态机：结算中（ACTING）重复点击直接忽略 */
-    document.getElementById('btnAttack').addEventListener('click', doAttack);
+    /* 招式按钮由 renderMoveButtons 生成；换对手仍走状态机 */
     document.getElementById('btnNewEnemy').addEventListener('click', () => {
-      if (battle && battle.phase !== 'ENDED') { toast('先打完这一场', 'warn'); return; }
+      if (!battle) return;
+      if (battle.phase === 'ENDED') {
+        if (battle.mode === 'gym') {
+          startBattle({ mode: 'gym', gymKey: battle.gymKey, gymName: battle.gymName, type: battle.gymType });
+        } else {
+          newEnemy();
+        }
+        return;
+      }
+      if (battle.phase !== 'IDLE') { toast('先打完这一场', 'warn'); return; }
       newEnemy();
     });
     /* popup 里的「领取补给 / 挑战馆主」走事件委派（marker 会随视野重建） */
@@ -2020,7 +3140,30 @@ if (!window.L) {
       spriteDataURL: spriteDataURL, spriteCache: spriteCache,
       startBattle: startBattle, battle: () => battle,
       claimStop: claimStop, stopCooldownLeft: stopCooldownLeft,
-      popupHtml: popupHtml, challengeGym: challengeGym
+      popupHtml: popupHtml, challengeGym: challengeGym,
+      /* P1-1 / P1-2 验证出口 */
+      openEncounter: openEncounter, encounter: () => encounter,
+      attackWild: attackWild, throwBall: throwBall, fleeEncounter: fleeEncounter,
+      catchChanceFor: catchChanceFor, curCatchChance: curCatchChance,
+      wildLevelForCell: wildLevelForCell, sfx: sfx, sfxLog: sfxLog,
+      audioState: () => (audioCtx ? audioCtx.state : null),
+      cellCooldown: cellCooldown,
+      /* P1-4 / P1-5 / P1-6 / P1-7 验证出口 */
+      rarityForCell: rarityForCell, shinyForCell: shinyForCell,
+      ivForCell: ivForCell, natureForCell: natureForCell,
+      wildBuildForCell: wildBuildForCell, ivTotal: ivTotal,
+      shinyPalette: shinyPalette, hexToHsl: hexToHsl, hslToHex: hslToHex,
+      speciesForCellAt: speciesForCellAt, elementWeightsAt: elementWeightsAt,
+      terrainAt: terrainAt, timeKeyAt: timeKeyAt,
+      catchChanceForRarity: catchChanceFor, newPet: newPet, statsFor: statsFor,
+      saveState: saveState, loadState: loadState, addPetMarker: addPetMarker,
+      openBattle: openBattle, renderPets: renderPets, renderDex: renderDex,
+      /* P1-3 验证出口 */
+      stageMult: stageMult, moveDamage: moveDamage, turnOrder: turnOrder,
+      applyStatusMove: applyStatusMove, endTurnStatus: endTurnStatus, paraSkip: paraSkip,
+      makeMoveSet: makeMoveSet, firstAttackMove: firstAttackMove,
+      doMove: doMove, syncBattleButtons: syncBattleButtons,
+      finishBattle: finishBattle, renderMoveButtons: renderMoveButtons
     };
   }
 
