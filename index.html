@@ -16,7 +16,6 @@
     display:flex; gap:8px; align-items:center; padding:10px 12px;
     padding-top:calc(10px + env(safe-area-inset-top));
     background:linear-gradient(180deg, rgba(8,12,20,.85), rgba(8,12,20,0));
-    pointer-events:none;
   }
   .hud-title { color:#eaf1ff; font-weight:700; font-size:15px; letter-spacing:.5px; text-shadow:0 2px 6px #000; }
   .hud-title small { font-weight:400; opacity:.65; font-size:11px; margin-left:6px; }
@@ -28,6 +27,8 @@
   }
   .btn:active { transform:scale(.96); }
   .btn.primary { background:linear-gradient(180deg,#3b82f6,#2563eb); border-color:#60a5fa; }
+  .btn.danger { background:linear-gradient(180deg,#ef4444,#b91c1c); border-color:#f87171; }
+  .btn.small { padding:5px 9px; font-size:11px; border-radius:8px; }
   .badge { font-variant-numeric:tabular-nums; }
 
   #locateBtn {
@@ -59,14 +60,18 @@
   .pet-card .dist { color:#8aa0c0; font-size:11px; font-variant-numeric:tabular-nums; }
   .pet-card .caught { color:#4ade80; font-size:10px; }
 
+  .type-tag { display:inline-block; font-size:9px; font-weight:700; padding:1px 5px; border-radius:5px; color:#fff; vertical-align:middle; margin-left:4px; }
+  .t-fire{background:#c2410c} .t-water{background:#0369a1} .t-grass{background:#15803d}
+  .t-electric{background:#a16207} .t-rock{background:#4b5563} .t-ghost{background:#6d28d9}
+
   .modal {
     position:absolute; inset:0; z-index:2000; display:none;
     background:rgba(4,7,12,.72); backdrop-filter:blur(3px);
-    align-items:center; justify-content:center; padding:18px;
+    align-items:center; justify-content:center; padding:14px;
   }
   .modal.open { display:flex; }
   .sheet {
-    width:100%; max-width:420px; max-height:82vh; overflow:auto;
+    width:100%; max-width:440px; max-height:86vh; overflow:auto;
     background:#101724; border:1px solid rgba(255,255,255,.12);
     border-radius:16px; padding:16px;
   }
@@ -77,6 +82,33 @@
   .dex-item.locked img { filter:brightness(0) opacity(.35); }
   .dex-item .dn { color:#eaf1ff; font-size:11px; margin-top:4px; }
   .dex-item .dc { color:#8aa0c0; font-size:10px; }
+
+  .pet-row { display:flex; align-items:center; gap:10px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08); border-radius:10px; padding:8px 10px; margin-bottom:8px; }
+  .pet-row.active { border-color:#60a5fa; background:rgba(59,130,246,.15); }
+  .pet-row img { width:44px; height:44px; image-rendering:pixelated; }
+  .pet-row .info { flex:1; line-height:1.4; }
+  .pet-row .pname { color:#eaf1ff; font-size:13px; font-weight:700; }
+  .pet-row .pstat { color:#9fb4d4; font-size:11px; }
+  .expbar { height:5px; background:rgba(255,255,255,.12); border-radius:4px; overflow:hidden; margin-top:4px; }
+  .expbar > i { display:block; height:100%; background:linear-gradient(90deg,#34d399,#22d3ee); }
+
+  /* 对战 */
+  .battle-sheet { max-width:460px; }
+  .battle-arena { display:flex; gap:10px; align-items:stretch; margin-bottom:12px; }
+  .fighter { flex:1; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1); border-radius:12px; padding:10px; text-align:center; }
+  .fighter img { width:64px; height:64px; image-rendering:pixelated; }
+  .fighter .fname { color:#eaf1ff; font-size:12px; font-weight:700; }
+  .fighter .flv { color:#9fb4d4; font-size:11px; }
+  .hpbar { height:8px; border-radius:5px; background:rgba(255,255,255,.12); overflow:hidden; margin-top:6px; }
+  .hpbar > i { display:block; height:100%; background:linear-gradient(90deg,#22c55e,#84cc16); transition:width .25s; }
+  .hpbar.low > i { background:linear-gradient(90deg,#ef4444,#f97316); }
+  .hptext { color:#cbd5e1; font-size:10px; margin-top:3px; font-variant-numeric:tabular-nums; }
+  .battle-log { background:rgba(0,0,0,.28); border-radius:10px; padding:10px; height:140px; overflow:auto; color:#cbd5e1; font-size:12px; line-height:1.6; }
+  .battle-log div { margin-bottom:2px; }
+  .battle-actions { display:flex; gap:8px; margin-top:12px; }
+  .battle-actions .btn { flex:1; padding:12px 0; font-size:14px; }
+  .mult-strong { color:#4ade80; font-weight:700; }
+  .mult-weak { color:#f87171; font-weight:700; }
 
   #toast {
     position:absolute; left:50%; top:72px; transform:translateX(-50%) translateY(-12px);
@@ -108,7 +140,9 @@
 <div class="hud-top">
   <div class="hud-title">像素宠物<small>LBS</small></div>
   <div class="spacer"></div>
+  <button class="btn" id="btnPets">宠物 <span class="badge" id="petCount">0</span></button>
   <button class="btn" id="btnDex">图鉴 <span class="badge" id="dexCount">0/0</span></button>
+  <button class="btn primary" id="btnBattle">对战</button>
 </div>
 
 <div id="banner"></div>
@@ -125,8 +159,42 @@
 
 <div class="modal" id="dexModal">
   <div class="sheet">
-    <h2>图鉴 <button class="btn" id="btnCloseDex">关闭</button></h2>
+    <h2>图鉴 <button class="btn small" id="btnCloseDex">关闭</button></h2>
     <div class="dex-grid" id="dexGrid"></div>
+  </div>
+</div>
+
+<div class="modal" id="petsModal">
+  <div class="sheet">
+    <h2>我的宠物 <button class="btn small" id="btnClosePets">关闭</button></h2>
+    <div id="petsList"></div>
+  </div>
+</div>
+
+<div class="modal" id="battleModal">
+  <div class="sheet battle-sheet">
+    <h2><span id="battleTitle">对战</span> <button class="btn small" id="btnCloseBattle">退出</button></h2>
+    <div class="battle-arena">
+      <div class="fighter" id="myFighter">
+        <img id="myImg" alt="">
+        <div class="fname" id="myName">-</div>
+        <div class="flv" id="myLv">-</div>
+        <div class="hpbar" id="myHpBar"><i id="myHpFill" style="width:100%"></i></div>
+        <div class="hptext" id="myHpText">-</div>
+      </div>
+      <div class="fighter" id="enemyFighter">
+        <img id="enemyImg" alt="">
+        <div class="fname" id="enemyName">-</div>
+        <div class="flv" id="enemyLv">-</div>
+        <div class="hpbar" id="enemyHpBar"><i id="enemyHpFill" style="width:100%"></i></div>
+        <div class="hptext" id="enemyHpText">-</div>
+      </div>
+    </div>
+    <div class="battle-log" id="battleLog"></div>
+    <div class="battle-actions">
+      <button class="btn primary" id="btnAttack">攻击</button>
+      <button class="btn" id="btnNewEnemy">换个对手</button>
+    </div>
   </div>
 </div>
 
@@ -144,16 +212,72 @@
     SPAWN_RADIUS_M: 600,      // 刷新半径(米)
     SPAWN_CHANCE: 0.42,       // 每格刷宠概率
     CELL_COOLDOWN_MS: 30000,  // 捕捉失败后该格冷却
-    STORAGE_KEY: 'pixel_pet_dex_v1',
+    STORAGE_KEY: 'pixel_pet_state_v2',
+    OLD_DEX_KEY: 'pixel_pet_dex_v1',
+    EVOLVE_LEVEL: 6,
+    GROWTH_PER_LEVEL: 0.18,
+    EXP_BASE: 40,
+    EXP_PER_LEVEL: 30,
+    BATTLE_EXP_BASE: 20,
+    BATTLE_EXP_PER_LEVEL: 10,
+    // 属性相克：STRONG[攻方属性] = 被克制的守方属性数组
+    STRONG: {
+      fire:     ['grass'],
+      water:    ['fire'],
+      grass:    ['water', 'rock'],
+      electric: ['water', 'ghost'],
+      rock:     ['fire', 'electric'],
+      ghost:    ['grass', 'electric']
+    },
+    TYPE_NAMES: { fire:'火', water:'水', grass:'草', electric:'电', rock:'岩', ghost:'幽' },
+    // 12 种（6 基础 + 6 进化），base=true 为初始可捕捉形态
     SPECIES: [
-      { id: 'flame',  name: '火苗兔', chance: 0.62, palette: { '1':'#7c2d12','2':'#f97316','3':'#fdba74','4':'#ffffff','5':'#fecaca' }, shape: 'blob' },
-      { id: 'aqua',   name: '水泡泡', chance: 0.72, palette: { '1':'#0c4a6e','2':'#38bdf8','3':'#bae6fd','4':'#ffffff','5':'#bae6fd' }, shape: 'blob' },
-      { id: 'leaf',   name: '叶芽怪', chance: 0.70, palette: { '1':'#14532d','2':'#4ade80','3':'#bbf7d0','4':'#ffffff','5':'#fef08a' }, shape: 'ears' },
-      { id: 'spark',  name: '电光鼠', chance: 0.55, palette: { '1':'#712cf9','2':'#facc15','3':'#fef9c3','4':'#ffffff','5':'#f9a8d4' }, shape: 'ears' },
-      { id: 'stone',  name: '岩石龟', chance: 0.85, palette: { '1':'#1f2937','2':'#9ca3af','3':'#e5e7eb','4':'#ffffff','5':'#6b7280' }, shape: 'blob' },
-      { id: 'ghost',  name: '幽魂', chance: 0.40, palette: { '1':'#3b0764','2':'#a855f7','3':'#e9d5ff','4':'#ffffff','5':'#f0abfc' }, shape: 'ears' }
+      { id:'flame', name:'火苗兔', type:'fire', base:true, chance:0.62, shape:'blob',
+        palette:{ '1':'#7c2d12','2':'#f97316','3':'#fdba74','4':'#ffffff','5':'#fecaca' },
+        stats:{ hp:40, atk:12, def:6 }, evolveTo:'flame2' },
+      { id:'flame2', name:'炎焰兔', type:'fire', base:false, chance:0.3, shape:'horn',
+        palette:{ '1':'#7c2d12','2':'#ea580c','3':'#fbbf24','4':'#ffffff','5':'#fde047' },
+        stats:{ hp:70, atk:22, def:11 } },
+
+      { id:'aqua', name:'水泡泡', type:'water', base:true, chance:0.72, shape:'blob',
+        palette:{ '1':'#0c4a6e','2':'#38bdf8','3':'#bae6fd','4':'#ffffff','5':'#bae6fd' },
+        stats:{ hp:42, atk:11, def:7 }, evolveTo:'aqua2' },
+      { id:'aqua2', name:'水泡龙', type:'water', base:false, chance:0.3, shape:'horn',
+        palette:{ '1':'#0c4a6e','2':'#0284c7','3':'#7dd3fc','4':'#ffffff','5':'#e0f2fe' },
+        stats:{ hp:74, atk:20, def:12 } },
+
+      { id:'leaf', name:'叶芽怪', type:'grass', base:true, chance:0.70, shape:'ears',
+        palette:{ '1':'#14532d','2':'#4ade80','3':'#bbf7d0','4':'#ffffff','5':'#fef08a' },
+        stats:{ hp:44, atk:10, def:8 }, evolveTo:'leaf2' },
+      { id:'leaf2', name:'叶灵兽', type:'grass', base:false, chance:0.3, shape:'horn',
+        palette:{ '1':'#14532d','2':'#22c55e','3':'#86efac','4':'#ffffff','5':'#fde68a' },
+        stats:{ hp:78, atk:19, def:14 } },
+
+      { id:'spark', name:'电光鼠', type:'electric', base:true, chance:0.55, shape:'ears',
+        palette:{ '1':'#712cf9','2':'#facc15','3':'#fef9c3','4':'#ffffff','5':'#f9a8d4' },
+        stats:{ hp:38, atk:13, def:5 }, evolveTo:'spark2' },
+      { id:'spark2', name:'雷光兽', type:'electric', base:false, chance:0.28, shape:'horn',
+        palette:{ '1':'#4c1d95','2':'#eab308','3':'#fef08a','4':'#ffffff','5':'#f472b6' },
+        stats:{ hp:68, atk:24, def:9 } },
+
+      { id:'stone', name:'岩石龟', type:'rock', base:true, chance:0.85, shape:'blob',
+        palette:{ '1':'#1f2937','2':'#9ca3af','3':'#e5e7eb','4':'#ffffff','5':'#6b7280' },
+        stats:{ hp:50, atk:9, def:12 }, evolveTo:'stone2' },
+      { id:'stone2', name:'岩甲龟', type:'rock', base:false, chance:0.32, shape:'horn',
+        palette:{ '1':'#111827','2':'#6b7280','3':'#d1d5db','4':'#ffffff','5':'#9ca3af' },
+        stats:{ hp:88, atk:17, def:22 } },
+
+      { id:'ghost', name:'幽魂', type:'ghost', base:true, chance:0.40, shape:'ears',
+        palette:{ '1':'#3b0764','2':'#a855f7','3':'#e9d5ff','4':'#ffffff','5':'#f0abfc' },
+        stats:{ hp:36, atk:14, def:4 }, evolveTo:'ghost2' },
+      { id:'ghost2', name:'幽冥兽', type:'ghost', base:false, chance:0.22, shape:'horn',
+        palette:{ '1':'#2e1065','2':'#7c3aed','3':'#c4b5fd','4':'#ffffff','5':'#e879f9' },
+        stats:{ hp:64, atk:26, def:8 } }
     ]
   };
+  const SPECIES_BY_ID = {};
+  CONFIG.SPECIES.forEach(s => { SPECIES_BY_ID[s.id] = s; });
+  const BASE_SPECIES = CONFIG.SPECIES.filter(s => s.base);
 
   /* ============================ 像素精灵 ============================ */
   const SHAPES = {
@@ -184,53 +308,58 @@
       '.1222222221.',
       '.1111111111.',
       '............'
+    ],
+    horn: [
+      '.....11.....',
+      '....1221....',
+      '..11122111..',
+      '.1222222221.',
+      '.1241221421.',
+      '.1222222221.',
+      '.1222522221.',
+      '.1222222221.',
+      '.1222222221.',
+      '.1222222221.',
+      '.1111111111.',
+      '............'
     ]
   };
 
   const spriteCache = {};
-  function spriteDataURL(species) {
-    if (spriteCache[species.id]) return spriteCache[species.id];
+  function spriteDataURL(sp) {
+    if (spriteCache[sp.id]) return spriteCache[sp.id];
     const N = 12, SCALE = 4;
     const cv = document.createElement('canvas');
     cv.width = N * SCALE; cv.height = N * SCALE;
     const ctx = cv.getContext('2d');
-    const rows = SHAPES[species.shape] || SHAPES.blob;
+    const rows = SHAPES[sp.shape] || SHAPES.blob;
     for (let y = 0; y < N; y++) {
       const row = rows[y] || '';
       for (let x = 0; x < N; x++) {
         const ch = row[x];
         if (!ch || ch === '.' || ch === ' ') continue;
-        ctx.fillStyle = species.palette[ch] || '#ff00ff';
+        ctx.fillStyle = sp.palette[ch] || '#ff00ff';
         ctx.fillRect(x * SCALE, y * SCALE, SCALE, SCALE);
       }
     }
     const url = cv.toDataURL();
-    spriteCache[species.id] = url;
+    spriteCache[sp.id] = url;
     return url;
   }
 
-  // 玩家定位点精灵
   const ME_SPRITE = (function () {
     const N = 8, SCALE = 4;
     const cv = document.createElement('canvas');
     cv.width = N * SCALE; cv.height = N * SCALE;
     const ctx = cv.getContext('2d');
     const pts = [
-      '..1111..',
-      '.144441.',
-      '.144441.',
-      '.144441.',
-      '.144441.',
-      '.144441.',
-      '.155551.',
-      '..1111..'
+      '..1111..', '.144441.', '.144441.', '.144441.',
+      '.144441.', '.144441.', '.155551.', '..1111..'
     ];
     const pal = { '1':'#1d4ed8', '4':'#93c5fd', '5':'#3b82f6' };
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-      const ch = pts[y][x];
-      if (ch === '.') continue;
-      ctx.fillStyle = pal[ch];
-      ctx.fillRect(x * SCALE, y * SCALE, SCALE, SCALE);
+      const ch = pts[y][x]; if (ch === '.') continue;
+      ctx.fillStyle = pal[ch]; ctx.fillRect(x * SCALE, y * SCALE, SCALE, SCALE);
     }
     return cv.toDataURL();
   })();
@@ -246,23 +375,93 @@
 
   /* ============================ 状态 ============================ */
   let map, meMarker, meCircle, meLatLng = null;
-  const petMarkers = new Map();   // cellKey -> { marker, species, latlng, dist }
-  const cellCooldown = new Map(); // cellKey -> timestamp
-  let dex = { types: {}, caught: 0 };
+  const petMarkers = new Map();
+  const cellCooldown = new Map();
+  let state = { dex: {}, pets: [], active: null }; // pets: [{uid,sid,level,exp}]
   let geolocationWatchId = null;
+  let battle = null;
 
   /* ============================ 持久化 ============================ */
-  function loadDex() {
+  function loadState() {
     try {
       const raw = localStorage.getItem(CONFIG.STORAGE_KEY);
       if (raw) {
         const d = JSON.parse(raw);
-        if (d && typeof d === 'object' && d.types) dex = { types: d.types, caught: d.caught || 0 };
+        if (d && typeof d === 'object') {
+          state.dex = d.dex || {};
+          state.pets = Array.isArray(d.pets) ? d.pets : [];
+          state.active = d.active || null;
+        }
       }
-    } catch (e) { /* 损坏数据忽略，用默认 */ }
+      // 旧版单机图鉴迁移：把抓到的种类转成 1 级宠物
+      if (!state.pets.length) {
+        const old = localStorage.getItem(CONFIG.OLD_DEX_KEY);
+        if (old) {
+          const od = JSON.parse(old);
+          if (od && od.types) {
+            Object.keys(od.types).forEach(sid => {
+              if (SPECIES_BY_ID[sid] && od.types[sid] > 0) {
+                const count = Math.min(od.types[sid], 5);
+                for (let i = 0; i < count; i++) state.pets.push(newPet(sid));
+                state.dex[sid] = od.types[sid];
+              }
+            });
+            saveState();
+          }
+        }
+      }
+    } catch (e) { /* 损坏数据忽略 */ }
   }
-  function saveDex() {
-    try { localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(dex)); } catch (e) {}
+  function saveState() {
+    try { localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  /* ============================ 属性相克 ============================ */
+  function typeMult(atkType, defType) {
+    if (!atkType || !defType) return 1;
+    if ((CONFIG.STRONG[atkType] || []).indexOf(defType) >= 0) return 1.5;
+    if ((CONFIG.STRONG[defType] || []).indexOf(atkType) >= 0) return 0.67;
+    return 1;
+  }
+  function typeTag(t) {
+    return '<span class="type-tag t-' + t + '">' + (CONFIG.TYPE_NAMES[t] || t) + '</span>';
+  }
+
+  /* ============================ 宠物实例 / 成长 ============================ */
+  function newPet(sid) {
+    return { uid: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), sid: sid, level: 1, exp: 0 };
+  }
+  function expNeed(level) { return CONFIG.EXP_BASE + level * CONFIG.EXP_PER_LEVEL; }
+  function statsFor(pet) {
+    const sp = SPECIES_BY_ID[pet.sid];
+    const k = 1 + CONFIG.GROWTH_PER_LEVEL * (pet.level - 1);
+    return {
+      hp: Math.round(sp.stats.hp * k),
+      atk: Math.round(sp.stats.atk * k),
+      def: Math.round(sp.stats.def * k)
+    };
+  }
+  function activePet() {
+    if (!state.pets.length) return null;
+    let p = state.pets.find(x => x.uid === state.active);
+    if (!p) { p = state.pets[0]; state.active = p.uid; }
+    return p;
+  }
+  function grantExp(pet, amount) {
+    pet.exp += amount;
+    let evolved = false, leveled = false;
+    while (pet.exp >= expNeed(pet.level)) {
+      pet.exp -= expNeed(pet.level);
+      pet.level++;
+      leveled = true;
+      const sp = SPECIES_BY_ID[pet.sid];
+      if (sp && sp.evolveTo && pet.level >= CONFIG.EVOLVE_LEVEL) {
+        pet.sid = sp.evolveTo;
+        evolved = true;
+      }
+    }
+    saveState();
+    return { evolved: evolved, leveled: leveled };
   }
 
   /* ============================ 工具 ============================ */
@@ -276,6 +475,7 @@
   }
   function fmtDist(m) { return m < 1000 ? Math.round(m) + 'm' : (m / 1000).toFixed(2) + 'km'; }
   function cellKey(gx, gy) { return gx + ',' + gy; }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
   const toastEl = document.getElementById('toast');
   let toastTimer = null;
@@ -283,7 +483,7 @@
     toastEl.textContent = msg;
     toastEl.className = 'show' + (kind ? ' ' + kind : '');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { toastEl.className = ''; }, 1600);
+    toastTimer = setTimeout(() => { toastEl.className = ''; }, 1800);
   }
   function banner(msg) {
     const el = document.getElementById('banner');
@@ -293,7 +493,6 @@
 
   /* ============================ 生成宠物 ============================ */
   function cellToLatLng(gx, gy) {
-    // 确定性偏移，让宠物不总在格子正中心
     const offX = rand01(gx, gy, 11), offY = rand01(gx, gy, 23);
     return {
       lat: (gy + 0.15 + offY * 0.7) * CONFIG.GRID_DEG,
@@ -301,8 +500,8 @@
     };
   }
   function speciesForCell(gx, gy) {
-    const idx = Math.floor(rand01(gx, gy, 37) * CONFIG.SPECIES.length);
-    return CONFIG.SPECIES[Math.min(CONFIG.SPECIES.length - 1, idx)];
+    const idx = Math.floor(rand01(gx, gy, 37) * BASE_SPECIES.length);
+    return BASE_SPECIES[Math.min(BASE_SPECIES.length - 1, idx)];
   }
 
   function refreshPets() {
@@ -312,11 +511,8 @@
     const gx1 = Math.floor((center.lng + radiusDeg * 1.5) / CONFIG.GRID_DEG);
     const gy0 = Math.floor((center.lat - radiusDeg * 1.5) / CONFIG.GRID_DEG);
     const gy1 = Math.floor((center.lat + radiusDeg * 1.5) / CONFIG.GRID_DEG);
-
     const now = Date.now();
     const wanted = new Set();
-
-    // 安全上限，防止极端参数下遍历爆炸
     if ((gx1 - gx0) * (gy1 - gy0) > 4000) return;
 
     for (let gx = gx0; gx <= gx1; gx++) {
@@ -334,12 +530,8 @@
         }
       }
     }
-    // 清理离圈太远的
     for (const [key, info] of petMarkers) {
-      if (!wanted.has(key)) {
-        map.removeLayer(info.marker);
-        petMarkers.delete(key);
-      }
+      if (!wanted.has(key)) { map.removeLayer(info.marker); petMarkers.delete(key); }
     }
     renderNearbyList();
   }
@@ -347,10 +539,7 @@
   function addPetMarker(key, gx, gy, ll, dist) {
     const sp = speciesForCell(gx, gy);
     const icon = L.icon({
-      iconUrl: spriteDataURL(sp),
-      iconSize: [44, 44],
-      iconAnchor: [22, 22],
-      className: 'marker-pet'
+      iconUrl: spriteDataURL(sp), iconSize: [44, 44], iconAnchor: [22, 22], className: 'marker-pet'
     });
     const marker = L.marker([ll.lat, ll.lng], { icon: icon, zIndexOffset: 500 });
     marker.on('click', () => tryCatch(key, sp));
@@ -362,20 +551,19 @@
   function tryCatch(key, sp) {
     const info = petMarkers.get(key);
     if (!info) return;
-
     const roll = Math.random();
     if (roll < sp.chance) {
-      // 成功
-      dex.types[sp.id] = (dex.types[sp.id] || 0) + 1;
-      dex.caught++;
-      saveDex();
-      updateDexBadge();
+      state.dex[sp.id] = (state.dex[sp.id] || 0) + 1;
+      const pet = newPet(sp.id);
+      state.pets.push(pet);
+      if (!state.active) state.active = pet.uid;
+      saveState();
+      updateBadges();
       map.removeLayer(info.marker);
       petMarkers.delete(key);
       renderNearbyList();
       toast('捕捉成功！' + sp.name, 'ok');
     } else {
-      // 失败 → 冷却
       cellCooldown.set(key, Date.now() + CONFIG.CELL_COOLDOWN_MS);
       map.removeLayer(info.marker);
       petMarkers.delete(key);
@@ -384,14 +572,11 @@
     }
   }
 
-  /* ============================ 列表 / 图鉴 ============================ */
+  /* ============================ 列表 / 图鉴 / 宠物 ============================ */
   function renderNearbyList() {
     const listEl = document.getElementById('nearbyList');
     const summaryEl = document.getElementById('nearbySummary');
-    const items = [...petMarkers.entries()]
-      .map(([key, info]) => ({ key, ...info }))
-      .sort((a, b) => a.dist - b.dist);
-
+    const items = [...petMarkers.entries()].map(([key, info]) => ({ key, ...info })).sort((a, b) => a.dist - b.dist);
     if (!items.length) {
       listEl.innerHTML = '<div style="color:#6b7f9e;font-size:12px;padding:6px 2px">附近没有宠物，换个位置或稍等…</div>';
     } else {
@@ -399,50 +584,221 @@
         <div class="pet-card" data-key="${it.key}">
           <img src="${spriteDataURL(it.species)}" alt="">
           <div class="meta">
-            <span class="name">${it.species.name}</span>
+            <span class="name">${it.species.name}${typeTag(it.species.type)}</span>
             <span class="dist">${fmtDist(it.dist)}</span>
           </div>
         </div>`).join('');
       listEl.querySelectorAll('.pet-card').forEach(el => {
         el.addEventListener('click', () => {
           const info = petMarkers.get(el.dataset.key);
-          if (info) { map.setView(info.latlng, Math.max(map.getZoom(), 18)); }
+          if (info) map.setView(info.latlng, Math.max(map.getZoom(), 18));
         });
       });
     }
-    const total = CONFIG.SPECIES.length;
     summaryEl.textContent = items.length ? `发现 ${items.length} 只` : '附近暂无';
   }
 
-  function updateDexBadge() {
-    const owned = Object.keys(dex.types).filter(id => dex.types[id] > 0).length;
+  function updateBadges() {
+    const owned = Object.keys(state.dex).filter(id => state.dex[id] > 0).length;
     document.getElementById('dexCount').textContent = owned + '/' + CONFIG.SPECIES.length;
+    document.getElementById('petCount').textContent = String(state.pets.length);
   }
 
   function renderDex() {
     const grid = document.getElementById('dexGrid');
     grid.innerHTML = CONFIG.SPECIES.map(sp => {
-      const owned = dex.types[sp.id] || 0;
+      const owned = state.dex[sp.id] || 0;
       return `<div class="dex-item ${owned ? '' : 'locked'}">
         <img src="${spriteDataURL(sp)}" alt="">
-        <div class="dn">${owned ? sp.name : '???'}</div>
+        <div class="dn">${owned ? sp.name : '???'}${owned ? typeTag(sp.type) : ''}</div>
         <div class="dc">${owned ? '已抓 ' + owned : '未发现'}</div>
       </div>`;
     }).join('');
   }
+
+  function renderPets() {
+    const el = document.getElementById('petsList');
+    if (!state.pets.length) {
+      el.innerHTML = '<div style="color:#6b7f9e;font-size:12px;padding:10px 2px">还没有宠物，先去地图上抓一只吧。</div>';
+      return;
+    }
+    const ap = activePet();
+    el.innerHTML = state.pets.map(p => {
+      const sp = SPECIES_BY_ID[p.sid];
+      const st = statsFor(p);
+      const need = expNeed(p.level);
+      const pct = Math.min(100, Math.round(p.exp / need * 100));
+      const isActive = ap && ap.uid === p.uid;
+      return `<div class="pet-row ${isActive ? 'active' : ''}">
+        <img src="${spriteDataURL(sp)}" alt="">
+        <div class="info">
+          <div class="pname">${sp.name}${typeTag(sp.type)} <span style="color:#9fb4d4;font-weight:400">Lv.${p.level}</span></div>
+          <div class="pstat">HP ${st.hp} · 攻 ${st.atk} · 防 ${st.def}</div>
+          <div class="expbar"><i style="width:${pct}%"></i></div>
+          <div class="pstat" style="font-size:10px">EXP ${p.exp}/${need}</div>
+        </div>
+        ${isActive ? '<span class="btn small" style="border-color:#60a5fa;color:#93c5fd">出战中</span>'
+                   : `<button class="btn small" data-uid="${p.uid}">出战</button>`}
+      </div>`;
+    }).join('');
+    el.querySelectorAll('button[data-uid]').forEach(b => {
+      b.addEventListener('click', () => {
+        state.active = b.dataset.uid;
+        saveState();
+        renderPets();
+        toast('已设为出战宠物', 'ok');
+      });
+    });
+  }
+
+  /* ============================ 对战（打 AI） ============================ */
+  function openBattle() {
+    if (!state.pets.length) { toast('先去抓一只宠物再对战', 'warn'); return; }
+    newEnemy();
+    document.getElementById('battleModal').classList.add('open');
+  }
+
+  function newEnemy() {
+    const me = activePet();
+    if (!me) return;
+    const sp = SPECIES_BY_ID[me.sid];
+    const baseEvo = sp && sp.base ? sp.evolveTo : null;
+    const pool = BASE_SPECIES;
+    const enemySp = pool[Math.floor(Math.random() * pool.length)];
+    const myLv = me.level;
+    const enemyLv = clamp(myLv + Math.floor(Math.random() * 3) - 1, 1, 50);
+    const estats = statsFor({ sid: enemySp.id, level: enemyLv });
+    battle = {
+      my: me,
+      myStats: statsFor(me),
+      mySp: sp,
+      myHp: statsFor(me).hp,
+      enemy: { sp: enemySp, level: enemyLv, ...estats },
+      enemyHp: estats.hp,
+      log: [],
+      over: false,
+      busy: false
+    };
+    document.getElementById('battleTitle').textContent = '对战 · 打 AI';
+    document.getElementById('battleLog').innerHTML = '';
+    document.getElementById('btnAttack').disabled = false;
+    document.getElementById('btnAttack').textContent = '攻击';
+    renderBattle('野外出现了一只 ' + enemySp.name + '（Lv.' + enemyLv + '）！');
+  }
+
+  function renderBattle(newLine) {
+    if (!battle) return;
+    if (newLine) {
+      battle.log.push(newLine);
+      if (battle.log.length > 40) battle.log.shift();
+    }
+    const logEl = document.getElementById('battleLog');
+    logEl.innerHTML = battle.log.map(l => '<div>' + l + '</div>').join('');
+    logEl.scrollTop = logEl.scrollHeight;
+
+    const ms = battle.myStats, es = battle.enemy;
+    const mySp = battle.mySp, enSp = battle.enemy.sp;
+    document.getElementById('myImg').src = spriteDataURL(mySp);
+    document.getElementById('myName').innerHTML = mySp.name + typeTag(mySp.type);
+    document.getElementById('myLv').textContent = 'Lv.' + battle.my.level;
+    document.getElementById('enemyImg').src = spriteDataURL(enSp);
+    document.getElementById('enemyName').innerHTML = enSp.name + typeTag(enSp.type);
+    document.getElementById('enemyLv').textContent = 'Lv.' + battle.enemy.level;
+
+    setHp('my', battle.myHp, ms.hp);
+    setHp('enemy', battle.enemyHp, es.hp);
+  }
+  function setHp(side, cur, max) {
+    const pct = Math.max(0, Math.round(cur / max * 100));
+    const fill = document.getElementById(side + 'HpFill');
+    const bar = document.getElementById(side + 'HpBar');
+    fill.style.width = pct + '%';
+    bar.classList.toggle('low', pct <= 33);
+    document.getElementById(side + 'HpText').textContent = cur + '/' + max;
+  }
+
+  function calcDamage(atk, def, atkType, defType) {
+    const mult = typeMult(atkType, defType);
+    let raw = atk * mult - def * 0.5;
+    raw = Math.max(1, raw) * (0.85 + Math.random() * 0.3);
+    return { dmg: Math.max(1, Math.round(raw)), mult: mult };
+  }
+  function multLabel(mult) {
+    if (mult > 1.1) return ' <span class="mult-strong">克制!</span>';
+    if (mult < 0.9) return ' <span class="mult-weak">被抵抗…</span>';
+    return '';
+  }
+
+  function doAttack() {
+    if (!battle || battle.over || battle.busy) return;
+    battle.busy = true;
+    document.getElementById('btnAttack').disabled = true;
+
+    const my = battle.my, mySp = battle.mySp, en = battle.enemy, enSp = en.sp;
+    // 玩家攻击
+    const r1 = calcDamage(battle.myStats.atk, en.def, mySp.type, enSp.type);
+    battle.enemyHp = Math.max(0, battle.enemyHp - r1.dmg);
+    renderBattle(mySp.name + ' 攻击！造成 ' + r1.dmg + ' 伤害' + multLabel(r1.mult));
+
+    if (battle.enemyHp <= 0) return finishBattle(true);
+
+    // 敌方反击
+    setTimeout(() => {
+      if (!battle || battle.over) return;
+      const r2 = calcDamage(en.atk, battle.myStats.def, enSp.type, mySp.type);
+      battle.myHp = Math.max(0, battle.myHp - r2.dmg);
+      renderBattle(enSp.name + ' 反击！造成 ' + r2.dmg + ' 伤害' + multLabel(r2.mult));
+      if (battle.myHp <= 0) return finishBattle(false);
+      battle.busy = false;
+      document.getElementById('btnAttack').disabled = false;
+    }, 420);
+  }
+
+  function finishBattle(win) {
+    battle.over = true;
+    battle.busy = false;
+    document.getElementById('btnAttack').disabled = true;
+    if (win) {
+      const expGain = CONFIG.BATTLE_EXP_BASE + battle.enemy.level * CONFIG.BATTLE_EXP_PER_LEVEL;
+      const beforeSid = battle.my.sid;
+      const res = grantExp(battle.my, expGain);
+      let msg = '胜利！获得 ' + expGain + ' 经验。';
+      if (res.leveled) msg += ' 升到 Lv.' + battle.my.level + '！';
+      if (res.evolved) {
+        const newSp = SPECIES_BY_ID[battle.my.sid];
+        msg += ' 进化成了 ' + newSp.name + '！';
+      }
+      renderBattle(msg);
+      if (res.evolved) toast('进化！' + SPECIES_BY_ID[battle.my.sid].name, 'ok');
+      else toast('战斗胜利！', 'ok');
+      saveState();
+      updateBadges();
+      document.getElementById('btnAttack').textContent = '再战一场';
+    } else {
+      renderBattle('失败… ' + battle.mySp.name + ' 输掉了这场对战。');
+      toast('战斗失败', 'fail');
+      document.getElementById('btnAttack').textContent = '再来一次';
+    }
+    // 战斗结束自动回满，避免卡死
+    battle.myHp = battle.myStats.hp;
+    document.getElementById('btnAttack').disabled = false;
+    document.getElementById('btnAttack').onclick = function () {
+      document.getElementById('btnAttack').onclick = defaultAttack;
+      newEnemy();
+    };
+  }
+  const defaultAttack = doAttack;
 
   /* ============================ 定位 ============================ */
   function onPosition(pos) {
     const { latitude, longitude, accuracy } = pos.coords;
     const ll = L.latLng(latitude, longitude);
     meLatLng = ll;
-
     if (!meMarker) {
       const meIcon = L.icon({ iconUrl: ME_SPRITE, iconSize: [26, 26], iconAnchor: [13, 13], className: 'marker-me' });
       meMarker = L.marker(ll, { icon: meIcon, zIndexOffset: 1000 }).addTo(map);
       meCircle = L.circle(ll, {
-        radius: Math.max(accuracy || 20, 10),
-        color: '#3b82f6', weight: 1, opacity: 0.6,
+        radius: Math.max(accuracy || 20, 10), color: '#3b82f6', weight: 1, opacity: 0.6,
         fillColor: '#3b82f6', fillOpacity: 0.08
       }).addTo(map);
       map.setView(ll, 17);
@@ -454,7 +810,6 @@
     banner(null);
     refreshPets();
   }
-
   function onGeoError(err) {
     const msgs = {
       1: '定位权限被拒绝，请在浏览器设置中允许位置访问。',
@@ -462,53 +817,55 @@
       3: '定位超时，请到开阔处重试。'
     };
     banner(msgs[err.code] || '定位失败，请重试。');
-    // 没有真实定位时不伪造坐标：仅提示
     document.getElementById('nearbySummary').textContent = '未获取到定位';
   }
-
   function startGeolocation() {
-    if (!('geolocation' in navigator)) {
-      banner('此浏览器不支持定位功能。');
-      return;
-    }
-    if (!window.isSecureContext) {
-      banner('页面不是 HTTPS，浏览器会拒绝定位。请通过 HTTPS 或 localhost 打开。');
-    }
+    if (!('geolocation' in navigator)) { banner('此浏览器不支持定位功能。'); return; }
+    if (!window.isSecureContext) banner('页面不是 HTTPS，浏览器会拒绝定位。请通过 HTTPS 或 localhost 打开。');
     if (geolocationWatchId !== null) navigator.geolocation.clearWatch(geolocationWatchId);
     geolocationWatchId = navigator.geolocation.watchPosition(onPosition, onGeoError, {
-      enableHighAccuracy: true,
-      maximumAge: 3000,
-      timeout: 15000
+      enableHighAccuracy: true, maximumAge: 3000, timeout: 15000
     });
   }
 
   /* ============================ 初始化 ============================ */
   function init() {
-    loadDex();
-    updateDexBadge();
+    loadState();
+    updateBadges();
 
-    map = L.map('map', {
-      zoomControl: false,
-      attributionControl: true,
-      preferCanvas: true
-    }).setView([39.9042, 116.4074], 16); // 默认中心，定位到达后覆盖
-
+    map = L.map('map', { zoomControl: false, attributionControl: true, preferCanvas: true })
+      .setView([39.9042, 116.4074], 16);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '© OpenStreetMap contributors'
+      maxZoom: 19, attribution: '© OpenStreetMap contributors'
     }).addTo(map);
-
     map.on('moveend', () => { if (meLatLng) refreshPets(); });
 
     document.getElementById('btnDex').addEventListener('click', () => {
-      renderDex();
-      document.getElementById('dexModal').classList.add('open');
+      renderDex(); document.getElementById('dexModal').classList.add('open');
     });
     document.getElementById('btnCloseDex').addEventListener('click', () => {
       document.getElementById('dexModal').classList.remove('open');
     });
     document.getElementById('dexModal').addEventListener('click', (e) => {
       if (e.target.id === 'dexModal') e.target.classList.remove('open');
+    });
+    document.getElementById('btnPets').addEventListener('click', () => {
+      renderPets(); document.getElementById('petsModal').classList.add('open');
+    });
+    document.getElementById('btnClosePets').addEventListener('click', () => {
+      document.getElementById('petsModal').classList.remove('open');
+    });
+    document.getElementById('petsModal').addEventListener('click', (e) => {
+      if (e.target.id === 'petsModal') e.target.classList.remove('open');
+    });
+    document.getElementById('btnBattle').addEventListener('click', openBattle);
+    document.getElementById('btnCloseBattle').addEventListener('click', () => {
+      document.getElementById('battleModal').classList.remove('open');
+    });
+    document.getElementById('btnAttack').addEventListener('click', defaultAttack);
+    document.getElementById('btnNewEnemy').addEventListener('click', () => {
+      if (battle && !battle.over) { toast('先打完这一场', 'warn'); return; }
+      newEnemy();
     });
     document.getElementById('locateBtn').addEventListener('click', () => {
       startGeolocation();
