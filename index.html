@@ -9,157 +9,306 @@
       integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html, body { height:100%; overflow:hidden; font-family:-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif; background:#0b1020; }
-  #map { position:absolute; inset:0; background:#0b1020; }
+  html, body { height:100%; overflow:hidden; background:#05070f; }
+  /* 掌机像素 HUD：整站统一 Fusion Pixel 12px（OFL-1.1，子集内嵌 base64），失败退等宽 */
+  body {
+    font-family:'FusionPixel','Courier New',ui-monospace,monospace;
+    font-size:12px; line-height:1.5; color:#eaf1ff;
+    -webkit-font-smoothing:none; text-rendering:optimizeSpeed;
+  }
+  #map { position:absolute; inset:0; background:#05070f; }
 
   /* 像素化后的瓦片/覆盖层都不许平滑 */
-  .leaflet-container { background:#0b1020; image-rendering:pixelated; }
+  .leaflet-container { background:#05070f; image-rendering:pixelated; font-family:inherit; }
   .gb-filter .leaflet-tile { filter:url(#nightgb); }
   .fx-overlay { position:absolute; left:0; top:0; pointer-events:none; image-rendering:pixelated; }
 
+  /* ---------- 像素基元 ----------
+     双层描边：外 2px 深色 border + 内 2px 亮色 inset 阴影（阶梯感），
+     切角用 clip-path 阶梯缺角，全部直角无圆角、无毛玻璃。 */
+  .px-edge {
+    border:2px solid #05070f;
+    box-shadow:inset 0 0 0 2px #5b7099, inset 0 0 0 4px #0b1020;
+    clip-path:polygon(4px 0, calc(100% - 4px) 0, 100% 4px, 100% calc(100% - 4px),
+                      calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px), 0 4px);
+  }
+
+  /* ---------- 顶部 HUD ---------- */
   .hud-top {
     position:absolute; top:0; left:0; right:0; z-index:1000;
-    display:flex; gap:8px; align-items:center; padding:10px 12px;
-    padding-top:calc(10px + env(safe-area-inset-top));
-    background:linear-gradient(180deg, rgba(5,7,15,.92), rgba(5,7,15,0));
+    display:flex; flex-wrap:wrap; gap:6px; align-items:center;
+    padding:8px 10px; padding-top:calc(8px + env(safe-area-inset-top));
+    background:#05070f; border-bottom:2px solid #1a2542;
+    box-shadow:inset 0 -2px 0 #0b1020;
   }
-  .hud-title { color:#eaf1ff; font-weight:700; font-size:15px; letter-spacing:.5px; text-shadow:0 2px 6px #000; }
-  .hud-title small { font-weight:400; opacity:.65; font-size:11px; margin-left:6px; }
+  .hud-title { color:#eaf1ff; font-size:13px; letter-spacing:1px; text-shadow:2px 2px 0 #000; }
+  .hud-title small { opacity:.6; font-size:11px; margin-left:4px; }
   .hud-pill {
-    display:inline-flex; align-items:center; gap:5px; padding:5px 9px; border-radius:8px;
-    font-size:11px; font-weight:700; letter-spacing:.5px; color:#dbe7ff;
-    font-family:"Courier New",ui-monospace,monospace;
-    background:rgba(11,16,32,.86); border:1px solid rgba(143,169,214,.4);
+    display:inline-flex; align-items:center; gap:4px; padding:4px 7px;
+    font-size:11px; letter-spacing:.5px; color:#dbe7ff;
+    background:#131b2f; border:2px solid #05070f;
+    box-shadow:inset 0 0 0 1px #5b7099;
   }
-  .hud-pill .dot { width:8px; height:8px; border-radius:2px; background:#6b7fa8; box-shadow:0 0 6px currentColor; }
-  .spacer { flex:1; }
+  .hud-pill .dot { width:8px; height:8px; background:#6b7fa8; box-shadow:0 0 4px currentColor; }
+  .hud-pill.bonus-on { background:#2a1e05; color:#fde68a; box-shadow:inset 0 0 0 1px #d8a53a; }
+  .hud-pill.bonus-cool { color:#8fa9d6; }
+  .hud-pill.badge-on { color:#fbbf24; box-shadow:inset 0 0 0 1px #d8a53a; }
+  .spacer { flex:1 1 0; }
+  .hud-actions { display:flex; gap:6px; margin-left:auto; }
+
+  /* ---------- 像素按钮 ---------- */
   .btn {
-    pointer-events:auto; border:1px solid rgba(143,169,214,.32);
-    background:rgba(16,22,34,.9); color:#eaf1ff; border-radius:10px;
-    padding:8px 12px; font-size:13px; font-weight:600; backdrop-filter:blur(6px); cursor:pointer;
+    pointer-events:auto; cursor:pointer; font-family:inherit;
+    background:#131b2f; color:#eaf1ff;
+    border:2px solid #05070f; border-radius:0;
+    box-shadow:inset 0 0 0 2px #6b7fa8, inset 0 -3px 0 rgba(0,0,0,.45);
+    clip-path:polygon(3px 0, calc(100% - 3px) 0, 100% 3px, 100% calc(100% - 3px),
+                      calc(100% - 3px) 100%, 3px 100%, 0 calc(100% - 3px), 0 3px);
+    padding:7px 10px; font-size:12px; line-height:1.2;
+    transition:none;
   }
-  .btn:active { transform:scale(.96); }
-  .btn.primary { background:linear-gradient(180deg,#3b82f6,#1d4ed8); border-color:#60a5fa; }
-  .btn.small { padding:5px 9px; font-size:11px; border-radius:8px; }
+  .btn:hover { color:#fff; }
+  /* 按下位移 1–2px 的像素按压感 */
+  .btn:active { transform:translate(1px, 2px); box-shadow:inset 0 0 0 2px #8fa9d6, inset 0 2px 0 rgba(0,0,0,.5); }
+  .btn.primary {
+    background:#1f2b4d; color:#fde68a;
+    box-shadow:inset 0 0 0 2px #d8a53a, inset 0 -3px 0 rgba(0,0,0,.45);
+  }
+  .btn.small { padding:4px 7px; font-size:11px; }
+  .btn:disabled { opacity:.45; cursor:default; transform:none; }
   .badge { font-variant-numeric:tabular-nums; }
 
   #locateBtn {
-    position:absolute; right:12px; bottom:calc(120px + env(safe-area-inset-bottom));
-    z-index:1000; width:44px; height:44px; border-radius:50%;
-    display:flex; align-items:center; justify-content:center; font-size:20px;
+    position:absolute; right:10px; bottom:calc(126px + env(safe-area-inset-bottom));
+    z-index:1000; width:42px; height:42px; padding:0;
+    display:flex; align-items:center; justify-content:center; font-size:18px;
   }
 
+  /* ---------- 底部抽屉 ---------- */
   .hud-bottom {
     position:absolute; left:0; right:0; bottom:0; z-index:1000;
-    background:rgba(5,7,15,.92); backdrop-filter:blur(10px);
-    border-top:1px solid rgba(143,169,214,.18);
-    padding:10px 12px calc(10px + env(safe-area-inset-bottom));
-    border-radius:16px 16px 0 0;
+    background:#05070f; border-top:2px solid #1a2542;
+    box-shadow:inset 0 2px 0 #0b1020;
+    padding:8px 10px calc(8px + env(safe-area-inset-bottom));
   }
   .bottom-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; }
-  .bottom-head h3 { color:#eaf1ff; font-size:13px; font-weight:700; }
+  .bottom-head h3 { color:#eaf1ff; font-size:12px; letter-spacing:1px; }
   .bottom-head span { color:#8fa9d6; font-size:11px; }
-  #nearbyList { display:flex; gap:8px; overflow-x:auto; padding-bottom:2px; scrollbar-width:none; }
+  #nearbyList { display:flex; gap:6px; overflow-x:auto; padding-bottom:2px; scrollbar-width:none; }
   #nearbyList::-webkit-scrollbar { display:none; }
   .pet-card {
-    flex:0 0 auto; display:flex; align-items:center; gap:8px;
-    background:rgba(143,169,214,.08); border:1px solid rgba(143,169,214,.2);
-    border-radius:10px; padding:6px 10px; cursor:pointer;
+    flex:0 0 auto; display:flex; align-items:center; gap:6px;
+    background:#0b1020; border:2px solid #05070f;
+    box-shadow:inset 0 0 0 1px #5b7099;
+    padding:5px 8px; cursor:pointer;
   }
-  .pet-card img { width:32px; height:32px; image-rendering:pixelated; }
-  .pet-card .meta { display:flex; flex-direction:column; line-height:1.25; }
-  .pet-card .name { color:#eaf1ff; font-size:12px; font-weight:600; }
-  .pet-card .dist { color:#8fa9d6; font-size:11px; font-variant-numeric:tabular-nums; }
+  .pet-card:active { transform:translate(1px, 1px); }
+  .pet-card.sel { background:#161d33; box-shadow:inset 0 0 0 1px #fbbf24; }
+  .pet-card img { width:32px; height:32px; image-rendering:pixelated; animation:idleBob 2.4s steps(1) infinite; }
+  .pet-card .meta { display:flex; flex-direction:column; line-height:1.35; }
+  .pet-card .name { color:#eaf1ff; font-size:12px; }
+  .pet-card .dist { font-size:11px; font-variant-numeric:tabular-nums; }
+  .dist.near { color:#eaf1ff; }
+  .dist.mid  { color:#9fb4d4; }
+  .dist.far  { color:#6b7fa8; }
+  .dist .tier { opacity:.7; }
 
-  .type-tag { display:inline-block; font-size:9px; font-weight:700; padding:1px 5px; border-radius:5px; color:#fff; vertical-align:middle; margin-left:4px; }
+  /* 克制小标 */
+  .ctr { display:inline-block; font-size:10px; line-height:1.2; padding:0 3px; margin-left:4px;
+         border:1px solid currentColor; vertical-align:middle; }
+  .ctr.up { color:#4ade80; }
+  .ctr.down { color:#f87171; }
+  .ctr.even { color:#7c8db3; }
+
+  .type-tag { display:inline-block; font-size:10px; padding:0 3px; color:#fff; vertical-align:middle;
+              margin-left:4px; border:1px solid #05070f; }
   .t-metal{background:#a16207} .t-wood{background:#15803d} .t-water{background:#0369a1}
   .t-fire{background:#b91c1c} .t-earth{background:#8a5a20}
 
+  /* ---------- 弹窗 ---------- */
   .modal {
     position:absolute; inset:0; z-index:2000; display:none;
-    background:rgba(3,5,10,.78); backdrop-filter:blur(3px);
-    align-items:center; justify-content:center; padding:14px;
+    background:rgba(3,5,10,.86);
+    align-items:center; justify-content:center; padding:12px;
   }
   .modal.open { display:flex; }
   .sheet {
     width:100%; max-width:440px; max-height:86vh; overflow:auto;
-    background:#0e1424; border:1px solid rgba(143,169,214,.24);
-    border-radius:16px; padding:16px;
+    background:#0b1020; border:2px solid #05070f; border-radius:0;
+    box-shadow:inset 0 0 0 2px #5b7099, inset 0 0 0 4px #0b1020;
+    clip-path:polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px),
+                      calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px);
+    padding:14px;
   }
-  .sheet h2 { color:#eaf1ff; font-size:16px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; }
-  .dex-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(88px,1fr)); gap:10px; }
-  .dex-item { background:rgba(143,169,214,.07); border:1px solid rgba(143,169,214,.16); border-radius:10px; padding:10px 6px; text-align:center; }
-  .dex-item img { width:48px; height:48px; image-rendering:pixelated; }
-  .dex-item.locked img { filter:brightness(0) opacity(.35); }
+  .sheet h2 { color:#eaf1ff; font-size:14px; letter-spacing:1px; margin-bottom:10px;
+              display:flex; justify-content:space-between; align-items:center; }
+  .dex-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(88px,1fr)); gap:8px; }
+  .dex-item { background:#0f1628; border:2px solid #05070f; box-shadow:inset 0 0 0 1px #4a5b80;
+              padding:8px 6px; text-align:center; }
+  .dex-item img { width:48px; height:48px; image-rendering:pixelated; animation:idleBob 2.8s steps(1) infinite; }
+  .dex-item.locked img { filter:brightness(0) opacity(.35); animation:none; }
   .dex-item .dn { color:#eaf1ff; font-size:11px; margin-top:4px; }
   .dex-item .dc { color:#8fa9d6; font-size:10px; }
 
-  .pet-row { display:flex; align-items:center; gap:10px; background:rgba(143,169,214,.07); border:1px solid rgba(143,169,214,.16); border-radius:10px; padding:8px 10px; margin-bottom:8px; }
-  .pet-row.active { border-color:#60a5fa; background:rgba(59,130,246,.16); }
-  .pet-row img { width:44px; height:44px; image-rendering:pixelated; }
-  .pet-row .info { flex:1; line-height:1.4; }
-  .pet-row .pname { color:#eaf1ff; font-size:13px; font-weight:700; }
+  .pet-row { display:flex; align-items:center; gap:10px; background:#0f1628; border:2px solid #05070f;
+             box-shadow:inset 0 0 0 1px #4a5b80; padding:8px 10px; margin-bottom:8px; }
+  .pet-row.active { box-shadow:inset 0 0 0 1px #d8a53a; background:#161d33; }
+  .pet-row img { width:44px; height:44px; image-rendering:pixelated; animation:idleBob 2.6s steps(1) infinite; }
+  .pet-row .info { flex:1; line-height:1.5; }
+  .pet-row .pname { color:#eaf1ff; font-size:12px; }
   .pet-row .pstat { color:#9fb4d4; font-size:11px; }
-  .expbar { height:5px; background:rgba(255,255,255,.12); border-radius:4px; overflow:hidden; margin-top:4px; }
-  .expbar > i { display:block; height:100%; background:linear-gradient(90deg,#34d399,#22d3ee); }
+  .expbar { height:6px; background:#1a2542; border:1px solid #05070f; overflow:hidden; margin-top:4px; }
+  .expbar > i { display:block; height:100%; background:#34d399;
+                background-image:repeating-linear-gradient(90deg,#34d399 0 6px,#22d3ee 6px 8px); }
 
+  /* ---------- 战斗 ---------- */
   .battle-sheet { max-width:460px; }
-  .battle-arena { display:flex; gap:10px; align-items:stretch; margin-bottom:12px; }
-  .fighter { flex:1; background:rgba(143,169,214,.07); border:1px solid rgba(143,169,214,.18); border-radius:12px; padding:10px; text-align:center; }
-  .fighter img { width:64px; height:64px; image-rendering:pixelated; }
-  .fighter .fname { color:#eaf1ff; font-size:12px; font-weight:700; }
+  .battle-arena { display:flex; gap:8px; align-items:stretch; margin-bottom:10px; }
+  .fighter { flex:1; position:relative; overflow:visible; background:#0f1628; border:2px solid #05070f;
+             box-shadow:inset 0 0 0 1px #4a5b80; padding:10px; text-align:center; }
+  .fighter img { width:64px; height:64px; image-rendering:pixelated; animation:idleBob 2.2s steps(1) infinite; }
+  .fighter .fname { color:#eaf1ff; font-size:12px; }
   .fighter .flv { color:#9fb4d4; font-size:11px; }
-  .hpbar { height:8px; border-radius:5px; background:rgba(255,255,255,.12); overflow:hidden; margin-top:6px; }
-  .hpbar > i { display:block; height:100%; background:linear-gradient(90deg,#22c55e,#84cc16); transition:width .25s; }
-  .hpbar.low > i { background:linear-gradient(90deg,#ef4444,#f97316); }
-  .hptext { color:#cbd5e1; font-size:10px; margin-top:3px; font-variant-numeric:tabular-nums; }
-  .battle-log { background:rgba(0,0,0,.35); border-radius:10px; padding:10px; height:140px; overflow:auto; color:#cbd5e1; font-size:12px; line-height:1.6; }
+  .hpbar { height:8px; background:#1a2542; border:1px solid #05070f; overflow:hidden; margin-top:6px; }
+  .hpbar > i { display:block; height:100%; background:#22c55e;
+               background-image:repeating-linear-gradient(90deg,#22c55e 0 6px,#84cc16 6px 8px);
+               transition:width .25s steps(4); }
+  .hpbar.low > i { background:#ef4444; background-image:repeating-linear-gradient(90deg,#ef4444 0 6px,#f97316 6px 8px); }
+  .hptext { color:#cbd5e1; font-size:11px; margin-top:3px; font-variant-numeric:tabular-nums; }
+  .battle-log { background:#05070f; border:2px solid #05070f; box-shadow:inset 0 0 0 1px #3a4a6b;
+                padding:8px; height:130px; overflow:auto; color:#cbd5e1; font-size:12px; line-height:1.6; }
   .battle-log div { margin-bottom:2px; }
-  .battle-actions { display:flex; gap:8px; margin-top:12px; }
-  .battle-actions .btn { flex:1; padding:12px 0; font-size:14px; }
-  .mult-strong { color:#4ade80; font-weight:700; }
-  .mult-weak { color:#f87171; font-weight:700; }
+  .battle-actions { display:flex; gap:8px; margin-top:10px; }
+  .battle-actions .btn { flex:1; padding:11px 0; font-size:13px; }
+  .mult-strong { color:#4ade80; }
+  .mult-weak { color:#f87171; }
 
+  /* 受击：闪白 120ms + 容器位移震动 */
+  .fighter.hit img { animation:hitFlash .12s steps(1) 1; }
+  .fighter.hit { animation:hitShake .26s steps(1) 1; }
+  /* 胜利：跳一下 */
+  .fighter.win img { animation:victoryJump .5s steps(1) 3; }
+  @keyframes hitFlash { 0% { filter:brightness(2.2) saturate(0); } 100% { filter:none; } }
+  @keyframes hitShake {
+    0% { transform:translateX(0); } 25% { transform:translateX(-3px); }
+    50% { transform:translateX(3px); } 75% { transform:translateX(-2px); } 100% { transform:translateX(0); }
+  }
+  @keyframes victoryJump {
+    0% { transform:translateY(0); } 50% { transform:translateY(-8px); } 100% { transform:translateY(0); }
+  }
+  /* 伤害飘字：普通白 / 克制金 / 被抵抗灰 */
+  .dmg-float {
+    position:absolute; left:50%; top:4px; z-index:5; pointer-events:none;
+    font-size:14px; color:#ffffff; text-shadow:2px 2px 0 #000, -1px -1px 0 #000;
+    animation:dmgFloat .8s steps(8) forwards;
+  }
+  .dmg-float.strong { color:#fbbf24; font-size:16px; }
+  .dmg-float.weak { color:#7c8db3; }
+  @keyframes dmgFloat {
+    0% { opacity:1; transform:translate(-50%, 0); }
+    100% { opacity:0; transform:translate(-50%, -26px); }
+  }
+  /* 胜利/升级横幅 */
+  .battle-banner {
+    display:none; margin:0 0 8px; padding:6px; text-align:center;
+    background:#2a1e05; color:#fde68a; border:2px solid #05070f;
+    box-shadow:inset 0 0 0 2px #d8a53a; letter-spacing:1px;
+    animation:bannerIn .24s steps(1) 1;
+  }
+  .battle-banner.show { display:block; }
+  @keyframes bannerIn { 0% { transform:scaleX(.6); opacity:0; } 100% { transform:scaleX(1); opacity:1; } }
+
+  /* 精灵待机：1px 上下呼吸（像素跳帧，不用平滑过渡） */
+  @keyframes idleBob { 0%, 49% { transform:translateY(0); } 50%, 100% { transform:translateY(-1px); } }
+
+  /* 附近列表点击 → marker 短暂高亮环（Leaflet 把 className 直接加在 <img> 上，
+     所以高亮用 box-shadow 动画叠在呼吸动画上，不用伪元素） */
+  @keyframes hlRing {
+    0%   { box-shadow:0 0 0 0 rgba(251,191,36,0); }
+    40%  { box-shadow:0 0 0 6px rgba(251,191,36,.9); }
+    100% { box-shadow:0 0 0 10px rgba(251,191,36,0); }
+  }
+
+  /* ---------- toast / banner ---------- */
   #toast {
-    position:absolute; left:50%; top:78px; transform:translateX(-50%) translateY(-12px);
-    z-index:3000; padding:9px 18px; border-radius:999px; font-size:13px; font-weight:600;
-    background:rgba(11,16,32,.96); border:1px solid rgba(143,169,214,.3); color:#eaf1ff;
-    opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; white-space:nowrap;
+    position:absolute; left:50%; top:76px; transform:translateX(-50%) translateY(-10px);
+    z-index:3000; padding:7px 14px; font-size:12px;
+    background:#0b1020; border:2px solid #05070f;
+    box-shadow:inset 0 0 0 2px #6b7fa8; color:#eaf1ff;
+    opacity:0; pointer-events:none; transition:opacity .12s steps(1), transform .12s steps(1);
+    white-space:nowrap;
   }
   #toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
-  #toast.ok { border-color:#4ade80; color:#bbf7d0; }
-  #toast.fail { border-color:#f87171; color:#fecaca; }
-  #toast.warn { border-color:#fbbf24; color:#fde68a; }
+  #toast.ok { box-shadow:inset 0 0 0 2px #4ade80; color:#bbf7d0; }
+  #toast.fail { box-shadow:inset 0 0 0 2px #f87171; color:#fecaca; }
+  #toast.warn { box-shadow:inset 0 0 0 2px #fbbf24; color:#fde68a; }
 
   #banner {
-    position:absolute; left:50%; top:52px; transform:translateX(-50%);
+    position:absolute; left:50%; top:70px; transform:translateX(-50%);
     z-index:1500; max-width:92%; display:none;
-    background:rgba(120,53,15,.94); border:1px solid #f59e0b; color:#fde68a;
-    padding:8px 14px; border-radius:10px; font-size:12px; line-height:1.5; text-align:center;
+    background:#2a1e05; border:2px solid #05070f;
+    box-shadow:inset 0 0 0 2px #d8a53a; color:#fde68a;
+    padding:7px 12px; font-size:12px; line-height:1.5; text-align:center;
   }
 
-  .marker-pet { background:none; border:none; }
-  .marker-pet img { width:44px; height:44px; image-rendering:pixelated; filter:drop-shadow(0 3px 3px rgba(0,0,0,.7)); }
-  .marker-me { background:none; border:none; }
-  .marker-me img { width:26px; height:26px; image-rendering:pixelated; }
-  .marker-poi { background:none; border:none; }
-  .marker-poi img { width:100%; height:100%; image-rendering:pixelated; filter:drop-shadow(0 2px 3px rgba(0,0,0,.8)); }
+  /* ---------- marker（Leaflet 把 className 直接加在 <img> 上，不是包裹 div）
+     呼吸动画必须用独立的 `translate` 属性：Leaflet 用内联 transform 定位 marker，
+     若在这里动 transform 会把所有宠物吸到 (0,0)。 ---------- */
+  .marker-pet { width:44px; height:44px; background:none; border:none;
+                image-rendering:pixelated; filter:drop-shadow(0 3px 3px rgba(0,0,0,.7));
+                animation:idleBobMarker 2.4s steps(1) infinite; }
+  .marker-pet.hl { animation:idleBobMarker 2.4s steps(1) infinite, hlRing 1.2s steps(1) 1; }
+  @keyframes idleBobMarker { 0%, 49% { translate:0 0; } 50%, 100% { translate:0 -1px; } }
+  .marker-me { width:26px; height:26px; background:none; border:none; image-rendering:pixelated; }
+  .marker-poi { background:none; border:none; image-rendering:pixelated;
+                filter:drop-shadow(0 2px 3px rgba(0,0,0,.8)); }
+
+  /* 200m 捕捉圈的呼吸脉冲：独立 DOM 层 + CSS 动画，overlay 不做逐帧重绘 */
+  .pulse-ring { position:absolute; left:0; top:0; pointer-events:none; }
+  .pulse-ring > i {
+    position:absolute; inset:0; border-radius:50%;
+    border:1.5px solid rgba(96,165,250,.55);
+    animation:ringPulse 2.8s ease-out infinite;
+    will-change:transform, opacity;
+  }
+  @keyframes ringPulse {
+    0%   { transform:scale(1);    opacity:.45; }
+    70%  { transform:scale(1.03); opacity:.12; }
+    100% { transform:scale(1.05); opacity:0; }
+  }
 
   /* 弹窗压过 HUD，避免靠近屏幕上沿的道馆/补给站 popup 被 HUD 盖住 */
   .leaflet-pane.leaflet-popup-pane { z-index:1200; }
-  .leaflet-popup-content-wrapper, .leaflet-popup-tip { background:#0e1424; color:#eaf1ff; }
-  .leaflet-popup-content { font-size:12px; line-height:1.5; margin:10px 12px; }
+  .leaflet-popup-content-wrapper, .leaflet-popup-tip {
+    background:#0b1020; color:#eaf1ff; border-radius:0;
+    border:2px solid #05070f; box-shadow:inset 0 0 0 2px #6b7fa8;
+  }
+  .leaflet-popup-content { font-size:12px; line-height:1.6; margin:9px 11px; font-family:inherit; }
   .leaflet-popup-content b { color:#fbbf24; }
+  .leaflet-popup-content .pop-cool { color:#8fa9d6; font-size:11px; }
+  .leaflet-popup-content .pop-btn { margin-top:6px; }
+  .leaflet-popup-content .pop-badge { color:#fbbf24; font-size:11px; }
   .leaflet-container a.leaflet-popup-close-button { color:#8fa9d6; }
   .leaflet-control-attribution { background:rgba(5,7,15,.7) !important; color:#6b7fa8 !important; font-size:9px; }
   .leaflet-control-attribution a { color:#8fa9d6 !important; }
 
+  /* 礼仪：系统要求减弱动效时，全部静止 */
+  @media (prefers-reduced-motion: reduce) {
+    .pulse-ring > i, .pet-card img, .dex-item img, .pet-row img,
+    .fighter img, .marker-pet { animation:none !important; }
+    .dmg-float, .battle-banner { animation:none !important; }
+    .fighter.hit, .fighter.hit img, .fighter.win img { animation:none !important; }
+  }
+
   @media (max-width:440px) {
     .hud-title small { display:none; }
-    .hud-pill { font-size:10px; padding:4px 6px; }
-    .btn { padding:7px 9px; font-size:12px; }
+    .hud-pill { font-size:10px; padding:3px 5px; }
+    .btn { padding:6px 8px; font-size:11px; }
   }
 </style>
+<!--PX-FONT-START-->
+<style id="pxFont">/* Fusion Pixel 12px Monospaced SC (c) 2022 TakWolf, SIL OFL-1.1 — 按页面字符子集化内嵌，共 699 字符 */@font-face{font-family:"FusionPixel";font-style:normal;font-weight:400;font-display:swap;src:url(data:font/woff2;base64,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) format("woff2");}</style>
+<!--PX-FONT-END-->
 </head>
 <body>
 
@@ -169,10 +318,14 @@
   <div class="hud-title">像素宠物<small>LBS</small></div>
   <div class="hud-pill" id="domainPill"><i class="dot" id="domainDot"></i><span id="domainName">灵域</span></div>
   <div class="hud-pill" id="explorePill">探索 0%</div>
+  <div class="hud-pill" id="gymPill">徽章 0</div>
+  <div class="hud-pill" id="bonusPill" style="display:none"></div>
   <div class="spacer"></div>
-  <button class="btn" id="btnPets">宠物 <span class="badge" id="petCount">0</span></button>
-  <button class="btn" id="btnDex">图鉴 <span class="badge" id="dexCount">0/0</span></button>
-  <button class="btn primary" id="btnBattle">对战</button>
+  <div class="hud-actions">
+    <button class="btn" id="btnPets">宠物 <span class="badge" id="petCount">0</span></button>
+    <button class="btn" id="btnDex">图鉴 <span class="badge" id="dexCount">0/0</span></button>
+    <button class="btn primary" id="btnBattle">对战</button>
+  </div>
 </div>
 
 <div id="banner"></div>
@@ -204,6 +357,7 @@
 <div class="modal" id="battleModal">
   <div class="sheet battle-sheet">
     <h2><span id="battleTitle">对战</span> <button class="btn small" id="btnCloseBattle">退出</button></h2>
+    <div class="battle-banner" id="battleBanner"></div>
     <div class="battle-arena">
       <div class="fighter" id="myFighter">
         <img id="myImg" alt="">
@@ -277,6 +431,11 @@ if (!window.L) {
     DOMAIN_WEIGHT_OTHER: 0.075,
 
     FOG_GRID_DEG: 0.003,      // 迷雾 ≈ 330m 粗网格
+    FOG_VEIL_ALPHA: 0.55,     // 迷雾暗幕统一透明度（整张幕，不是每格方块）
+    DOMAIN_FILL_ALPHA: 0.08,  // 灵域弱填充
+    DOMAIN_EDGE_ALPHA: 0.5,   // 灵域交界细线
+    RING_FILL_ALPHA: 0.055,   // 200m 圈内填充（弱化，让宠物当焦点）
+    RING_STROKE_ALPHA: 0.45,  // 200m 圈静态细线
     REVEAL_RADIUS_M: 260,     // 走到哪点亮到哪
     DEMO_REVEAL_M: 700,       // 仅 localhost/file 演示定位时预点亮，方便截图
 
@@ -289,7 +448,21 @@ if (!window.L) {
     OLD_DEX_KEY: 'pixel_pet_dex_v1',
     OLD_STATE_KEY: 'pixel_pet_state_v2',
 
-    EVOLVE_LEVEL: 6,
+    /* 补给站：领取后冷却 5 分钟，下一次捕捉成功率 +15%（多层不叠加） */
+    STOP_COOLDOWN_MS: 5 * 60 * 1000,
+    STOP_CATCH_BONUS: 0.15,
+    /* 道馆：馆主等级 = 出战宠 +1，胜利额外经验倍率，徽章记入 state.gyms */
+    GYM_LEVEL_OFFSET: 1,
+    GYM_EXP_MULT: 1.5,
+
+    /* 定位节流：位移 >15m 或距上次 >3s 才重算附近刷宠 / POI / 覆盖层 */
+    POS_REFRESH_MIN_M: 15,
+    POS_REFRESH_MIN_MS: 3000,
+
+    /* 待机眨眼：每 3.6s 眨 130ms（帧由 32×32 网格的白色眼睛像素改描边色派生） */
+    IDLE_BLINK_MS: 3600,
+    IDLE_BLINK_HOLD_MS: 130,
+
     GROWTH_PER_LEVEL: 0.18,
     EXP_BASE: 40,
     EXP_PER_LEVEL: 30,
@@ -376,7 +549,9 @@ if (!window.L) {
   };
   const PAL_LIST = Object.keys(PAL).map(k => PAL[k]);   // 16 色
 
-  /* 单像素 → 调色盘：先按「是否有明显色相」分流，再按亮度分档 */
+  /* 单像素 → 调色盘：先按「是否有明显色相」分流，再按亮度分档
+     降噪版：近灰从 7 档减到 5 档，大地+街区合并成 LAND（街区整块），
+     暗部不再大面积反相提亮（只把最深的文字核心提亮），避免满屏白噪点 */
   function quantize(r, g, b) {
     const mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
     const mn = r < g ? (r < b ? r : b) : (g < b ? g : b);
@@ -388,21 +563,19 @@ if (!window.L) {
       else if (mx === g) h = 60 * ((b - r) / d + 2);
       else h = 60 * ((r - g) / d + 4);
       if (h < 0) h += 360;
-      if (h >= 165 && h < 275) return l > 0.88 ? PAL.WATER_LIGHT : (l > 0.5 ? PAL.WATER_MID : PAL.WATER_DEEP);
-      if (h >= 75 && h < 165)  return l > 0.74 ? PAL.GREEN_LIGHT : (l > 0.6 ? PAL.GREEN : PAL.GREEN_DEEP);
-      if (h >= 30 && h < 75)   return l > 0.72 ? PAL.GOLD : PAL.GOLD_DIM;
+      if (h >= 165 && h < 275) return l > 0.86 ? PAL.WATER_LIGHT : (l > 0.55 ? PAL.WATER_MID : PAL.WATER_DEEP);
+      if (h >= 75 && h < 165)  return l > 0.70 ? PAL.GREEN_LIGHT : PAL.GREEN;
+      if (h >= 30 && h < 75)   return l > 0.75 ? PAL.GOLD : PAL.GOLD_DIM;
       return PAL.LAND_HIGH;
     }
-    /* 近灰：城市底图 90% 像素挤在 0.9~1.0，用窄阈值分路网/街区/底色；
-       低亮度（文字、描边）反向提亮，做出霓虹字效果 */
+    /* 近灰 5 档：城市底图 90% 像素挤在 0.9~1.0，0.90 以上统一成 LAND 让街区成块；
+       只有 0.24 以下的文字核心才提亮成 INK */
     if (l >= 0.985) return PAL.ROAD;
-    if (l >= 0.95)  return PAL.LAND;
-    if (l >= 0.90)  return PAL.BLOCK;
-    if (l >= 0.78)  return PAL.LAND_MID;
-    if (l >= 0.60)  return PAL.LAND_HIGH;
-    if (l >= 0.42)  return PAL.ROAD_DIM;
-    if (l >= 0.22)  return PAL.INK;
-    return PAL.VOID;
+    if (l >= 0.90)  return PAL.LAND;
+    if (l >= 0.80)  return PAL.LAND_MID;
+    if (l >= 0.62)  return PAL.LAND_HIGH;
+    if (l >= 0.24)  return PAL.LAND_HIGH;
+    return PAL.INK;
   }
 
   /* 256×256 → 64×64 最近邻 → 逐像素限色 → 4× 放大回 256（真像素块） */
@@ -483,10 +656,11 @@ if (!window.L) {
 
       const cached = tileCache.get(key);
       if (cached) {
-        const im = new Image();
-        im.onload = () => paint(im);
-        im.onerror = () => done(new Error('cache decode'), tile);
-        im.src = cached;
+        /* 缓存存离屏 canvas 引用（不是 base64），直接 drawImage，无需再解码。
+           done() 必须异步：Leaflet 在 createTile 返回后才把 tile 注册进 _tiles，
+           同步回调会命中 _tileReady 的 !tile 分支 → 瓦片永远停在 visibility:hidden */
+        tileCache.delete(key); tileCache.set(key, cached);   // LRU：触达即置尾
+        setTimeout(function () { paint(cached); }, 0);
         return tile;
       }
 
@@ -497,7 +671,7 @@ if (!window.L) {
         try { processed = pixelateTile(img); } catch (e) { enableFilterFallback(); }
         if (processed) {
           if (tileCache.size >= TILE_CACHE_MAX) tileCache.delete(tileCache.keys().next().value);
-          tileCache.set(key, processed.toDataURL());
+          tileCache.set(key, processed);
           paint(processed);
         } else {
           paint(img);
@@ -567,11 +741,14 @@ if (!window.L) {
   let map, meMarker, meAccCircle, meLatLng = null;
   const petMarkers = new Map();
   const poiMarkers = [];
+  const poiData = new Map();       // key → {kind, name, type}（popup 按钮要靠它找回目标）
   const cellCooldown = new Map();
-  let state = { dex: {}, pets: [], active: null, visited: [] };
+  let state = { dex: {}, pets: [], active: null, visited: [], stops: {}, gyms: {}, catchBonus: false };
   const visitedSet = new Set();
   let geolocationWatchId = null;
   let battle = null;
+  const throttleStats = { applied: 0, refreshed: 0, skipped: 0 };
+  let lastRefreshAt = 0;
 
   function loadState() {
     try {
@@ -583,6 +760,9 @@ if (!window.L) {
           state.pets = Array.isArray(d.pets) ? d.pets : [];
           state.active = d.active || null;
           state.visited = Array.isArray(d.visited) ? d.visited : [];
+          state.stops = (d.stops && typeof d.stops === 'object') ? d.stops : {};
+          state.gyms = (d.gyms && typeof d.gyms === 'object') ? d.gyms : {};
+          state.catchBonus = !!d.catchBonus;
         }
       }
       /* 老存档（6 属性 12 种）迁移：只保留现在存在的五行物种 */
@@ -641,21 +821,17 @@ if (!window.L) {
     if (!p) { p = state.pets[0]; state.active = p.uid; }
     return p;
   }
+  /* 5 只五行宠没有进化链：grantExp 只负责升级（进化分支属死代码，已删） */
   function grantExp(pet, amount) {
     pet.exp += amount;
-    let evolved = false, leveled = false;
+    let leveled = false;
     while (pet.exp >= expNeed(pet.level)) {
       pet.exp -= expNeed(pet.level);
       pet.level++;
       leveled = true;
-      const sp = SPECIES_BY_ID[pet.sid];
-      if (sp && sp.evolveTo && pet.level >= CONFIG.EVOLVE_LEVEL) {
-        pet.sid = sp.evolveTo;
-        evolved = true;
-      }
     }
     saveState();
-    return { evolved: evolved, leveled: leveled };
+    return { leveled: leveled };
   }
 
   /* ======================================================================
@@ -670,6 +846,13 @@ if (!window.L) {
     return 2 * R * Math.asin(Math.min(1, Math.sqrt(s)));
   }
   function fmtDist(m) { return m < 1000 ? Math.round(m) + 'm' : (m / 1000).toFixed(2) + 'km'; }
+  /* 距离分层：近 <50m / 中 50–120m / 远 >120m */
+  function distTier(m) { return m < 50 ? 'near' : (m < 120 ? 'mid' : 'far'); }
+  const TIER_LABEL = { near: '近', mid: '中', far: '远' };
+  function fmtCool(ms) {
+    const s = Math.ceil(ms / 1000);
+    return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  }
   function cellKey(gx, gy) { return gx + ',' + gy; }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function isLocalHost() {
@@ -695,8 +878,10 @@ if (!window.L) {
      9. 像素精灵渲染（32×32 字符网格 → canvas dataURL）
      ====================================================================== */
   const spriteCache = {};
-  function spriteDataURL(sp) {
-    if (spriteCache[sp.id]) return spriteCache[sp.id];
+  /* blink=true 时把白色眼睛像素(4)换成描边色(1) → 眨眼帧；不改 art/sprites.json */
+  function spriteDataURL(sp, blink) {
+    const ck = sp.id + (blink ? '#blink' : '');
+    if (spriteCache[ck]) return spriteCache[ck];
     const g = sp.grid, N = g.length, SCALE = 2;
     const cv = document.createElement('canvas');
     cv.width = N * SCALE; cv.height = N * SCALE;
@@ -704,16 +889,37 @@ if (!window.L) {
     for (let y = 0; y < N; y++) {
       const row = g[y] || '';
       for (let x = 0; x < row.length; x++) {
-        const ch = row[x];
+        let ch = row[x];
         if (!ch || ch === '.' || ch === ' ') continue;
+        if (blink && ch === '4') ch = '1';
         const col = sp.palette[ch];
         if (!col) continue;
         ctx.fillStyle = col;
         ctx.fillRect(x * SCALE, y * SCALE, SCALE, SCALE);
       }
     }
-    spriteCache[sp.id] = cv.toDataURL();
-    return spriteCache[sp.id];
+    spriteCache[ck] = cv.toDataURL();
+    return spriteCache[ck];
+  }
+
+  /* 待机眨眼：全局定时器只改 img.src（dataURL 已缓存），不重建 DOM、不碰 overlay */
+  let blinkOn = false;
+  function setBlink(on) {
+    blinkOn = on;
+    const nodes = document.querySelectorAll('img[data-sid]');
+    for (let i = 0; i < nodes.length; i++) {
+      const sp = SPECIES_BY_ID[nodes[i].dataset.sid];
+      if (!sp) continue;
+      nodes[i].src = spriteDataURL(sp, on);
+    }
+  }
+  function startBlinkLoop() {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    setInterval(function () {
+      if (document.visibilityState !== 'visible' || !document.querySelector('img[data-sid]')) return;
+      setBlink(true);
+      setTimeout(function () { setBlink(false); }, CONFIG.IDLE_BLINK_HOLD_MS);
+    }, CONFIG.IDLE_BLINK_MS);
   }
 
   /* 玩家自己的小像素人 */
@@ -816,7 +1022,8 @@ if (!window.L) {
   /* ======================================================================
      11. 覆盖层（灵域 + 迷雾 + 200m 圈，一块 canvas 搞定）
      ====================================================================== */
-  const overlay = { cv: null, ctx: null, pad: 240, dpr: 1, patterns: {} };
+  const overlay = { cv: null, ctx: null, pad: 240, dpr: 1, patterns: {}, fogCv: null };
+  const ring = { el: null };
   const BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
 
   function buildPatterns() {
@@ -833,13 +1040,44 @@ if (!window.L) {
     });
   }
 
+  /* 迷雾单独一块离屏画布：先铺满暗幕，再用 destination-out 镂空已探索区，
+     这样镂空不会把下层的灵域色块一起擦掉 */
+  function ensureFogCanvas(w, h) {
+    if (!overlay.fogCv) overlay.fogCv = document.createElement('canvas');
+    const cv = overlay.fogCv;
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    return cv;
+  }
+
+  /* 呼吸脉冲圈：位置/尺寸只在 overlay 重绘时同步，动画交给 CSS */
+  function ensureRing() {
+    if (ring.el || !map) return;
+    const d = document.createElement('div');
+    d.className = 'pulse-ring';
+    d.innerHTML = '<i></i>';
+    map.getPanes().overlayPane.appendChild(d);
+    ring.el = d;
+  }
+  function syncPulseRing(rpx) {
+    ensureRing();
+    const el = ring.el;
+    if (!el) return;
+    if (!rpx || !meLatLng) { el.style.display = 'none'; return; }
+    el.style.display = 'block';
+    const size = Math.round(rpx * 2);
+    el.style.width = size + 'px';
+    el.style.height = size + 'px';
+    L.DomUtil.setPosition(el, map.latLngToLayerPoint(meLatLng).subtract(L.point(rpx, rpx)));
+  }
+
   function ensureOverlay() {
     if (overlay.cv) return;
     const cv = document.createElement('canvas');
     cv.className = 'fx-overlay';
     map.getPanes().overlayPane.appendChild(cv);
     overlay.cv = cv;
-    overlay.ctx = cv.getContext('2d', { willReadFrequently: true });
+    /* overlay 只画不读，不要 willReadFrequently（避免落到 CPU 后端） */
+    overlay.ctx = cv.getContext('2d');
     buildPatterns();
     scheduleDraw();
   }
@@ -877,12 +1115,13 @@ if (!window.L) {
     const nw = map.containerPointToLatLng(L.point(-PAD, -PAD));
     const se = map.containerPointToLatLng(L.point(size.x + PAD, size.y + PAD));
 
-    /* --- 11.1 五行灵域 --- */
+    /* --- 11.1 五行灵域（弱填充 + 只在异属性交界画 1.5px 细线） --- */
     const dg = CONFIG.DOMAIN_GRID_DEG;
     const dgx0 = Math.floor(nw.lng / dg), dgx1 = Math.floor(se.lng / dg);
     const dgy0 = Math.floor(se.lat / dg), dgy1 = Math.floor(nw.lat / dg);
     const domainCells = [];
     if ((dgx1 - dgx0 + 1) * (dgy1 - dgy0 + 1) < 1200) {
+      ctx.globalAlpha = CONFIG.DOMAIN_FILL_ALPHA;
       for (let gx = dgx0; gx <= dgx1; gx++) {
         for (let gy = dgy0; gy <= dgy1; gy++) {
           const el = domainElementOf(gx, gy);
@@ -890,93 +1129,131 @@ if (!window.L) {
           const p2 = toPx(L.latLng((gy + 1) * dg, (gx + 1) * dg));
           const x = Math.min(p1.x, p2.x), y = Math.min(p1.y, p2.y);
           const cw = Math.abs(p2.x - p1.x), ch = Math.abs(p2.y - p1.y);
-          ctx.globalAlpha = 0.18;
           ctx.fillStyle = el.color;
           ctx.fillRect(x, y, cw, ch);
-          /* Bayer 抖动边：只描 5px 边带，中间保持低透明不挡路 */
-          ctx.globalAlpha = 0.75;
-          ctx.fillStyle = overlay.patterns[el.id];
-          const t = 5;
-          ctx.fillRect(x, y, cw, t);
-          ctx.fillRect(x, y + ch - t, cw, t);
-          ctx.fillRect(x, y, t, ch);
-          ctx.fillRect(x + cw - t, y, t, ch);
-          domainCells.push({ el: el, x: x, y: y, w: cw, h: ch });
+          domainCells.push({ el: el, x: x, y: y, w: cw, h: ch, gx: gx, gy: gy });
         }
+      }
+      /* 交界细线：只画与相邻格属性不同的那条边，不再每格四边描粗框 */
+      ctx.globalAlpha = CONFIG.DOMAIN_EDGE_ALPHA;
+      ctx.lineWidth = 1.5;
+      for (const c of domainCells) {
+        ctx.strokeStyle = c.el.color;
+        ctx.beginPath();
+        let drew = false;
+        if (domainElementOf(c.gx + 1, c.gy).id !== c.el.id) {
+          ctx.moveTo(c.x + c.w, c.y); ctx.lineTo(c.x + c.w, c.y + c.h); drew = true;
+        }
+        if (domainElementOf(c.gx, c.gy + 1).id !== c.el.id) {
+          ctx.moveTo(c.x, c.y + c.h); ctx.lineTo(c.x + c.w, c.y + c.h); drew = true;
+        }
+        if (c.gx === dgx0 && domainElementOf(c.gx - 1, c.gy).id !== c.el.id) {
+          ctx.moveTo(c.x, c.y); ctx.lineTo(c.x, c.y + c.h); drew = true;
+        }
+        if (c.gy === dgy1 && domainElementOf(c.gx, c.gy - 1).id !== c.el.id) {
+          ctx.moveTo(c.x, c.y); ctx.lineTo(c.x + c.w, c.y); drew = true;
+        }
+        if (drew) ctx.stroke();
       }
     }
     ctx.globalAlpha = 1;
 
-    /* --- 11.2 灵域标签（像素风字体 + 深色底金字） --- */
-    ctx.font = 'bold 11px "Courier New",ui-monospace,monospace';
+    /* --- 11.2 灵域标签（更小更克制，不抢宠物） --- */
+    ctx.font = 'bold 10px "Courier New",ui-monospace,monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     let labels = 0;
     for (const c of domainCells) {
-      if (labels >= 24) break;
-      if (c.w < 96 || c.h < 60) continue;
+      if (labels >= 10) break;
+      if (c.w < 150 || c.h < 90) continue;
       const cx = c.x + c.w / 2, cy = c.y + c.h / 2;
       if (cx < 0 || cy < 0 || cx > w || cy > h) continue;
       const txt = ELEMENT_BY_ID[c.el.id].name + '灵域';
       const tw = ctx.measureText(txt).width;
-      ctx.globalAlpha = 0.78;
+      ctx.globalAlpha = 0.5;
       ctx.fillStyle = '#05070f';
-      ctx.fillRect(cx - tw / 2 - 4, cy - 8, tw + 8, 16);
-      ctx.globalAlpha = 1;
-      ctx.strokeStyle = c.el.color;
-      ctx.lineWidth = 1;
-      ctx.strokeRect(cx - tw / 2 - 3.5, cy - 7.5, tw + 7, 15);
-      ctx.fillStyle = '#fbbf24';
+      ctx.fillRect(cx - tw / 2 - 3, cy - 7, tw + 6, 14);
+      ctx.globalAlpha = 0.85;
+      ctx.fillStyle = '#e8d59a';
       ctx.fillText(txt, cx, cy);
       labels++;
     }
+    ctx.globalAlpha = 1;
 
-    /* --- 11.3 探索迷雾 --- */
+    /* --- 11.3 探索迷雾：整张暗幕 + destination-out 镂空已探索区 --- */
     const fg = CONFIG.FOG_GRID_DEG;
     const fx0 = Math.floor(nw.lng / fg), fx1 = Math.floor(se.lng / fg);
     const fy0 = Math.floor(se.lat / fg), fy1 = Math.floor(nw.lat / fg);
     let total = 0, lit = 0;
     /* noFog 只给本地验证脚本用，关掉雾层看清灵域色块 */
     const fogOn = !(window.__mapPoc && window.__mapPoc.noFog);
+    const litCells = [];
     for (let gx = fx0; gx <= fx1; gx++) {
       for (let gy = fy0; gy <= fy1; gy++) {
         total++;
-        if (visitedSet.has(cellKey(gx, gy))) { lit++; continue; }
-        if (!fogOn) continue;
+        if (!visitedSet.has(cellKey(gx, gy))) continue;
+        lit++;
+        if (fogOn) litCells.push([gx, gy]);
+      }
+    }
+    updateExploreHud(total ? Math.round(lit / total * 100) : 0);
+    if (fogOn) {
+      const fcv = ensureFogCanvas(cv.width, cv.height);
+      const fctx = fcv.getContext('2d');
+      fctx.setTransform(1, 0, 0, 1, 0, 0);
+      fctx.globalCompositeOperation = 'source-over';
+      fctx.globalAlpha = 1;
+      fctx.clearRect(0, 0, fcv.width, fcv.height);
+      fctx.fillStyle = '#05070f';
+      fctx.fillRect(0, 0, fcv.width, fcv.height);
+      /* 镂空：主体擦掉，边 2px 用 Bayer 点阵留一点雾 → 阶梯/羽化边 */
+      fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      fctx.globalCompositeOperation = 'destination-out';
+      for (const cell of litCells) {
+        const gx = cell[0], gy = cell[1];
         const p1 = toPx(L.latLng(gy * fg, gx * fg));
         const p2 = toPx(L.latLng((gy + 1) * fg, (gx + 1) * fg));
         const x = Math.min(p1.x, p2.x), y = Math.min(p1.y, p2.y);
         const cw = Math.abs(p2.x - p1.x), ch = Math.abs(p2.y - p1.y);
-        ctx.globalAlpha = 0.74;
-        ctx.fillStyle = '#01020a';
-        ctx.fillRect(x, y, cw, ch);
-        ctx.globalAlpha = 0.5;
-        ctx.fillStyle = overlay.patterns.fog;
-        const t = 6;
-        ctx.fillRect(x, y, cw, t);
-        ctx.fillRect(x, y + ch - t, cw, t);
-        ctx.fillRect(x, y, t, ch);
-        ctx.fillRect(x + cw - t, y, t, ch);
+        fctx.globalAlpha = 0.9;
+        fctx.fillStyle = '#000';
+        fctx.fillRect(x + 2, y + 2, cw - 4, ch - 4);
+        fctx.globalAlpha = 0.55;
+        fctx.fillStyle = overlay.patterns.fog;
+        const t = 2;
+        fctx.fillRect(x, y, cw, t);
+        fctx.fillRect(x, y + ch - t, cw, t);
+        fctx.fillRect(x, y, t, ch);
+        fctx.fillRect(x + cw - t, y, t, ch);
       }
+      fctx.setTransform(1, 0, 0, 1, 0, 0);
+      fctx.globalCompositeOperation = 'source-over';
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalAlpha = CONFIG.FOG_VEIL_ALPHA;
+      ctx.drawImage(fcv, 0, 0);
+      ctx.restore();
     }
     ctx.globalAlpha = 1;
-    updateExploreHud(total ? Math.round(lit / total * 100) : 0);
 
-    /* --- 11.4 玩家 200m 捕捉圈（点阵虚线） --- */
+    /* --- 11.4 玩家 200m 捕捉圈（细线 + 独立 CSS 呼吸脉冲） --- */
     if (meLatLng) {
       const c = toPx(meLatLng);
       const north = map.project(L.latLng(meLatLng.lat + CONFIG.CATCH_RADIUS_M / 111320, meLatLng.lng), z);
       const rpx = Math.abs(north.y - map.project(meLatLng, z).y);
       ctx.save();
-      ctx.globalAlpha = 0.10;
+      ctx.globalAlpha = CONFIG.RING_FILL_ALPHA;
       ctx.fillStyle = '#3b82f6';
       ctx.beginPath(); ctx.arc(c.x, c.y, rpx, 0, Math.PI * 2); ctx.fill();
-      ctx.globalAlpha = 0.9;
-      ctx.setLineDash([6, 4]);
-      ctx.lineWidth = 2;
+      ctx.globalAlpha = CONFIG.RING_STROKE_ALPHA;
+      ctx.setLineDash([4, 5]);
+      ctx.lineWidth = 1;
       ctx.strokeStyle = '#60a5fa';
       ctx.beginPath(); ctx.arc(c.x, c.y, rpx, 0, Math.PI * 2); ctx.stroke();
       ctx.restore();
+      syncPulseRing(rpx);
+    } else {
+      syncPulseRing(0);
     }
   }
 
@@ -1064,6 +1341,13 @@ if (!window.L) {
     const marker = L.marker(ll, { icon: icon, zIndexOffset: 500 });
     marker.on('click', () => tryCatch(key));
     marker.addTo(map);
+    /* 待机呼吸/眨眼：给 marker 图标挂 data-sid + 错开的动画相位（Leaflet 的图标元素本身就是 <img>） */
+    const el = marker.getElement && marker.getElement();
+    const im = el && (el.tagName === 'IMG' ? el : el.querySelector('img'));
+    if (im) {
+      im.dataset.sid = sp.id;
+      im.style.animationDelay = '-' + (rand01(gx, gy, 7) * 2.4).toFixed(2) + 's';
+    }
     petMarkers.set(key, { marker: marker, species: sp, latlng: ll, dist: dist });
   }
 
@@ -1080,7 +1364,15 @@ if (!window.L) {
       return;
     }
     const sp = info.species;
-    if (Math.random() < sp.chance) {
+    /* 补给站加成：下一次捕捉 +15%，用一次就清（多层不叠加） */
+    let chance = sp.chance;
+    if (state.catchBonus) {
+      chance = Math.min(0.98, chance + CONFIG.STOP_CATCH_BONUS);
+      state.catchBonus = false;
+      saveState();
+      updateBonusHud();
+    }
+    if (Math.random() < chance) {
       state.dex[sp.id] = (state.dex[sp.id] || 0) + 1;
       const pet = newPet(sp.id);
       state.pets.push(pet);
@@ -1103,6 +1395,26 @@ if (!window.L) {
   /* ======================================================================
      14. 附近列表 / 图鉴 / 宠物
      ====================================================================== */
+  /* 相对当前出战宠的克制关系：克 / 被克 / 平 */
+  function counterChip(petType) {
+    const ap = activePet();
+    if (!ap) return '<span class="ctr even">平</span>';
+    const m = typeMult(SPECIES_BY_ID[ap.sid].type, petType);
+    if (m > 1.1) return '<span class="ctr up">克</span>';
+    if (m < 0.9) return '<span class="ctr down">被克</span>';
+    return '<span class="ctr even">平</span>';
+  }
+
+  /* 点卡片 → 居中到该宠物，并给 marker 一个短暂高亮环 */
+  function highlightMarker(marker) {
+    const el = marker && marker.getElement && marker.getElement();
+    if (!el) return;
+    el.classList.remove('hl');
+    void el.offsetWidth;              // 重启动画
+    el.classList.add('hl');
+    setTimeout(() => el.classList.remove('hl'), 1300);
+  }
+
   function renderNearbyList() {
     const listEl = document.getElementById('nearbyList');
     const summaryEl = document.getElementById('nearbySummary');
@@ -1113,18 +1425,24 @@ if (!window.L) {
       listEl.innerHTML = '<div style="color:#6b7fa8;font-size:12px;padding:6px 2px">' +
         (meLatLng ? '200m 内没有宠物，走两步或稍等…' : '等待定位…') + '</div>';
     } else {
-      listEl.innerHTML = items.map(it => `
+      listEl.innerHTML = items.map(it => {
+        const tier = distTier(it.dist);
+        return `
         <div class="pet-card" data-key="${it.key}">
-          <img src="${spriteDataURL(it.species)}" alt="">
+          <img src="${spriteDataURL(it.species)}" data-sid="${it.species.id}" alt="">
           <div class="meta">
-            <span class="name">${it.species.name}${typeTag(it.species.type)}</span>
-            <span class="dist">${fmtDist(it.dist)}</span>
+            <span class="name">${it.species.name}${typeTag(it.species.type)}${counterChip(it.species.type)}</span>
+            <span class="dist ${tier}" data-dist="${Math.round(it.dist)}"><span class="tier">${TIER_LABEL[tier]}</span> · ${fmtDist(it.dist)}</span>
           </div>
-        </div>`).join('');
+        </div>`;
+      }).join('');
       listEl.querySelectorAll('.pet-card').forEach(el => {
         el.addEventListener('click', () => {
           const info = petMarkers.get(el.dataset.key);
-          if (info) map.setView(info.latlng, Math.max(map.getZoom(), 17));
+          if (!info) return;
+          map.setView(info.latlng, Math.max(map.getZoom(), 17));
+          listEl.querySelectorAll('.pet-card').forEach(c => c.classList.toggle('sel', c === el));
+          highlightMarker(info.marker);
         });
       });
     }
@@ -1142,7 +1460,7 @@ if (!window.L) {
     grid.innerHTML = CONFIG.SPECIES.map(sp => {
       const owned = state.dex[sp.id] || 0;
       return `<div class="dex-item ${owned ? '' : 'locked'}">
-        <img src="${spriteDataURL(sp)}" alt="">
+        <img src="${spriteDataURL(sp)}"${owned ? ` data-sid="${sp.id}"` : ''} alt="">
         <div class="dn">${owned ? sp.name : '???'}${owned ? typeTag(sp.type) : ''}</div>
         <div class="dc">${owned ? '已抓 ' + owned : '未发现'}</div>
       </div>`;
@@ -1163,7 +1481,7 @@ if (!window.L) {
       const pct = Math.min(100, Math.round(p.exp / need * 100));
       const isActive = ap && ap.uid === p.uid;
       return `<div class="pet-row ${isActive ? 'active' : ''}">
-        <img src="${spriteDataURL(sp)}" alt="">
+        <img src="${spriteDataURL(sp)}" data-sid="${sp.id}" alt="">
         <div class="info">
           <div class="pname">${sp.name}${typeTag(sp.type)} <span style="color:#9fb4d4;font-weight:400">Lv.${p.level}</span></div>
           <div class="pstat">HP ${st.hp} · 攻 ${st.atk} · 防 ${st.def}</div>
@@ -1187,38 +1505,73 @@ if (!window.L) {
   /* ======================================================================
      15. 对战
      ====================================================================== */
+  /* 战斗状态机：IDLE（可出手）/ ACTING（结算中，按钮锁死）/ ENDED（等重开）
+     按钮文案与 disabled 只由 syncBattleButtons 改 → 防连点、防中途关弹窗状态错乱 */
   function openBattle() {
     if (!state.pets.length) { toast('先去抓一只宠物再对战', 'warn'); return; }
-    newEnemy();
-    document.getElementById('battleModal').classList.add('open');
+    startBattle({ mode: 'wild' });
   }
 
-  function newEnemy() {
+  function startBattle(cfg) {
     const me = activePet();
     if (!me) return;
-    const sp = SPECIES_BY_ID[me.sid];
-    const enemySp = BASE_SPECIES[Math.floor(Math.random() * BASE_SPECIES.length)];
-    const myLv = me.level;
-    const enemyLv = clamp(myLv + Math.floor(Math.random() * 3) - 1, 1, 50);
+    const mode = cfg.mode || 'wild';
+    let enemySp, enemyLv;
+    if (mode === 'gym') {
+      enemySp = SPECIES_BY_ID[cfg.type] || BASE_SPECIES[0];
+      enemyLv = clamp(me.level + CONFIG.GYM_LEVEL_OFFSET, 1, 60);
+    } else {
+      enemySp = BASE_SPECIES[Math.floor(Math.random() * BASE_SPECIES.length)];
+      enemyLv = clamp(me.level + Math.floor(Math.random() * 3) - 1, 1, 50);
+    }
     const estats = statsFor({ sid: enemySp.id, level: enemyLv });
+    const myStats = statsFor(me);
     battle = {
+      phase: 'IDLE',
+      mode: mode,
+      gymKey: cfg.gymKey || null,
+      gymName: cfg.gymName || null,
+      gymType: enemySp.type,
       my: me,
-      myStats: statsFor(me),
-      mySp: sp,
-      myHp: statsFor(me).hp,
+      myStats: myStats,
+      mySp: SPECIES_BY_ID[me.sid],
+      myHp: myStats.hp,
       enemy: { sp: enemySp, level: enemyLv, atk: estats.atk, def: estats.def, hp: estats.hp },
       enemyHp: estats.hp,
       log: [],
-      over: false,
-      busy: false
+      win: false
     };
-    document.getElementById('battleTitle').textContent = '对战 · 打 AI';
-    document.getElementById('battleLog').innerHTML = '';
-    const atkBtn = document.getElementById('btnAttack');
-    atkBtn.disabled = false;
-    atkBtn.textContent = '攻击';
-    atkBtn.onclick = defaultAttack;
-    renderBattle('野外出现了一只 ' + enemySp.name + '（Lv.' + enemyLv + '）！');
+    document.getElementById('battleTitle').textContent =
+      mode === 'gym' ? ('道馆战 · ' + (cfg.gymName || '馆主')) : '对战 · 打 AI';
+    const bn = document.getElementById('battleBanner');
+    bn.className = 'battle-banner';
+    bn.textContent = '';
+    ['myFighter', 'enemyFighter'].forEach(function (id) {
+      document.getElementById(id).classList.remove('win', 'hit');
+    });
+    document.getElementById('battleModal').classList.add('open');
+    renderBattle(mode === 'gym'
+      ? ('馆主派出了 ' + enemySp.name + '（Lv.' + enemyLv + '）！')
+      : ('野外出现了一只 ' + enemySp.name + '（Lv.' + enemyLv + '）！'));
+    syncBattleButtons();
+  }
+
+  function newEnemy() { startBattle({ mode: 'wild' }); }
+
+  function syncBattleButtons() {
+    const atk = document.getElementById('btnAttack');
+    const other = document.getElementById('btnNewEnemy');
+    if (!battle) { atk.disabled = true; return; }
+    if (battle.phase === 'ACTING') {
+      atk.disabled = true; atk.textContent = '…';
+      other.disabled = true;
+    } else if (battle.phase === 'ENDED') {
+      atk.disabled = false; atk.textContent = battle.win ? '再战一场' : '再来一次';
+      other.disabled = false;
+    } else {
+      atk.disabled = false; atk.textContent = '攻击';
+      other.disabled = false;
+    }
   }
 
   function renderBattle(newLine) {
@@ -1233,10 +1586,14 @@ if (!window.L) {
 
     const ms = battle.myStats, es = battle.enemy;
     const mySp = battle.mySp, enSp = battle.enemy.sp;
-    document.getElementById('myImg').src = spriteDataURL(mySp);
+    const myImg = document.getElementById('myImg');
+    myImg.dataset.sid = mySp.id;
+    myImg.src = spriteDataURL(mySp);
     document.getElementById('myName').innerHTML = mySp.name + typeTag(mySp.type);
     document.getElementById('myLv').textContent = 'Lv.' + battle.my.level;
-    document.getElementById('enemyImg').src = spriteDataURL(enSp);
+    const enImg = document.getElementById('enemyImg');
+    enImg.dataset.sid = enSp.id;
+    enImg.src = spriteDataURL(enSp);
     document.getElementById('enemyName').innerHTML = enSp.name + typeTag(enSp.type);
     document.getElementById('enemyLv').textContent = 'Lv.' + battle.enemy.level;
 
@@ -1262,55 +1619,99 @@ if (!window.L) {
     return '';
   }
 
+  /* 受击反馈：容器闪白 120ms + 位移震动 + 伤害飘字（普通白/克制金/被抵抗灰） */
+  function battleFx(side, dmg, mult) {
+    const host = document.getElementById(side + 'Fighter');
+    host.classList.remove('hit');
+    void host.offsetWidth;
+    host.classList.add('hit');
+    setTimeout(function () { host.classList.remove('hit'); }, 340);
+    const f = document.createElement('span');
+    f.className = 'dmg-float' + (mult > 1.1 ? ' strong' : (mult < 0.9 ? ' weak' : ''));
+    f.textContent = '-' + dmg;
+    host.appendChild(f);
+    setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); }, 900);
+  }
+
   function doAttack() {
-    if (!battle || battle.over || battle.busy) return;
-    battle.busy = true;
-    document.getElementById('btnAttack').disabled = true;
+    if (!battle) return;
+    /* ENDED 时同一次点击只负责开下一场，不会顺带出手 */
+    if (battle.phase === 'ENDED') {
+      if (battle.mode === 'gym') {
+        startBattle({ mode: 'gym', gymKey: battle.gymKey, gymName: battle.gymName, type: battle.gymType });
+      } else {
+        newEnemy();
+      }
+      return;
+    }
+    if (battle.phase !== 'IDLE') return;   // 结算中防连点
+    battle.phase = 'ACTING';
+    syncBattleButtons();
 
     const mySp = battle.mySp, enSp = battle.enemy.sp;
     const r1 = calcDamage(battle.myStats.atk, battle.enemy.def, mySp.type, enSp.type);
     battle.enemyHp = Math.max(0, battle.enemyHp - r1.dmg);
     renderBattle(mySp.name + ' 攻击！造成 ' + r1.dmg + ' 伤害' + multLabel(r1.mult));
-    if (battle.enemyHp <= 0) return finishBattle(true);
+    battleFx('enemy', r1.dmg, r1.mult);
+    if (battle.enemyHp <= 0) { finishBattle(true); return; }
 
-    setTimeout(() => {
-      if (!battle || battle.over) return;
+    setTimeout(function () {
+      if (!battle || battle.phase !== 'ACTING') return;
       const r2 = calcDamage(battle.enemy.atk, battle.myStats.def, enSp.type, mySp.type);
       battle.myHp = Math.max(0, battle.myHp - r2.dmg);
       renderBattle(enSp.name + ' 反击！造成 ' + r2.dmg + ' 伤害' + multLabel(r2.mult));
-      if (battle.myHp <= 0) return finishBattle(false);
-      battle.busy = false;
-      document.getElementById('btnAttack').disabled = false;
-    }, 420);
+      battleFx('my', r2.dmg, r2.mult);
+      if (battle.myHp <= 0) { finishBattle(false); return; }
+      battle.phase = 'IDLE';
+      syncBattleButtons();
+    }, 480);
   }
 
   function finishBattle(win) {
-    battle.over = true;
-    battle.busy = false;
-    const atkBtn = document.getElementById('btnAttack');
-    atkBtn.disabled = true;
+    battle.phase = 'ENDED';
+    battle.win = win;
+    const bannerEl = document.getElementById('battleBanner');
     if (win) {
-      const expGain = CONFIG.BATTLE_EXP_BASE + battle.enemy.level * CONFIG.BATTLE_EXP_PER_LEVEL;
+      const base = CONFIG.BATTLE_EXP_BASE + battle.enemy.level * CONFIG.BATTLE_EXP_PER_LEVEL;
+      const expGain = Math.round(base * (battle.mode === 'gym' ? CONFIG.GYM_EXP_MULT : 1));
       const res = grantExp(battle.my, expGain);
       let msg = '胜利！获得 ' + expGain + ' 经验。';
       if (res.leveled) msg += ' 升到 Lv.' + battle.my.level + '！';
-      if (res.evolved) msg += ' 进化成了 ' + SPECIES_BY_ID[battle.my.sid].name + '！';
+      if (battle.mode === 'gym') {
+        const k = battle.gymKey;
+        const prev = state.gyms[k];
+        state.gyms[k] = {
+          name: battle.gymName, type: battle.gymType,
+          wins: (prev ? prev.wins : 0) + 1,
+          firstClear: (prev && prev.firstClear) ? prev.firstClear : Date.now()
+        };
+        saveState();
+        updateGymBadge();
+        msg += (prev ? '' : ' 首次攻克 ' + battle.gymName + '，获得徽章！') +
+               ' 道馆额外经验 ×' + CONFIG.GYM_EXP_MULT + '。';
+      }
       renderBattle(msg);
-      if (res.evolved) toast('进化！' + SPECIES_BY_ID[battle.my.sid].name, 'ok');
-      else toast('战斗胜利！', 'ok');
+      bannerEl.textContent = (battle.mode === 'gym' ? '徽章到手！' : '胜利！') +
+        ' +' + expGain + ' EXP' + (res.leveled ? ' · 升级！' : '');
+      bannerEl.className = 'battle-banner show';
+      const myF = document.getElementById('myFighter');
+      myF.classList.remove('win'); void myF.offsetWidth; myF.classList.add('win');
+      document.getElementById('enemyFighter').classList.remove('win');
+      toast(battle.mode === 'gym' ? '攻克道馆！' : '战斗胜利！', 'ok');
       saveState();
       updateBadges();
-      atkBtn.textContent = '再战一场';
     } else {
-      renderBattle('失败… ' + battle.mySp.name + ' 输掉了这场对战。');
+      renderBattle('失败… ' + battle.mySp.name + ' 输掉了这场对战。' +
+        (battle.mode === 'gym' ? ' 馆主还在这里，可以再挑战。' : ''));
+      bannerEl.textContent = '战败… 再练练？';
+      bannerEl.className = 'battle-banner show';
       toast('战斗失败', 'fail');
-      atkBtn.textContent = '再来一次';
+      const enF = document.getElementById('enemyFighter');
+      enF.classList.remove('win'); void enF.offsetWidth; enF.classList.add('win');
     }
     battle.myHp = battle.myStats.hp;
-    atkBtn.disabled = false;
-    atkBtn.onclick = function () { atkBtn.onclick = defaultAttack; newEnemy(); };
+    syncBattleButtons();
   }
-  const defaultAttack = doAttack;
 
   /* ======================================================================
      16. 道馆 / 补给站（确定性网格生成）
@@ -1321,9 +1722,31 @@ if (!window.L) {
   function clearPoi() {
     poiMarkers.forEach(m => map.removeLayer(m));
     poiMarkers.length = 0;
+    poiData.clear();
   }
 
-  function addPoi(kind, lat, lng, name, desc) {
+  /* popup 内容按当前状态现算：补给站显示领取/冷却，道馆显示馆主等级与徽章 */
+  function popupHtml(key) {
+    const d = poiData.get(key);
+    if (!d) return '';
+    if (d.kind === 'stop') {
+      const left = stopCooldownLeft(key);
+      return '<b>' + d.name + '</b><br>补给站 · 领取后 ' + Math.round(CONFIG.STOP_COOLDOWN_MS / 60000) +
+        ' 分钟内不可再领<br>' +
+        (left > 0
+          ? '<span class="pop-cool">冷却中 ' + fmtCool(left) + '</span>'
+          : '<button class="btn small pop-btn" data-act="stop" data-key="' + key + '">领取补给</button>');
+    }
+    const ap = activePet();
+    const lv = ap ? clamp(ap.level + CONFIG.GYM_LEVEL_OFFSET, 1, 60) : 1;
+    const cleared = state.gyms[key];
+    return '<b>' + d.name + '</b>' + typeTag(d.type) + '<br>道馆 · 馆主 Lv.' + lv +
+      '（' + (CONFIG.TYPE_NAMES[d.type] || d.type) + '系）<br>' +
+      (cleared ? '<span class="pop-badge">已攻克 · ' + cleared.wins + ' 胜</span><br>' : '') +
+      '<button class="btn small pop-btn" data-act="gym" data-key="' + key + '">挑战馆主</button>';
+  }
+
+  function addPoi(kind, lat, lng, name, key, type) {
     const icon = L.icon({
       iconUrl: kind === 'gym' ? ICON_GYM : ICON_STOP,
       iconSize: kind === 'gym' ? [30, 34] : [22, 26],
@@ -1331,9 +1754,67 @@ if (!window.L) {
       className: 'marker-poi'
     });
     const m = L.marker([lat, lng], { icon: icon, zIndexOffset: 300 });
-    m.bindPopup('<b>' + name + '</b><br>' + desc);
+    poiData.set(key, { kind: kind, name: name, type: type || null, marker: m });
+    m.bindPopup(popupHtml(key));
+    m.on('popupopen', function () { m.setPopupContent(popupHtml(key)); });
     m.addTo(map);
     poiMarkers.push(m);
+  }
+
+  /* ---------- 补给站：5 分钟冷却领一次捕捉加成 ---------- */
+  function stopCooldownLeft(key) {
+    const t = state.stops[key] || 0;
+    return Math.max(0, t + CONFIG.STOP_COOLDOWN_MS - Date.now());
+  }
+  function claimStop(key) {
+    const left = stopCooldownLeft(key);
+    if (left > 0) { toast('冷却中，还需 ' + fmtCool(left), 'warn'); return false; }
+    state.stops[key] = Date.now();
+    state.catchBonus = true;                 // 多层不叠加：只记一个布尔
+    saveState();
+    updateBonusHud();
+    const d = poiData.get(key);
+    if (d && d.marker && d.marker.isPopupOpen()) d.marker.setPopupContent(popupHtml(key));
+    toast('领取补给：下次捕捉 +' + Math.round(CONFIG.STOP_CATCH_BONUS * 100) + '%', 'ok');
+    return true;
+  }
+
+  /* ---------- 道馆：打馆主（等级 = 出战宠 +1） ---------- */
+  function challengeGym(key) {
+    const d = poiData.get(key);
+    if (!d) return;
+    if (!state.pets.length) { toast('先去抓一只宠物再来挑战道馆', 'warn'); return; }
+    map.closePopup();
+    startBattle({ mode: 'gym', gymKey: key, gymName: d.name, type: d.type });
+  }
+
+  function updateGymBadge() {
+    const n = Object.keys(state.gyms).length;
+    const el = document.getElementById('gymPill');
+    el.textContent = '徽章 ' + n;
+    el.className = 'hud-pill' + (n ? ' badge-on' : '');
+  }
+  function updateBonusHud() {
+    const el = document.getElementById('bonusPill');
+    if (state.catchBonus) {
+      el.style.display = 'inline-flex';
+      el.className = 'hud-pill bonus-on';
+      el.textContent = '补给 +' + Math.round(CONFIG.STOP_CATCH_BONUS * 100) + '%';
+      return;
+    }
+    const now = Date.now();
+    let minLeft = 0;
+    for (const k in state.stops) {
+      const left = state.stops[k] + CONFIG.STOP_COOLDOWN_MS - now;
+      if (left > 0 && (!minLeft || left < minLeft)) minLeft = left;
+    }
+    if (minLeft > 0) {
+      el.style.display = 'inline-flex';
+      el.className = 'hud-pill bonus-cool';
+      el.textContent = '冷却 ' + fmtCool(minLeft);
+    } else {
+      el.style.display = 'none';
+    }
   }
 
   function refreshPoi() {
@@ -1351,7 +1832,7 @@ if (!window.L) {
           const lat = (gy + 0.2 + rand01(gx, gy, 103) * 0.6) * sg;
           const lng = (gx + 0.2 + rand01(gx, gy, 107) * 0.6) * sg;
           const nm = STOP_NAMES[hash32(gx, gy, 109) % STOP_NAMES.length] + '补给站';
-          addPoi('stop', lat, lng, nm, '补给站 · 可领取补给道具');
+          addPoi('stop', lat, lng, nm, 's:' + gx + ',' + gy, null);
         }
       }
     }
@@ -1366,7 +1847,8 @@ if (!window.L) {
           const lat = (gy + 0.25 + rand01(gx, gy, 203) * 0.5) * gg;
           const lng = (gx + 0.25 + rand01(gx, gy, 207) * 0.5) * gg;
           const nm = GYM_NAMES[hash32(gx, gy, 209) % GYM_NAMES.length];
-          addPoi('gym', lat, lng, nm, '道馆 · 占领后可防守');
+          const type = ELEMENTS[hash32(gx, gy, 211) % ELEMENTS.length].id;
+          addPoi('gym', lat, lng, nm, 'g:' + gx + ',' + gy, type);
         }
       }
     }
@@ -1385,6 +1867,7 @@ if (!window.L) {
 
   function applyPosition(lat, lng, accuracy, isDemo) {
     const ll = toMapLatLng(lat, lng);
+    const prevPos = meLatLng;
     meLatLng = ll;
     if (!meMarker) {
       const meIcon = L.icon({ iconUrl: ME_SPRITE, iconSize: [26, 26], iconAnchor: [13, 13], className: 'marker-me' });
@@ -1400,11 +1883,21 @@ if (!window.L) {
       meAccCircle.setRadius(Math.max(accuracy || 20, 10));
     }
     banner(null);
+    /* 迷雾（markVisited）每次定位都更新；刷宠/POI/覆盖层重绘按「位移>15m 或距上次>3s」节流 */
     markVisited(ll, isDemo ? CONFIG.DEMO_REVEAL_M : CONFIG.REVEAL_RADIUS_M);
     updateDomainHud();
-    refreshPets();
-    refreshPoi();
-    scheduleDraw();
+    const moved = prevPos ? haversine(prevPos, ll) : Infinity;
+    const since = Date.now() - lastRefreshAt;
+    throttleStats.applied++;
+    if (moved > CONFIG.POS_REFRESH_MIN_M || since > CONFIG.POS_REFRESH_MIN_MS) {
+      lastRefreshAt = Date.now();
+      throttleStats.refreshed++;
+      refreshPets();
+      refreshPoi();
+      scheduleDraw();
+    } else {
+      throttleStats.skipped++;
+    }
   }
 
   function onPosition(pos) {
@@ -1435,6 +1928,8 @@ if (!window.L) {
   function init() {
     loadState();
     updateBadges();
+    updateGymBadge();
+    updateBonusHud();
 
     map = L.map('map', { zoomControl: false, attributionControl: true })
       .setView(CONFIG.DEMO_LATLNG, 16);
@@ -1479,12 +1974,21 @@ if (!window.L) {
     document.getElementById('btnCloseBattle').addEventListener('click', () => {
       document.getElementById('battleModal').classList.remove('open');
     });
-    /* 攻击按钮只用一个 onclick 通道：战斗结束后同一次点击不能顺带开下一场 */
-    document.getElementById('btnAttack').onclick = defaultAttack;
+    /* 攻击/换对手都走状态机：结算中（ACTING）重复点击直接忽略 */
+    document.getElementById('btnAttack').addEventListener('click', doAttack);
     document.getElementById('btnNewEnemy').addEventListener('click', () => {
-      if (battle && !battle.over) { toast('先打完这一场', 'warn'); return; }
+      if (battle && battle.phase !== 'ENDED') { toast('先打完这一场', 'warn'); return; }
       newEnemy();
     });
+    /* popup 里的「领取补给 / 挑战馆主」走事件委派（marker 会随视野重建） */
+    document.addEventListener('click', function (e) {
+      const b = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
+      if (!b) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (b.dataset.act === 'stop') claimStop(b.dataset.key);
+      else if (b.dataset.act === 'gym') challengeGym(b.dataset.key);
+    }, true);
     document.getElementById('locateBtn').addEventListener('click', () => {
       startGeolocation();
       if (meLatLng) map.setView(meLatLng, Math.max(map.getZoom(), 17));
@@ -1502,12 +2006,21 @@ if (!window.L) {
     }
     startGeolocation();
     refreshPoi();
+    startBlinkLoop();
+    setInterval(updateBonusHud, 1000);
     /* 本地验证用的调试出口（无 UI 入口） */
     window.__mapPoc = {
       CONFIG: CONFIG, state: state, map: () => map, PAL: PAL_LIST,
-      petMarkers: petMarkers, poiMarkers: poiMarkers, visitedSet: visitedSet,
+      petMarkers: petMarkers, poiMarkers: poiMarkers, poiData: poiData, visitedSet: visitedSet,
       domainElementAt: domainElementAt, refreshPets: refreshPets, me: () => meLatLng,
-      tryCatch: tryCatch, haversine: haversine, redraw: scheduleDraw
+      tryCatch: tryCatch, haversine: haversine, redraw: scheduleDraw, quantize: quantize,
+      rand01: rand01, hash32: hash32,
+      tileCache: () => tileCache, TILE_CACHE_MAX: TILE_CACHE_MAX,
+      applyPosition: applyPosition, throttleStats: () => throttleStats,
+      spriteDataURL: spriteDataURL, spriteCache: spriteCache,
+      startBattle: startBattle, battle: () => battle,
+      claimStop: claimStop, stopCooldownLeft: stopCooldownLeft,
+      popupHtml: popupHtml, challengeGym: challengeGym
     };
   }
 

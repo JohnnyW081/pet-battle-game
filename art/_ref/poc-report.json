@@ -26,7 +26,7 @@
       "detail": {
         "w": 910,
         "h": 1380,
-        "opaquePx": 1255800,
+        "opaquePx": 1168155,
         "colors": 500
       }
     },
@@ -101,14 +101,14 @@
       "ok": true,
       "detail": "555m"
     },
-    "灵域半透明色块按属性着色（关雾统计）": {
+    "灵域弱填充 alpha≈0.08 生效（关雾统计）": {
       "ok": true,
       "detail": {
         "fill": {
           "metal": 0,
-          "wood": 402514,
-          "water": 80080,
-          "fire": 60513,
+          "wood": 405139,
+          "water": 155828,
+          "fire": 61380,
           "earth": 0
         },
         "present": [
@@ -118,20 +118,87 @@
         ]
       }
     },
-    "灵域色块有 Bayer 抖动边（点阵描边）": {
+    "灵域只在异属性交界画细线（alpha≈0.5）": {
       "ok": true,
       "detail": {
         "edge": {
           "metal": 0,
-          "wood": 3569,
-          "water": 2702,
-          "fire": 940,
+          "wood": 0,
+          "water": 115,
+          "fire": 0,
           "earth": 0
         },
         "present": [
-          "wood",
-          "water",
-          "fire"
+          "water"
+        ]
+      }
+    },
+    "灵域不再是每格四边粗框（细线像素 << 填充像素）": {
+      "ok": true,
+      "detail": {
+        "edgeSum": 115,
+        "fillSum": 622347,
+        "ratio": 0.0002
+      }
+    },
+    "迷雾=整张暗幕（单一 alpha 占主导）+ 已探索区镂空": {
+      "ok": true,
+      "detail": {
+        "total": 627900,
+        "holes": 98831,
+        "mode": 149,
+        "modeShare": 0.801,
+        "distinctAlpha": 172
+      }
+    },
+    "200m 呼吸脉冲是独立 CSS 动画层（不逐帧重绘 overlay）": {
+      "ok": true,
+      "detail": {
+        "display": "block",
+        "size": "437px",
+        "anim": "ringPulse",
+        "dur": "2.8s"
+      }
+    },
+    "200m 圈内填充已弱化（A/B 实测 0.10 vs 0.055，圈心 alpha 下降 ≥5）": {
+      "ok": true,
+      "detail": {
+        "old(0.10)": 54,
+        "new(0.055)": 44
+      }
+    },
+    "底图量化降噪：孤立噪点下降 ≥20%（真实瓦片 old vs new）": {
+      "ok": true,
+      "detail": {
+        "perTile": {
+          "z16": {
+            "oldSpeckles": 315,
+            "newSpeckles": 224,
+            "oldColors": 14,
+            "newColors": 11
+          },
+          "z18": {
+            "oldSpeckles": 150,
+            "newSpeckles": 101,
+            "oldColors": 9,
+            "newColors": 6
+          }
+        },
+        "oldTotal": 465,
+        "newTotal": 325,
+        "reduction": "30%"
+      }
+    },
+    "底图量化降噪：用色数也下降（街区更整块）": {
+      "ok": true,
+      "detail": {
+        "z16": [
+          14,
+          11
+        ],
+        "z18": [
+          9,
+          6
         ]
       }
     },
@@ -152,6 +219,15 @@
           "uniformBlocks": true,
           "palSize": 16
         }
+      }
+    },
+    "瓦片缓存命中后仍可见（visibility 不为 hidden）": {
+      "ok": true,
+      "detail": {
+        "n": 8,
+        "loaded": 8,
+        "hidden": 0,
+        "cache": 50
       }
     },
     "点宠物能捕捉成功并入库": {
@@ -200,17 +276,17 @@
       "detail": {
         "logLines": 3,
         "log": [
-          "野外出现了一只 土壳龟（Lv.2）！",
-          "火兔 攻击！造成 6 伤害",
-          "土壳龟 反击！造成 8 伤害"
+          "野外出现了一只 土壳龟（Lv.1）！",
+          "火兔 攻击！造成 8 伤害",
+          "土壳龟 反击！造成 6 伤害"
         ],
-        "myHp": "34/42",
-        "enemyHp": "58/64"
+        "myHp": "36/42",
+        "enemyHp": "46/54"
       }
     },
     "战斗可正常结束并给出结果按钮": {
       "ok": true,
-      "detail": "再来一次"
+      "detail": "再战一场"
     },
     "图鉴列出 5 只且有 1 只已解锁": {
       "ok": true,
@@ -240,10 +316,309 @@
     "道馆/补给站可点出名称+类型": {
       "ok": true,
       "detail": {
-        "text": "古槐补给站补给站 · 可领取补给道具",
+        "text": "古槐补给站补给站 · 领取后 5 分钟内不可再领领取补给",
         "n": 3,
         "icon": "data:image/png;base64,iVBORw0K"
       }
+    },
+    "像素 HUD：HUD/按钮/弹窗已无 backdrop-filter 毛玻璃": {
+      "ok": true,
+      "detail": [
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none"
+      ]
+    },
+    "像素 HUD：全部直角 + clip-path 切角 + 双层描边阴影": {
+      "ok": true,
+      "detail": {
+        "radius": [
+          "0px",
+          "0px",
+          "0px",
+          "0px",
+          "0px",
+          "0px"
+        ],
+        "clip": "polygon(3px 0px, calc(100% - 3px) 0px, 1"
+      }
+    },
+    "像素字体内嵌并已加载（Fusion Pixel 12px Monospaced SC / OFL-1.1）": {
+      "ok": true,
+      "detail": "FusionPixel, \"Courier New\", ui-monospace, monospace"
+    },
+    "动效关键帧齐备（待机/闪白/震动/飘字/胜利/高亮环/脉冲）": {
+      "ok": true,
+      "detail": []
+    },
+    "附近卡片有克制小标且与五行相克表一致": {
+      "ok": true,
+      "detail": [
+        {
+          "ctr": "平",
+          "expected": "平",
+          "tier": "dist far",
+          "dist": 142,
+          "text": "远 · 142m"
+        }
+      ]
+    },
+    "附近卡片距离分层（<50m 近 / 50–120m 中 / >120m 远）": {
+      "ok": true,
+      "detail": [
+        {
+          "ctr": "平",
+          "expected": "平",
+          "tier": "dist far",
+          "dist": 142,
+          "text": "远 · 142m"
+        }
+      ]
+    },
+    "点卡片居中该宠物并给 marker 短暂高亮环": {
+      "ok": true,
+      "detail": {
+        "sel": true,
+        "hl": true,
+        "anim": "idleBobMarker, hlRing"
+      }
+    },
+    "待机眨眼帧由 32×32 网格派生（未改 sprites.json）": {
+      "ok": true,
+      "detail": {
+        "sameUrl": false,
+        "anim": "idleBobMarker, hlRing",
+        "blinkImgs": 5,
+        "cacheKeys": [
+          "fire",
+          "fire#blink",
+          "earth",
+          "earth#blink",
+          "metal",
+          "wood",
+          "water",
+          "metal#blink"
+        ]
+      }
+    },
+    "地图 marker 待机呼吸动画（idleBob）": {
+      "ok": true,
+      "detail": "idleBobMarker, hlRing"
+    },
+    "marker 待机动画不影响定位（与 latLngToContainerPoint 误差 ≤3px）": {
+      "ok": true,
+      "detail": {
+        "dx": 0,
+        "dy": -1,
+        "anim": "idleBobMarker, hlRing"
+      }
+    },
+    "受击同时触发：伤害飘字 + 容器震动 + 精灵闪白": {
+      "ok": true,
+      "detail": {
+        "n": 1,
+        "hostAnim": "hitShake",
+        "imgAnim": "hitFlash",
+        "cls": [
+          "dmg-float weak"
+        ],
+        "text": [
+          "-5"
+        ]
+      }
+    },
+    "飘字按克制着色（普通 / 克制 strong / 被抵抗 weak 三档类名）": {
+      "ok": true,
+      "detail": [
+        "dmg-float weak"
+      ]
+    },
+    "胜利小演出：横幅 + 精灵跳一下（victoryJump）": {
+      "ok": true,
+      "detail": {
+        "bannerCls": "battle-banner show",
+        "banner": "胜利！ +40 EXP · 升级！",
+        "winAnim": "victoryJump",
+        "label": "再战一场",
+        "disabled": false,
+        "phase": "ENDED"
+      }
+    },
+    "战斗按钮由状态机统一管理（ENDED 后才给重开文案）": {
+      "ok": true,
+      "detail": {
+        "bannerCls": "battle-banner show",
+        "banner": "胜利！ +40 EXP · 升级！",
+        "winAnim": "victoryJump",
+        "label": "再战一场",
+        "disabled": false,
+        "phase": "ENDED"
+      }
+    },
+    "道馆 popup 有「挑战馆主」入口": {
+      "ok": true,
+      "detail": {
+        "text": "金锋道场木道馆 · 馆主 Lv.3（木系）挑战馆主",
+        "hasBtn": true
+      }
+    },
+    "点「挑战馆主」进入道馆战（馆主等级 = 出战宠 +1）": {
+      "ok": true,
+      "detail": {
+        "open": true,
+        "title": "道馆战 · 金锋道场",
+        "mode": "gym",
+        "phase": "IDLE",
+        "enemyLv": 3,
+        "myLv": 2
+      }
+    },
+    "道馆胜利记入 state.gyms（持久化）并更新 HUD 徽章": {
+      "ok": true,
+      "detail": {
+        "has": true,
+        "gyms": {
+          "g:5819,1995": {
+            "name": "金锋道场",
+            "type": "wood",
+            "wins": 1,
+            "firstClear": 1797854837297
+          }
+        },
+        "pill": "徽章 1",
+        "banner": "徽章到手！ +75 EXP",
+        "log": [
+          "火兔 攻击！造成 14 伤害",
+          "胜利！获得 75 经验。 首次攻克 金锋道场，获得徽章！ 道馆额外经验 ×1.5。"
+        ],
+        "saved": [
+          "g:5819,1995"
+        ]
+      }
+    },
+    "补给站「领取补给」→ 捕捉 +15% 小标 + 写入 localStorage": {
+      "ok": true,
+      "detail": {
+        "display": "flex",
+        "text": "补给 +15%",
+        "catchBonus": true,
+        "savedBonus": true,
+        "savedStops": 1,
+        "pop": "古槐补给站补给站 · 领取后 5 分钟内不可再领冷却中 5:00",
+        "hasBtn": false
+      }
+    },
+    "领取后 popup 变冷却剩余、按钮消失": {
+      "ok": true,
+      "detail": {
+        "display": "flex",
+        "text": "补给 +15%",
+        "catchBonus": true,
+        "savedBonus": true,
+        "savedStops": 1,
+        "pop": "古槐补给站补给站 · 领取后 5 分钟内不可再领冷却中 5:00",
+        "hasBtn": false
+      }
+    },
+    "冷却期内重复领取被拒并提示剩余时间": {
+      "ok": true,
+      "detail": {
+        "r": false,
+        "toast": "冷却中，还需 5:00",
+        "left": 299458,
+        "ms": 300000
+      }
+    },
+    "加成提升实际成功率：随机数落在 chance+0.10 仍捕捉成功，且用一次即清": {
+      "ok": true,
+      "detail": {
+        "before": 1,
+        "after": 2,
+        "chance": 0.6,
+        "bonusNow": false,
+        "pill": "冷却 4:58",
+        "display": "flex"
+      }
+    },
+    "加成用掉后 HUD 转冷却剩余（不再显示 +15%）": {
+      "ok": true,
+      "detail": {
+        "before": 1,
+        "after": 2,
+        "chance": 0.6,
+        "bonusNow": false,
+        "pill": "冷却 4:58",
+        "display": "flex"
+      }
+    },
+    "无加成时同一随机数确实捕捉失败（A/B 反证 +15% 生效）": {
+      "ok": true,
+      "detail": {
+        "before": 2,
+        "after": 2,
+        "toast": "火兔 逃走了…"
+      }
+    },
+    "瓦片缓存改存离屏 canvas 引用（不再存 base64 dataURL），LRU 上限 240": {
+      "ok": true,
+      "detail": {
+        "n": 82,
+        "types": [
+          "object"
+        ],
+        "allCanvas": true,
+        "hasString": false,
+        "max": 240
+      }
+    },
+    "定位节流：位移 <15m 且距上次 <3s 时跳过刷宠/POI/重绘": {
+      "ok": true,
+      "detail": {
+        "s0": {
+          "r": 2,
+          "s": 0
+        },
+        "s1": {
+          "r": 2,
+          "s": 1
+        },
+        "s2": {
+          "r": 3,
+          "s": 1
+        }
+      }
+    },
+    "定位节流：位移 >15m 时立即重算": {
+      "ok": true,
+      "detail": {
+        "s0": {
+          "r": 2,
+          "s": 0
+        },
+        "s1": {
+          "r": 2,
+          "s": 1
+        },
+        "s2": {
+          "r": 3,
+          "s": 1
+        }
+      }
+    },
+    "技术债：overlay 不再带 willReadFrequently（只画不读）": {
+      "ok": true,
+      "detail": "ok"
+    },
+    "技术债：瓦片缓存不再 toDataURL，死代码 EVOLVE_LEVEL/evolveTo 已删": {
+      "ok": true,
+      "detail": "ok"
+    },
+    "技术债：战斗用 phase 状态机（IDLE/ACTING/ENDED）替代 setTimeout 链 + onclick 改写": {
+      "ok": true,
+      "detail": "ok"
     },
     "file:// 直开也能像素化（CORS 未被污染）": {
       "ok": true,
@@ -252,6 +627,16 @@
         "tainted": false,
         "pets": 1,
         "explore": "探索 8%"
+      }
+    },
+    "prefers-reduced-motion 下待机/脉冲动画被关闭": {
+      "ok": true,
+      "detail": {
+        "card": "none",
+        "marker": "none",
+        "ring": "none",
+        "dex": null,
+        "blinks": 2
       }
     },
     "console 无 error": {
@@ -263,6 +648,8 @@
       "detail": []
     }
   },
-  "console": [],
+  "console": [
+    "[warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
   "pageErrors": []
 }
