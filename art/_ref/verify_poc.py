@@ -562,8 +562,9 @@ with sync_playwright() as pw:
           and 'inset' in ui['shadow'], {'radius': ui['radius'], 'clip': ui['clip'][:40]})
     check('像素字体内嵌并已加载（Fusion Pixel 12px Monospaced SC / OFL-1.1）',
           ui['fontLoaded'] and 'FusionPixel' in ui['fontFamily'], ui['fontFamily'])
-    need_kf = ['idleBob', 'hitFlash', 'hitShake', 'dmgFloat', 'victoryJump', 'hlRing', 'ringPulse']
-    check('动效关键帧齐备（待机/闪白/震动/飘字/胜利/高亮环/脉冲）',
+    need_kf = ['hitFlash', 'hitShake', 'dmgFloat', 'victoryJump', 'hlRing', 'ringPulse']
+    # 待机呼吸改由 art/frames.json 的 idle 帧轮播（无 CSS 关键帧，idle 轮播另有专项断言）
+    check('动效关键帧齐备（闪白/震动/飘字/胜利/高亮环/脉冲）',
           all(k in ui['keyframes'] for k in need_kf), [k for k in need_kf if k not in ui['keyframes']])
 
     # ---- 附近列表：克制小标 + 距离分层 ----
@@ -612,25 +613,73 @@ with sync_playwright() as pw:
     check('点卡片居中该宠物并给 marker 短暂高亮环',
           bool(hl) and hl['sel'] and hl['hl'] and 'hlRing' in (hl['anim'] or ''), hl)
 
-    # ---- 待机：眨眼帧由网格派生 + idleBob 生效 ----
-    blink = page.evaluate('''() => {
+    # ---- pixel-pet-art 规范接入：数据重同步 / 整数倍 / 锚点 / 多帧 ----
+    # 1) SPRITE_DATA 与 art/sprites.json 深相等（ARTworker 平移对齐锚点后必须重内联）
+    # 2) FRAMES_DATA 与 art/frames.json 深相等（运行时不 fetch，单文件内联）
+    page_sprites = page.evaluate('() => window.__mapPoc.SPRITE_DATA')
+    page_frames = page.evaluate('() => window.__mapPoc.FRAMES_DATA')
+    src_sprites = json.load(io.open('art/sprites.json', encoding='utf-8'))
+    src_frames = json.load(io.open('art/frames.json', encoding='utf-8'))
+    check('SPRITE_DATA 与 art/sprites.json 深相等（锚点重同步成功）',
+          page_sprites == src_sprites,
+          {'ids': [s['id'] for s in page_sprites],
+           'anchors': [s.get('anchor') for s in page_sprites]})
+    check('FRAMES_DATA 与 art/frames.json 深相等',
+          page_frames == src_frames,
+          {'ids': sorted(page_frames.keys()),
+           'frames': sum(len(v['idle']) + len(v['attack']) + len(v['hit']) for v in page_frames.values())})
+
+    # 3) 显示尺寸只允许整数倍 32/64/96（用 computedStyle，弹窗隐藏时仍能读）
+    # 4) marker 锚点语义：x = 宽/2、y = 高×30/32（脚底基线对齐）
+    spec = page.evaluate('''() => {
       const P = window.__mapPoc;
-      const sp = P.CONFIG.SPECIES[0];
-      const a = P.spriteDataURL(sp, false), b = P.spriteDataURL(sp, true);
-      const mk = document.querySelector('.marker-pet');
+      P.renderDex(); P.renderPets();          // 面板/图鉴未打开也要能量到尺寸（computedStyle）
+      const px = sel => [...document.querySelectorAll(sel)].map(e => Math.round(parseFloat(getComputedStyle(e).width)));
+      const ic = P.petMarkers.size ? [...P.petMarkers.values()][0].marker.options.icon.options : null;
+      const sp0 = P.CONFIG.SPECIES[0];
+      const shinyUrl = P.spriteFrameURL(sp0.id, 'idle', 0, true);
       return {
-        sameUrl: a === b,
-        anim: mk ? getComputedStyle(mk).animationName : null,
-        blinkImgs: document.querySelectorAll('img[data-sid]').length,
-        cacheKeys: Object.keys(P.spriteCache)
+        sizes: { cards: px('.pet-card img'), markers: px('.marker-pet'), rows: px('.pet-row img'),
+                 dex: px('.dex-item img'), fighters: px('.fighter img'), me: px('.marker-me') },
+        iconSize: ic && ic.iconSize, iconAnchor: ic && ic.iconAnchor,
+        petDisplay: P.PET_DISPLAY, petAnchor: P.PET_ANCHOR, idleFrames: P.IDLE_FRAMES,
+        shinyDiff: shinyUrl !== P.spriteFrameURL(sp0.id, 'idle', 0, false),
+        shinyCache: Object.keys(P.frameCache).filter(k => k.indexOf('#shiny') >= 0).length,
+        anim: { IDLE_FPS: P.ANIM.IDLE_FPS, ATTACK_FPS: P.ANIM.ATTACK_FPS, HIT_HOLD_MS: P.ANIM.HIT_HOLD_MS }
       };
     }''')
-    check('待机眨眼帧由 32×32 网格派生（未改 sprites.json）',
-          (not blink['sameUrl']) and blink['blinkImgs'] > 0 and any('#' in k for k in blink['cacheKeys']), blink)
-    check('地图 marker 待机呼吸动画（idleBob）',
-          'idleBob' in (blink['anim'] or ''), blink['anim'])
+    all_sizes = [v for k in spec['sizes'] for v in spec['sizes'][k]]
+    check('所有宠物精灵显示尺寸 ∈ {32,64,96}（卡片/地图/我的宠物/对战/图鉴）',
+          bool(all_sizes) and all(v in (32, 64, 96) for v in all_sizes)
+          and spec['sizes']['markers'] and all(v == 64 for v in spec['sizes']['markers'])
+          and spec['sizes']['rows'] and all(v == 64 for v in spec['sizes']['rows']), spec['sizes'])
+    check('地图宠物 marker 64px + 底边居中锚点 [w/2, h*30/32]',
+          spec['iconSize'] == [64, 64] and spec['iconAnchor'] == [32, 60],
+          {'iconSize': spec['iconSize'], 'iconAnchor': spec['iconAnchor'],
+           'PET_ANCHOR': spec['petAnchor']})
+    check('闪光帧与普通帧 URL 不同（同外观异色调色盘，缓存带 #shiny）',
+          spec['shinyDiff'] and spec['shinyCache'] > 0,
+          {'shinyDiff': spec['shinyDiff'], 'shinyCacheKeys': spec['shinyCache']})
 
-    # marker 呼吸动画不能抢走 Leaflet 的内联 transform（否则所有宠物吸到 (0,0)）
+    # 5) idle 帧轮播：隔 300ms 两次采样 src 必须变化
+    IDLE_SEL = "'.pet-card img, .marker-pet, .pet-row img, .dex-item img'"
+    f1 = page.evaluate("() => [...document.querySelectorAll(%s)].map(e => e.src)" % IDLE_SEL)
+    page.wait_for_timeout(300)
+    f2 = page.evaluate("() => [...document.querySelectorAll(%s)].map(e => e.src)" % IDLE_SEL)
+    changed = sum(1 for a, b in zip(f1, f2) if a != b)
+    check('idle 帧轮播生效（隔 300ms 采样 src 变化）',
+          bool(f1) and changed >= 1, {'n': len(f1), 'changed': changed, 'idleFrames': spec['idleFrames']})
+    page.screenshot(path='art/ui-frames-map.png')
+    print('screenshot -> art/ui-frames-map.png (地图 64px 宠物 marker)')
+    page.click('#btnPets')
+    page.wait_for_timeout(600)
+    page.screenshot(path='art/ui-frames-idle.png')
+    print('screenshot -> art/ui-frames-idle.png (我的宠物 64px idle 帧)')
+    page.click('#btnClosePets')
+    page.wait_for_timeout(300)
+
+    # marker 锚点不能抢走 Leaflet 的内联 transform（否则所有宠物吸到 (0,0)）
+    # 新规范：iconAnchor=[32,60] 底边居中 → 中心比锚点高 28px，改断底边与锚点对齐
     pos = page.evaluate('''() => {
       const P = window.__mapPoc;
       const entry = [...P.petMarkers.entries()][0];
@@ -640,18 +689,35 @@ with sync_playwright() as pw:
       const r = el.getBoundingClientRect();
       const mapR = P.map().getContainer().getBoundingClientRect();
       const exp = P.map().latLngToContainerPoint(mk.getLatLng());
-      const cx = r.left + r.width / 2 - mapR.left, cy = r.top + r.height / 2 - mapR.top;
-      return { dx: Math.round(cx - exp.x), dy: Math.round(cy - exp.y),
+      const cx = r.left + r.width / 2 - mapR.left;
+      const by = r.bottom - mapR.top;
+      return { dx: Math.round(cx - exp.x), dby: Math.round(by - exp.y),
+               w: Math.round(r.width), h: Math.round(r.height),
                anim: getComputedStyle(el).animationName };
     }''')
-    check('marker 待机动画不影响定位（与 latLngToContainerPoint 误差 ≤3px）',
-          bool(pos) and abs(pos['dx']) <= 3 and abs(pos['dy']) <= 3, pos)
+    check('marker 底边居中锚点定位准确（中心 x / 锚点 y 误差 ≤3px）',
+          bool(pos) and abs(pos['dx']) <= 3
+          and abs(pos['dby'] - (pos['h'] - 60)) <= 3, pos)
 
     # ---- 受击：飘字 + 震动 + 闪白 ----
     page.evaluate("() => { const P=window.__mapPoc; P.state.pets.forEach(p => { p.hp = P.statsFor(p).hp; }); P.saveState(); }")
     page.click('#btnBattle')
     page.wait_for_timeout(400)
     page.evaluate("() => { const b = window.__mapPoc.battle(); if (b) { b.myStats.spd = 99; b.enemy.spd = 0; } }")
+    # 单点采样在慢机器上会错过 340ms 的 hit 窗口：先挂 MutationObserver 记录 .hit 时刻的动画名
+    page.evaluate('''() => {
+      const ef = document.getElementById('enemyFighter');
+      const im = ef.querySelector('img');
+      window.__hitObs = { hit: false, shake: null, flash: null };
+      window.__hitObsCtl = new MutationObserver(() => {
+        if (ef.classList.contains('hit')) {
+          window.__hitObs.hit = true;
+          window.__hitObs.shake = getComputedStyle(ef).animationName;
+          window.__hitObs.flash = getComputedStyle(im).animationName;
+        }
+      });
+      window.__hitObsCtl.observe(ef, { attributes: true, attributeFilter: ['class'] });
+    }''')
     page.evaluate("() => { window.__mapPoc.__rnd = Math.random; Math.random = () => 0.5; }")
     page.click('#moveGrid button.move-btn')
     page.wait_for_timeout(90)
@@ -659,21 +725,65 @@ with sync_playwright() as pw:
     fx = page.evaluate('''() => {
       const ef = document.getElementById('enemyFighter');
       const fl = [...document.querySelectorAll('.dmg-float')];
-      return { n: fl.length, hostAnim: getComputedStyle(ef).animationName,
-               imgAnim: getComputedStyle(ef.querySelector('img')).animationName,
+      const ob = window.__hitObs || {};
+      if (window.__hitObsCtl) { window.__hitObsCtl.disconnect(); }
+      return { n: fl.length, hostAnim: ob.shake || getComputedStyle(ef).animationName,
+               imgAnim: ob.flash || getComputedStyle(ef.querySelector('img')).animationName,
+               observedHit: !!ob.hit,
                cls: fl.map(e => e.className), text: fl.map(e => e.textContent) };
     }''')
     check('受击同时触发：伤害飘字 + 容器震动 + 精灵闪白',
-          fx['n'] >= 1 and fx['hostAnim'] == 'hitShake' and fx['imgAnim'] == 'hitFlash'
+          fx['n'] >= 1 and fx['observedHit'] and fx['hostAnim'] == 'hitShake' and fx['imgAnim'] == 'hitFlash'
           and fx['text'][0].startswith('-'), fx)
     check('飘字按克制着色（普通 / 克制 strong / 被抵抗 weak 三档类名）',
           all(c.replace('dmg-float', '').strip() in ('', 'strong', 'weak', 'crit', 'miss') for c in fx['cls']), fx['cls'])
+    frames_anim = page.evaluate('''() => {
+      const P = window.__mapPoc;
+      const keys = Object.keys(P.frameCache);
+      return { log: P.animLog.slice(-4).map(x => ({ kind: x.kind, sid: x.sid, shiny: x.shiny })),
+               attackFrames: keys.filter(k => k.indexOf('|attack|') >= 0).length,
+               hitFrames: keys.filter(k => k.indexOf('|hit|') >= 0).length,
+               locks: [...document.querySelectorAll('.fighter img')].map(e => e.dataset.animLock || '0') };
+    }''')
+    kinds = [x['kind'] for x in frames_anim['log']]
+    check('攻击出手播 attack 帧、受击方出现 hit 剪影帧（结算逻辑不变）',
+          'attack' in kinds and 'hit' in kinds
+          and frames_anim['attackFrames'] >= 4 and frames_anim['hitFrames'] >= 1, frames_anim)
     page.screenshot(path='art/ui-battle.png')
     print('screenshot -> art/ui-battle.png (受击瞬间：飘字/闪白/震动)')
     for _w in range(12):
         if page.evaluate("() => (window.__mapPoc.battle() || {}).phase") in ('IDLE', 'ENDED'):
             break
         page.wait_for_timeout(400)
+
+    # 截图抓帧：headless 截图往返（>300ms）无法稳定落在 500ms 的 attack 段 / 120ms 的 hit 窗口，
+    # 所以在行动结束后把双方定格到对应帧再拍（帧 URL 与运行时同一 spriteFrameURL，不是另画的假图）
+    page.evaluate('''() => {
+      const P = window.__mapPoc;
+      const aImg = document.querySelector('#myFighter img');
+      const dImg = document.querySelector('#enemyFighter img');
+      aImg.dataset.animLock = '1'; dImg.dataset.animLock = '1';
+      aImg.src = P.spriteFrameURL(aImg.dataset.sid, 'attack', 2, aImg.dataset.shiny === '1');
+      dImg.src = P.spriteFrameURL(dImg.dataset.sid, 'idle', 0, dImg.dataset.shiny === '1');
+    }''')
+    page.screenshot(path='art/ui-frames-attack.png')
+    page.evaluate('''() => {
+      const P = window.__mapPoc;
+      const aImg = document.querySelector('#myFighter img');
+      const dImg = document.querySelector('#enemyFighter img');
+      aImg.src = P.spriteFrameURL(aImg.dataset.sid, 'idle', 0, aImg.dataset.shiny === '1');
+      dImg.src = P.spriteFrameURL(dImg.dataset.sid, 'hit', 0, dImg.dataset.shiny === '1');
+    }''')
+    page.screenshot(path='art/ui-frames-hit.png')
+    page.evaluate('''() => {
+      const P = window.__mapPoc;
+      const aImg = document.querySelector('#myFighter img');
+      const dImg = document.querySelector('#enemyFighter img');
+      aImg.dataset.animLock = '0'; dImg.dataset.animLock = '0';
+      aImg.src = P.spriteFrameURL(aImg.dataset.sid, 'idle', 0, aImg.dataset.shiny === '1');
+      dImg.src = P.spriteFrameURL(dImg.dataset.sid, 'idle', 0, dImg.dataset.shiny === '1');
+    }''')
+    print('screenshot -> art/ui-frames-attack.png / art/ui-frames-hit.png (定格 attack_2 / hit_0)')
 
     # ---- 胜利演出 ----
     page.evaluate('() => { const b = window.__mapPoc.battle(); if (b) { b.enemyHp = 1; b.enemy.maxHp = b.enemyMaxHp; } }')
@@ -1899,6 +2009,11 @@ with sync_playwright() as pw:
     }''')
     check('prefers-reduced-motion 下待机/脉冲动画被关闭',
           all(v in (None, 'none') for v in (rm['card'], rm['marker'], rm['ring'], rm['dex'])), rm)
+    rm1 = page.evaluate("() => [...document.querySelectorAll('img[data-sid]')].map(e => e.src)")
+    page.wait_for_timeout(400)
+    rm2 = page.evaluate("() => [...document.querySelectorAll('img[data-sid]')].map(e => e.src)")
+    check('prefers-reduced-motion 下 idle 帧不轮播（固定 idle_0）',
+          bool(rm1) and rm1 == rm2, {'n': len(rm1), 'same': rm1 == rm2})
     ctx.close()
     browser.close()
 

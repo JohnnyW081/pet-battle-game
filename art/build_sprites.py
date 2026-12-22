@@ -17,6 +17,7 @@ import os
 import sys
 
 N = 32  # 画布边长
+ANCHOR = (16, 30)  # 底部居中锚点：脚底落在 y=30 基线，水平中心 x=16
 
 # ---------------------------------------------------------------- 画布与图元
 
@@ -448,15 +449,40 @@ SPRITES.forEach(function (sp) { grid.append(card(sp)); });
 '''
 
 
+def align_anchor(cv):
+    """整数平移整个网格，让精灵落到规范锚点 (16, 30)。只位移不改造型。"""
+    bb = cv.bbox()
+    if bb is None:
+        return (0, 0)
+    x0, y0, x1, y1 = bb
+    dx = int(round(ANCHOR[0] - (x0 + x1) / 2.0))
+    dy = ANCHOR[1] - y1
+    if dx == 0 and dy == 0:
+        return (0, 0)
+    before = sum(1 for y in range(N) for x in range(N) if cv.g[y][x] != '.')
+    g = [['.'] * N for _ in range(N)]
+    for y in range(N):
+        for x in range(N):
+            nx, ny = x + dx, y + dy
+            if 0 <= nx < N and 0 <= ny < N:
+                g[ny][nx] = cv.g[y][x]
+    cv.g = g
+    after = sum(1 for y in range(N) for x in range(N) if cv.g[y][x] != '.')
+    assert before == after, '对齐裁掉了像素: %d -> %d' % (before, after)
+    return (dx, dy)
+
+
 def build_all():
     out = []
     for sp in SPRITES:
         cv = sp['build']()
         cv.outline()
+        d = align_anchor(cv)
         rows = cv.rows()
         assert len(rows) == N and all(len(r) == N for r in rows), sp['id']
         out.append({
             'id': sp['id'], 'name': sp['name'], 'element': sp['element'],
+            'anchor': list(ANCHOR),
             'palette': sp['palette'], 'grid': rows,
         })
     return out
@@ -506,7 +532,9 @@ def main():
     for sp, meta in zip(sprites, SPRITES):
         cv = Canvas()
         cv.g = [list(r) for r in sp['grid']]
-        print('%-6s bbox=%s' % (sp['id'], cv.bbox()))
+        bb = cv.bbox()
+        print('%-6s bbox=%s bottom=%d cx=%.1f anchor=%s' %
+              (sp['id'], bb, bb[3], (bb[0] + bb[2]) / 2.0, ANCHOR))
     path = os.path.join(here, 'sprites.json')
     with open(path, 'w', encoding='utf-8') as f:
         json.dump(sprites, f, ensure_ascii=False, indent=2)

@@ -284,7 +284,7 @@
         "modalOpen": true,
         "title": "对战 · 打 AI",
         "myName": "土壳龟土",
-        "enemyName": "金甲兽金"
+        "enemyName": "木芽灵木"
       }
     },
     "攻击 → 回合结算写进战斗日志": {
@@ -292,17 +292,17 @@
       "detail": {
         "logLines": 3,
         "log": [
-          "野外出现了一只 金甲兽（Lv.2）！",
-          "金甲兽 使用 金刃斩！造成 4 伤害",
-          "土壳龟 使用 落石！造成 6 伤害"
+          "野外出现了一只 木芽灵（Lv.4）！",
+          "木芽灵 使用 藤鞭！造成 8 伤害 克制!",
+          "土壳龟 使用 落石！造成 4 伤害 被抵抗…"
         ],
-        "myHp": "84/88",
-        "enemyHp": "51/57"
+        "myHp": "80/88",
+        "enemyHp": "67/71"
       }
     },
     "战斗可正常结束并给出结果按钮": {
       "ok": true,
-      "detail": "再战一场"
+      "detail": "再来一次"
     },
     "图鉴列出 5 只且有 1 只已解锁": {
       "ok": true,
@@ -366,7 +366,7 @@
       "ok": true,
       "detail": "FusionPixel, \"Courier New\", ui-monospace, monospace"
     },
-    "动效关键帧齐备（待机/闪白/震动/飘字/胜利/高亮环/脉冲）": {
+    "动效关键帧齐备（闪白/震动/飘字/胜利/高亮环/脉冲）": {
       "ok": true,
       "detail": []
     },
@@ -399,36 +399,126 @@
       "detail": {
         "sel": true,
         "hl": true,
-        "anim": "idleBobMarker, hlRing"
+        "anim": "hlRing"
       }
     },
-    "待机眨眼帧由 32×32 网格派生（未改 sprites.json）": {
+    "SPRITE_DATA 与 art/sprites.json 深相等（锚点重同步成功）": {
       "ok": true,
       "detail": {
-        "sameUrl": false,
-        "anim": "idleBobMarker, hlRing",
-        "blinkImgs": 5,
-        "cacheKeys": [
-          "earth",
-          "earth#blink",
+        "ids": [
           "metal",
-          "metal#blink",
           "wood",
           "water",
-          "fire"
+          "fire",
+          "earth"
+        ],
+        "anchors": [
+          [
+            16,
+            30
+          ],
+          [
+            16,
+            30
+          ],
+          [
+            16,
+            30
+          ],
+          [
+            16,
+            30
+          ],
+          [
+            16,
+            30
+          ]
         ]
       }
     },
-    "地图 marker 待机呼吸动画（idleBob）": {
-      "ok": true,
-      "detail": "idleBobMarker, hlRing"
-    },
-    "marker 待机动画不影响定位（与 latLngToContainerPoint 误差 ≤3px）": {
+    "FRAMES_DATA 与 art/frames.json 深相等": {
       "ok": true,
       "detail": {
-        "dx": -0.0,
-        "dy": -1,
-        "anim": "idleBobMarker, hlRing"
+        "ids": [
+          "earth",
+          "fire",
+          "metal",
+          "water",
+          "wood"
+        ],
+        "frames": 45
+      }
+    },
+    "所有宠物精灵显示尺寸 ∈ {32,64,96}（卡片/地图/我的宠物/对战/图鉴）": {
+      "ok": true,
+      "detail": {
+        "cards": [
+          32
+        ],
+        "markers": [
+          64
+        ],
+        "rows": [
+          64
+        ],
+        "dex": [
+          64,
+          64,
+          64,
+          64,
+          64
+        ],
+        "fighters": [
+          64,
+          64,
+          64,
+          64
+        ],
+        "me": [
+          32
+        ]
+      }
+    },
+    "地图宠物 marker 64px + 底边居中锚点 [w/2, h*30/32]": {
+      "ok": true,
+      "detail": {
+        "iconSize": [
+          64,
+          64
+        ],
+        "iconAnchor": [
+          32,
+          60
+        ],
+        "PET_ANCHOR": [
+          32,
+          60
+        ]
+      }
+    },
+    "闪光帧与普通帧 URL 不同（同外观异色调色盘，缓存带 #shiny）": {
+      "ok": true,
+      "detail": {
+        "shinyDiff": true,
+        "shinyCacheKeys": 1
+      }
+    },
+    "idle 帧轮播生效（隔 300ms 采样 src 变化）": {
+      "ok": true,
+      "detail": {
+        "n": 8,
+        "changed": 4,
+        "idleFrames": 4
+      }
+    },
+    "marker 底边居中锚点定位准确（中心 x / 锚点 y 误差 ≤3px）": {
+      "ok": true,
+      "detail": {
+        "dx": 0,
+        "dby": 4,
+        "w": 64,
+        "h": 64,
+        "anim": "none"
       }
     },
     "受击同时触发：伤害飘字 + 容器震动 + 精灵闪白": {
@@ -437,11 +527,12 @@
         "n": 1,
         "hostAnim": "hitShake",
         "imgAnim": "hitFlash",
+        "observedHit": true,
         "cls": [
           "dmg-float"
         ],
         "text": [
-          "-5"
+          "-7"
         ]
       }
     },
@@ -451,11 +542,46 @@
         "dmg-float"
       ]
     },
+    "攻击出手播 attack 帧、受击方出现 hit 剪影帧（结算逻辑不变）": {
+      "ok": true,
+      "detail": {
+        "log": [
+          {
+            "kind": "hit",
+            "sid": "wood",
+            "shiny": false
+          },
+          {
+            "kind": "attack",
+            "sid": "wood",
+            "shiny": false
+          },
+          {
+            "kind": "hit",
+            "sid": "earth",
+            "shiny": false
+          },
+          {
+            "kind": "attack",
+            "sid": "earth",
+            "shiny": false
+          }
+        ],
+        "attackFrames": 8,
+        "hitFrames": 2,
+        "locks": [
+          "0",
+          "0",
+          "1",
+          "0"
+        ]
+      }
+    },
     "胜利小演出：横幅 + 精灵跳一下（victoryJump）": {
       "ok": true,
       "detail": {
         "bannerCls": "battle-banner show",
-        "banner": "胜利！ +50 EXP",
+        "banner": "胜利！ +60 EXP",
         "winAnim": "victoryJump",
         "label": "再战一场",
         "disabled": false,
@@ -467,7 +593,7 @@
       "ok": true,
       "detail": {
         "bannerCls": "battle-banner show",
-        "banner": "胜利！ +50 EXP",
+        "banner": "胜利！ +60 EXP",
         "winAnim": "victoryJump",
         "label": "再战一场",
         "disabled": false,
@@ -502,7 +628,7 @@
             "name": "金锋道场",
             "type": "wood",
             "wins": 1,
-            "firstClear": 1797879837219
+            "firstClear": 1797908636667
           }
         },
         "pill": "徽章 1",
@@ -545,7 +671,7 @@
       "detail": {
         "r": false,
         "toast": "冷却中，还需 5:00",
-        "left": 299373,
+        "left": 299486,
         "ms": 300000
       }
     },
@@ -558,7 +684,7 @@
         "success": true,
         "chance": 0.4700000000000001,
         "bonusNow": false,
-        "pill": "冷却 4:56",
+        "pill": "冷却 4:57",
         "display": "flex"
       }
     },
@@ -571,7 +697,7 @@
         "success": true,
         "chance": 0.4700000000000001,
         "bonusNow": false,
-        "pill": "冷却 4:56",
+        "pill": "冷却 4:57",
         "display": "flex"
       }
     },
@@ -667,17 +793,17 @@
           "hp": 88,
           "rate": 0.32000000000000006
         },
-        "hpAfter": 80,
-        "rateAfter": 0.3854545454545455,
-        "log": 4,
-        "myHp": 49
+        "hpAfter": 82,
+        "rateAfter": 0.36909090909090914,
+        "log": 3,
+        "myHp": 50
       }
     },
     "P1-1 高级球倍率 > 普通球（公式断言）": {
       "ok": true,
       "detail": {
-        "normal": 0.3854545454545455,
-        "great": 0.5781818181818182,
+        "normal": 0.36909090909090914,
+        "great": 0.5536363636363637,
         "mNormal": 1,
         "mGreat": 1.5
       }
@@ -695,7 +821,7 @@
         "res": {
           "success": false,
           "shakes": 2,
-          "chance": 0.3854545454545455
+          "chance": 0.36909090909090914
         },
         "after": {
           "normal": 7,
@@ -706,7 +832,7 @@
         },
         "phase": "IDLE",
         "log": [
-          "你投出了精灵球！（捕获率 39%）",
+          "你投出了精灵球！（捕获率 37%）",
           "差一点就抓到了！"
         ]
       }
@@ -716,7 +842,7 @@
       "detail": {
         "success": false,
         "shakes": 2,
-        "chance": 0.3854545454545455
+        "chance": 0.36909090909090914
       }
     },
     "P1-1 失败后可立刻再投（无 30s 冷却，phase 回 IDLE）": {
@@ -728,7 +854,7 @@
       "detail": {
         "success": true,
         "shakes": 3,
-        "chance": 0.3854545454545455
+        "chance": 0.36909090909090914
       }
     },
     "P1-1 成功宠物等级 = 野生等级、dex+1、面板关闭": {
@@ -737,7 +863,7 @@
         "res": {
           "success": true,
           "shakes": 3,
-          "chance": 0.3854545454545455
+          "chance": 0.36909090909090914
         },
         "wildLv": 3,
         "wildId": "earth",
@@ -901,11 +1027,11 @@
         },
         "after": {
           "pp": 19,
-          "enemyHp": 908
+          "enemyHp": 907
         },
         "logs": [
-          "野外出现了一只 土壳龟（Lv.6）！",
-          "火兔 使用 火花！造成 8 伤害 暴击!",
+          "野外出现了一只 土壳龟（Lv.4）！",
+          "火兔 使用 火花！造成 9 伤害 暴击!",
           "灼烧了！",
           "土壳龟 使用 落石！造成 7 伤害",
           "土壳龟 受到灼烧伤害 -83！"
@@ -968,7 +1094,7 @@
     "P1-3 真实回合：敌方速度更快时敌方先行动（日志首行是敌方招式）": {
       "ok": true,
       "detail": {
-        "first": "土壳龟 使用 落石！造成 10 伤害 <span class=\"crit-label\">暴击!</span>",
+        "first": "土壳龟 使用 落石！造成 9 伤害 <span class=\"crit-label\">暴击!</span>",
         "foeMove": "落石"
       }
     },
@@ -1020,23 +1146,23 @@
       "ok": true,
       "detail": {
         "turns": [
-          4,
-          7,
-          3,
-          4,
-          9,
           5,
           6,
           4,
+          4,
+          9,
+          4,
+          6,
+          3,
           5,
           9
         ],
-        "avgTurns": 5.6,
+        "avgTurns": 5.5,
         "minT": 3,
         "maxT": 9,
-        "avgPct": 0.19587425851983298,
+        "avgPct": 0.19767817455564488,
         "minP": 0.1111111111111111,
-        "maxP": 0.40476190476190477
+        "maxP": 0.4523809523809524
       }
     },
     "P1-3 战斗结束清空状态与能力等级": {
@@ -1154,7 +1280,7 @@
     },
     "P1-5 newPet 产出合法 iv(0~31)/nature(≥5 种) + 存档往返不丢": {
       "ok": true,
-      "detail": 41
+      "detail": 108
     },
     "P1-5 statsFor 受 iv/nature 影响（A/B：iv31 > iv0，性格 up/down 互换）": {
       "ok": true,
@@ -1324,6 +1450,13 @@
         "ring": "none",
         "dex": null,
         "blinks": 2
+      }
+    },
+    "prefers-reduced-motion 下 idle 帧不轮播（固定 idle_0）": {
+      "ok": true,
+      "detail": {
+        "n": 2,
+        "same": true
       }
     },
     "console 无 error": {

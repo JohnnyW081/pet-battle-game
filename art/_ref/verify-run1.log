@@ -1,0 +1,147 @@
+[PASS] leaflet 已加载  -> object
+[PASS] 瓦片全部落在 16 色调色盘内  -> 0/196608 越界
+[PASS] 瓦片是 4x4 像素块（无抗锯齿）  -> True
+[PASS] 调色盘正好 16 色  -> 16
+[PASS] 像素瓦片数量 > 0  -> 8
+[PASS] 覆盖层 canvas 有内容  -> {'w': 910, 'h': 1380, 'opaquePx': 1168155, 'colors': 500}
+[PASS] 图鉴为 5 只（金木水火土）  -> 0/5
+[PASS] 精灵表就是 5 只五行  -> ['金甲兽/metal', '木芽灵/wood', '水泡鱼/water', '火兔/fire', '土壳龟/earth']
+[PASS] 灵域 HUD 已显示  -> 木灵域
+[PASS] 探索度已点亮（>0%）  -> 探索 8% visited=2
+[PASS] 宠物按灵域加权刷出  -> [{'name': '土壳龟', 'type': 'earth', 'dist': 142}]
+[PASS] 宠物全在玩家 200m 内  -> 142
+[PASS] 道馆/补给站已生成  -> 2
+[PASS] 缩放限制 15~18  -> [15, 18]
+[PASS] 五行相克表正确  -> {'metal': ['wood'], 'wood': ['earth'], 'earth': ['water'], 'water': ['fire'], 'fire': ['metal']}
+[PASS] WGS-84 → GCJ-02 纠偏生效（400~900m 且偏东北）  -> 555m
+[PASS] 灵域弱填充 alpha≈0.08 生效（关雾统计）  -> {'fill': {'metal': 0, 'wood': 405139, 'water': 155828, 'fire': 61380, 'earth': 0}, 'present': ['wood', 'water', 'fire']}
+[PASS] 灵域只在异属性交界画细线（alpha≈0.5）  -> {'edge': {'metal': 0, 'wood': 0, 'water': 115, 'fire': 0, 'earth': 0}, 'present': ['water']}
+[PASS] 灵域不再是每格四边粗框（细线像素 << 填充像素）  -> {'edgeSum': 115, 'fillSum': 622347, 'ratio': 0.0002}
+[PASS] 迷雾=整张暗幕（单一 alpha 占主导）+ 已探索区镂空  -> {'total': 627900, 'holes': 98831, 'mode': 149, 'modeShare': 0.801, 'distinctAlpha': 172}
+[PASS] 200m 呼吸脉冲是独立 CSS 动画层（不逐帧重绘 overlay）  -> {'display': 'block', 'size': '437px', 'anim': 'ringPulse', 'dur': '2.8s'}
+[PASS] 200m 圈内填充已弱化（A/B 实测 0.10 vs 0.055，圈心 alpha 下降 ≥5）  -> {'old(0.10)': 54, 'new(0.055)': 44}
+[PASS] 底图量化降噪：孤立噪点下降 ≥20%（真实瓦片 old vs new）  -> {'perTile': {'z16': {'oldSpeckles': 315, 'newSpeckles': 224, 'oldColors': 14, 'newColors': 11}, 'z18': {'oldSpeckles': 150, 'newSpeckles': 101, 'oldColors': 9, 'newColors': 6}}, 'oldTotal': 465, 'newTotal': 325, 'reduction': '30%'}
+[PASS] 底图量化降噪：用色数也下降（街区更整块）  -> {'z16': [14, 11], 'z18': [9, 6]}
+[PASS] z15 / z18 极限缩放都有像素化瓦片  -> {15: {'tileCount': 15, 'badPx': 0, 'totalPx': 196608, 'uniformBlocks': True, 'palSize': 16}, 18: {'tileCount': 12, 'badPx': 0, 'totalPx': 196608, 'uniformBlocks': True, 'palSize': 16}}
+[PASS] 瓦片缓存命中后仍可见（visibility 不为 hidden）  -> {'n': 8, 'loaded': 8, 'hidden': 0, 'cache': 50}
+screenshot -> art/ui-polish.png
+[PASS] 点宠物能捕捉成功并入库（遭遇 → 投球 → 摇 3 下）  -> {'before': {'dex': 0, 'pets': 0}, 'encOpen': True, 'wildLv': 3, 'res': {'success': True, 'shakes': 3, 'chance': 0.32000000000000006}, 'after': {'dex': 1, 'pets': 1}, 'lastLv': 3, 'toast': '捕捉成功！土壳龟 Lv.3', 'dexText': '1/5', 'petBadge': '1'}
+[PASS] 捕捉后图鉴/宠物角标更新  -> {'before': {'dex': 0, 'pets': 0}, 'encOpen': True, 'wildLv': 3, 'res': {'success': True, 'shakes': 3, 'chance': 0.32000000000000006}, 'after': {'dex': 1, 'pets': 1}, 'lastLv': 3, 'toast': '捕捉成功！土壳龟 Lv.3', 'dexText': '1/5', 'petBadge': '1'}
+[PASS] 对战面板可开、双方精灵已就位  -> {'modalOpen': True, 'title': '对战 · 打 AI', 'myName': '土壳龟土', 'enemyName': '木芽灵木'}
+[PASS] 攻击 → 回合结算写进战斗日志  -> {'logLines': 3, 'log': ['野外出现了一只 木芽灵（Lv.3）！', '木芽灵 使用 藤鞭！造成 8 伤害 克制!', '土壳龟 使用 落石！造成 4 伤害 被抵抗…'], 'myHp': '80/88', 'enemyHp': '59/63'}
+[PASS] 战斗可正常结束并给出结果按钮  -> 再来一次
+screenshot -> art/p1-moves-log.png
+[PASS] 图鉴列出 5 只且有 1 只已解锁  -> {'count': 5, 'unlocked': 1, 'names': ['???', '???', '???', '???', '土壳龟土']}
+[PASS] 拖动地图后宠物仍在玩家 200m 内（修掉拖图抓怪）  -> {'n': 1, 'max': 142}
+[PASS] 超出捕捉范围给"太远了"提示  -> 太远了，走近点（还差 142m）
+[PASS] 道馆/补给站可点出名称+类型  -> {'text': '古槐补给站补给站 · 领取后 5 分钟内不可再领每次可领：精灵球 x2 + 全队 HP 回满 + 下次捕捉 +15%领取补给', 'n': 3, 'icon': 'data:image/png;base64,iVBORw0K'}
+[PASS] 像素 HUD：HUD/按钮/弹窗已无 backdrop-filter 毛玻璃  -> ['none', 'none', 'none', 'none', 'none', 'none']
+[PASS] 像素 HUD：全部直角 + clip-path 切角 + 双层描边阴影  -> {'radius': ['0px', '0px', '0px', '0px', '0px', '0px'], 'clip': 'polygon(3px 0px, calc(100% - 3px) 0px, 1'}
+[PASS] 像素字体内嵌并已加载（Fusion Pixel 12px Monospaced SC / OFL-1.1）  -> FusionPixel, "Courier New", ui-monospace, monospace
+[FAIL] 动效关键帧齐备（待机/闪白/震动/飘字/胜利/高亮环/脉冲）  -> ['idleBob']
+[PASS] 附近卡片有克制小标且与五行相克表一致  -> [{'ctr': '平', 'expected': '平', 'tier': 'dist far', 'dist': 142, 'text': '远 · 142m'}]
+[PASS] 附近卡片距离分层（<50m 近 / 50–120m 中 / >120m 远）  -> [{'ctr': '平', 'expected': '平', 'tier': 'dist far', 'dist': 142, 'text': '远 · 142m'}]
+[PASS] 点卡片居中该宠物并给 marker 短暂高亮环  -> {'sel': True, 'hl': True, 'anim': 'hlRing'}
+[PASS] SPRITE_DATA 与 art/sprites.json 深相等（锚点重同步成功）  -> {'ids': ['metal', 'wood', 'water', 'fire', 'earth'], 'anchors': [[16, 30], [16, 30], [16, 30], [16, 30], [16, 30]]}
+[PASS] FRAMES_DATA 与 art/frames.json 深相等  -> {'ids': ['earth', 'fire', 'metal', 'water', 'wood'], 'frames': 45}
+[PASS] 所有宠物精灵显示尺寸 ∈ {32,64,96}（卡片/地图/我的宠物/对战/图鉴）  -> {'cards': [32], 'markers': [64], 'rows': [], 'dex': [64, 64, 64, 64, 64], 'fighters': [64, 64, 64, 64], 'me': [32]}
+[PASS] 地图宠物 marker 64px + 底边居中锚点 [w/2, h*30/32]  -> {'iconSize': [64, 64], 'iconAnchor': [32, 60], 'PET_ANCHOR': [32, 60]}
+[PASS] 闪光帧与普通帧 URL 不同（同外观异色调色盘，缓存带 #shiny）  -> {'shinyDiff': True, 'shinyCacheKeys': 1}
+[PASS] idle 帧轮播生效（隔 300ms 采样 src 变化）  -> {'n': 2, 'changed': 2, 'idleFrames': 4}
+screenshot -> art/ui-frames-map.png (地图 64px 宠物 marker)
+screenshot -> art/ui-frames-idle.png (我的宠物 64px idle 帧)
+[FAIL] marker 待机动画不影响定位（与 latLngToContainerPoint 误差 ≤3px）  -> {'dx': 0, 'dy': -28, 'anim': 'none'}
+[PASS] 受击同时触发：伤害飘字 + 容器震动 + 精灵闪白  -> {'n': 1, 'hostAnim': 'hitShake', 'imgAnim': 'hitFlash', 'cls': ['dmg-float weak'], 'text': ['-4']}
+[PASS] 飘字按克制着色（普通 / 克制 strong / 被抵抗 weak 三档类名）  -> ['dmg-float weak']
+[PASS] 攻击出手播 attack 帧、受击方出现 hit 剪影帧（结算逻辑不变）  -> {'log': [{'kind': 'attack', 'sid': 'earth', 'shiny': False}, {'kind': 'hit', 'sid': 'wood', 'shiny': False}, {'kind': 'attack', 'sid': 'wood', 'shiny': False}, {'kind': 'hit', 'sid': 'earth', 'shiny': False}], 'attackFrames': 8, 'hitFrames': 2, 'locks': ['0', '0', '0', '0']}
+screenshot -> art/ui-frames-attack.png / art/ui-frames-hit.png
+screenshot -> art/ui-battle.png (受击瞬间：飘字/闪白/震动)
+[PASS] 胜利小演出：横幅 + 精灵跳一下（victoryJump）  -> {'bannerCls': 'battle-banner show', 'banner': '胜利！ +50 EXP', 'winAnim': 'victoryJump', 'label': '再战一场', 'disabled': False, 'phase': 'ENDED', 'movesDisabled': True}
+[PASS] 战斗按钮由状态机统一管理（ENDED 后才给重开文案）  -> {'bannerCls': 'battle-banner show', 'banner': '胜利！ +50 EXP', 'winAnim': 'victoryJump', 'label': '再战一场', 'disabled': False, 'phase': 'ENDED', 'movesDisabled': True}
+screenshot -> art/ui-battle-win.png (胜利横幅)
+[PASS] 道馆 popup 有「挑战馆主」入口  -> {'text': '金锋道场木道馆 · 馆主 Lv.4（木系）挑战馆主', 'hasBtn': True}
+[PASS] 点「挑战馆主」进入道馆战（馆主等级 = 出战宠 +1）  -> {'open': True, 'title': '道馆战 · 金锋道场', 'mode': 'gym', 'phase': 'IDLE', 'enemyLv': 4, 'myLv': 3}
+[PASS] 道馆胜利记入 state.gyms（持久化）并更新 HUD 徽章  -> {'has': True, 'gyms': {'g:5819,1995': {'name': '金锋道场', 'type': 'wood', 'wins': 1, 'firstClear': 1797905793171}}, 'pill': '徽章 1', 'banner': '徽章到手！ +90 EXP · 升级！', 'log': ['土壳龟 使用 落石！造成 6 伤害 被抵抗… 暴击!', '胜利！获得 90 经验。 升到 Lv.4！ 首次攻克 金锋道场，获得徽章！ 道馆额外经验 ×1.5。'], 'saved': ['g:5819,1995']}
+[PASS] 补给站「领取补给」→ 捕捉 +15% 小标 + 写入 localStorage  -> {'display': 'flex', 'text': '补给 +15%', 'catchBonus': True, 'savedBonus': True, 'savedStops': 1, 'pop': '古槐补给站补给站 · 领取后 5 分钟内不可再领每次可领：精灵球 x2 + 全队 HP 回满 + 下次捕捉 +15%冷却中 5:00', 'hasBtn': False}
+[PASS] 领取后 popup 变冷却剩余、按钮消失  -> {'display': 'flex', 'text': '补给 +15%', 'catchBonus': True, 'savedBonus': True, 'savedStops': 1, 'pop': '古槐补给站补给站 · 领取后 5 分钟内不可再领每次可领：精灵球 x2 + 全队 HP 回满 + 下次捕捉 +15%冷却中 5:00', 'hasBtn': False}
+[PASS] 冷却期内重复领取被拒并提示剩余时间  -> {'r': False, 'toast': '冷却中，还需 5:00', 'left': 299464, 'ms': 300000}
+screenshot -> art/ui-poi.png
+[PASS] 加成提升实际成功率：随机数落在 chance+0.10 仍捕捉成功，且用一次即清  -> {'before': 1, 'after': 2, 'chanceNoBonus': 0.32000000000000006, 'success': True, 'chance': 0.4700000000000001, 'bonusNow': False, 'pill': '冷却 4:57', 'display': 'flex'}
+[PASS] 加成用掉后 HUD 转冷却剩余（不再显示 +15%）  -> {'before': 1, 'after': 2, 'chanceNoBonus': 0.32000000000000006, 'success': True, 'chance': 0.4700000000000001, 'bonusNow': False, 'pill': '冷却 4:57', 'display': 'flex'}
+[PASS] 无加成时同一随机数确实捕捉失败（A/B 反证 +15% 生效）  -> {'before': 2, 'after': 2, 'success': False, 'toast': '捕捉成功！土壳龟 Lv.3'}
+[PASS] 瓦片缓存改存离屏 canvas 引用（不再存 base64 dataURL），LRU 上限 240  -> {'n': 82, 'types': ['object'], 'allCanvas': True, 'hasString': False, 'max': 240}
+[PASS] 定位节流：位移 <15m 且距上次 <3s 时跳过刷宠/POI/重绘  -> {'s0': {'r': 2, 's': 0}, 's1': {'r': 2, 's': 1}, 's2': {'r': 3, 's': 1}}
+[PASS] 定位节流：位移 >15m 时立即重算  -> {'s0': {'r': 2, 's': 0}, 's1': {'r': 2, 's': 1}, 's2': {'r': 3, 's': 1}}
+[PASS] 技术债：overlay 不再带 willReadFrequently（只画不读）  -> ok
+[PASS] 技术债：瓦片缓存不再 toDataURL，死代码 EVOLVE_LEVEL/evolveTo 已删  -> ok
+[PASS] 技术债：战斗用 phase 状态机（IDLE/ACTING/ENDED）替代 setTimeout 链 + onclick 改写  -> ok
+[PASS] P1-1 点宠进入遭遇面板（野生 Lv / HP 显示、4 个按钮齐备）  -> {'open': True, 'wildLvText': 'Lv.3 · 强健', 'wildHpText': '88/88', 'wildLv': 3, 'wildHp': 88, 'wildMax': 88, 'rate': '32%', 'btns': [True, True, True, True]}
+screenshot -> art/p1-encounter.png
+[PASS] P1-1 攻击扣野生 HP + 捕获率上升（满血 < 残血，A/B 数值断言）  -> {'before': {'hp': 88, 'rate': 0.32000000000000006}, 'hpAfter': 83, 'rateAfter': 0.3609090909090909, 'log': 3, 'myHp': 57}
+[PASS] P1-1 高级球倍率 > 普通球（公式断言）  -> {'normal': 0.3609090909090909, 'great': 0.5413636363636364, 'mNormal': 1, 'mGreat': 1.5}
+[PASS] P1-1 投球扣球数并持久化（localStorage 同步）  -> {'before': {'normal': 8, 'saved': {'normal': 8, 'great': 2}}, 'res': {'success': False, 'shakes': 2, 'chance': 0.3609090909090909}, 'after': {'normal': 7, 'saved': {'normal': 7, 'great': 2}}, 'phase': 'IDLE', 'log': ['你投出了精灵球！（捕获率 36%）', '差一点就抓到了！']}
+[PASS] P1-1 失败摇 0~2 下 + 「差一点」日志（注入随机数）  -> {'success': False, 'shakes': 2, 'chance': 0.3609090909090909}
+[PASS] P1-1 失败后可立刻再投（无 30s 冷却，phase 回 IDLE）  -> IDLE
+[PASS] P1-1 摇球成功 3 下  -> {'success': True, 'shakes': 3, 'chance': 0.3609090909090909}
+[PASS] P1-1 成功宠物等级 = 野生等级、dex+1、面板关闭  -> {'res': {'success': True, 'shakes': 3, 'chance': 0.3609090909090909}, 'wildLv': 3, 'wildId': 'earth', 'pets': 2, 'dexNow': 1, 'lastLv': 3, 'lastSid': 'earth', 'lastExp': 0, 'before': {'pets': 1, 'dex': 0}, 'modalOpen': False, 'markerGone': True}
+screenshot -> art/p1-shake.png
+screenshot -> art/p1-catch-win.png
+[PASS] P1-1 补给站领球（+2 普通球并持久化，popup 文案同步）  -> {'before': {'normal': 1}, 'after': 3, 'saved': 3, 'bonus': True, 'reward': 2, 'pop': '<b>铁桥补给站</b><br>补给站 · 领取后 5 分钟内不可再领<br>每次可领：精灵球 x2 + 全队 HP 回满 + 下次捕捉 +15%<br><span class="pop-cool">冷却中 5:00</span>'}
+screenshot -> art/p1-stop-balls.png
+[PASS] P1-1 补给 +15% 计入面板捕获率且投球后消耗  -> {'baseC': 0.32000000000000006, 'rateWith': 0.4700000000000001, 'bonusAfter': False, 'res': {'success': True, 'shakes': 3, 'chance': 0.4700000000000001}, 'delta': 0.15000000000000002}
+[PASS] P1-2 音效：AudioContext 已创建 + sfxLog 记录事件  -> {'logBefore': 0, 'muted': False, 'saved1': False, 'playedWhileMuted': False, 'logGrewWhileMuted': 1, 'unmuted': True, 'saved2': True, 'audioState': 'running', 'log': ['hit', 'shake', 'win'], 'btn': '音效'}
+[PASS] P1-2 静音开关：静音时不发声 + 状态持久化  -> {'logBefore': 0, 'muted': False, 'saved1': False, 'playedWhileMuted': False, 'logGrewWhileMuted': 1, 'unmuted': True, 'saved2': True, 'audioState': 'running', 'log': ['hit', 'shake', 'win'], 'btn': '音效'}
+[PASS] P1-1 逃跑结束遭遇（面板关闭、野生移除）  -> {'opened': True, 'after': False, 'modalOpen': False, 'keyGone': True, 'dbg': {'pets': 0, 'me': True, 'hasCD': 1}}
+[PASS] P1-1 球数为 0 时投球按钮禁用 + 提示「没有精灵球了」  -> {'disabled': True, 'text': '精灵球 (x0)', 'greatDisabled': True, 'toast': '没有精灵球了'}
+screenshot -> art/ui-desktop.png
+[PASS] P1-3 5 只宠各 3 招（2 攻击 + 1 变化，字段合法，属性=自身五行）  -> {'metal': 3, 'wood': 3, 'water': 3, 'fire': 3, 'earth': 3}
+[PASS] P1-3 五行速度种族值（火>木>水>金>土）  -> {'metal': 8, 'wood': 11, 'water': 10, 'fire': 14, 'earth': 5}
+[PASS] P1-3 对战弹窗 2x2 招式按钮网格（4 格 + 名称 + PP + 可用态）  -> {'cells': 4, 'names': ['火花', '火焰喷射', '蓄火', None], 'pps': ['PP 20/20', 'PP 15/15', 'PP 10/10', None], 'disabled': [False, False, False, None], 'cols': 2, 'myMoves': ['火花/20', '火焰喷射/15', '蓄火/10']}
+screenshot -> art/p1-moves.png
+[PASS] P1-3 选攻击招：伤害 + 日志含招式名 + PP-1  -> {'before': {'pp': 20, 'enemyHp': 999}, 'after': {'pp': 19, 'enemyHp': 904}, 'logs': ['野外出现了一只 火兔（Lv.6）！', '火兔 使用 火花！造成 12 伤害 暴击!', '灼烧了！', '火兔 使用 火花！造成 9 伤害', '灼烧了！', '火兔 受到灼烧伤害 -6！', '火兔 受到灼烧伤害 -83！'], 'ppText': 'PP 19/20'}
+[PASS] P1-3 PP 耗尽后按钮禁用  -> {'disabled': True, 'ppText': 'PP 0/20'}
+[PASS] P1-3 能力等级倍率 ±1/±2 生效且上限 ±2  -> {'p1': 1.25, 'p2': 1.5625, 'p3': 1.5625, 'm1': 0.8, 'm2': 0.6400000000000001, 'm3': 0.6400000000000001, 'base': 1, 'maxCfg': 2}
+[PASS] P1-3 变化招生效（防+1 两次到 +2，上限 ±2，第三次提示无法再提升）  -> {'stages': {'atk': 0, 'def': 2}, 'logs': ['防御提升了！（+1）', '防御提升了！（+2）', '已经无法再提升了！'], 'defEff': 21.875}
+[PASS] P1-3 速度决定先手（高者先，同速玩家先）  -> {'fast': ['my', 'foe'], 'slow': ['foe', 'my'], 'tie': ['my', 'foe']}
+[PASS] P1-3 真实回合：敌方速度更快时敌方先行动（日志首行是敌方招式）  -> {'first': '火兔 使用 火花！造成 12 伤害 <span class="crit-label">暴击!</span>', 'foeMove': '火花'}
+[PASS] P1-3 暴击伤害≈1.5x（同种子 forceCrit vs forceNoCrit）  -> {'noCrit': 10, 'crit': 14, 'ratio': 1.4, 'critMult': 1.5}
+[PASS] P1-3 命中率：必 miss 分支（random >= accuracy）返回 hit=false, dmg=0  -> {'hit': False, 'dmg': 0, 'acc': 0.9}
+[PASS] P1-3 灼烧每回合结束扣 maxHP/12（至少 1），麻痹 25% 跳过  -> {'hpAfter': 55, 'expected': 55, 'logs': ['A 受到灼烧伤害 -5！'], 'skipYes': True, 'skipNo': False, 'burnFrac': 0.08333333333333333, 'paraChance': 0.25}
+[PASS] P1-3 遭遇战攻击按钮 = 第 1 个攻击招名，日志含招式名  -> {'btnText': '火花', 'firstMoveName': '火花', 'logs': ['火兔 使用 火花！造成 9 伤害 暴击!', '灼烧了！', '土壳龟 使用 落石！造成 6 伤害'], 'wildHp': 79}
+screenshot -> art/p1-encounter-moves.png
+[PASS] P1-3 数值约束：10 场采样平均回合 3~7，单发伤害均值 15%~30% maxHP  -> {'turns': [5, 7, 3, 5, 9, 4, 5, 4, 5, 9], 'avgTurns': 5.6, 'minT': 3, 'maxT': 9, 'avgPct': 0.19952104414449137, 'minP': 0.1111111111111111, 'maxP': 0.40476190476190477}
+[PASS] P1-3 战斗结束清空状态与能力等级  -> {'myStatus': None, 'myStages': {'atk': 0, 'def': 0}, 'enemyStatus': None, 'enemyStages': {'atk': 0, 'def': 0}}
+screenshot -> art/p1-moves-log.png
+[PASS] P1-4 稀有度权重和 = 1  -> 0.9999999999999999
+[PASS] P1-4 跨 500 格采样分布贴近权重（±8pp）  -> {'sampled': {'common': 351, 'rare': 89, 'epic': 44, 'legend': 16}, 'weights': {'common': 0.7, 'rare': 0.2, 'epic': 0.08, 'legend': 0.02}}
+[PASS] P1-4 稀有度属性倍率（legend>epic>rare>common）  -> {'common': {'hp': 72, 'atk': 26, 'def': 12, 'spd': 24}, 'rare': {'hp': 77, 'atk': 27, 'def': 13, 'spd': 26}, 'epic': {'hp': 81, 'atk': 29, 'def': 13, 'spd': 27}, 'legend': {'hp': 87, 'atk': 31, 'def': 14, 'spd': 29}}
+[PASS] P1-4 稀有度捕获倍率（legend < epic < rare < common）  -> {'common': 0.24, 'rare': 0.216, 'epic': 0.192, 'legend': 0.156}
+[PASS] P1-4 闪光调色盘 ≠ 普通（程序派生，主体色/高光变；眼睛白保留）  -> {'diff': 4, 'total': 5, 'rate': 0.01475, 'rateCfg': 0.015625, 'logHasShiny': True, 'before': 8, 'imgDiff': True}
+[PASS] P1-4 闪光率≈1/64（4000 格采样）且 shiny 音效入 sfxLog  -> {'diff': 4, 'total': 5, 'rate': 0.01475, 'rateCfg': 0.015625, 'logHasShiny': True, 'before': 8, 'imgDiff': True}
+[PASS] P1-4 必出 epic/legend+shiny 格子：捕捉后 rarity/shiny 持久化 + dexShiny 记数  -> {'found': [2924, 1265], 'rarity': 'legend', 'shiny': True, 'petRarity': 'legend', 'petShiny': True, 'dexShiny': 1, 'badge': False}
+[PASS] P1-5 newPet 产出合法 iv(0~31)/nature(≥5 种) + 存档往返不丢  -> 28
+[PASS] P1-5 statsFor 受 iv/nature 影响（A/B：iv31 > iv0，性格 up/down 互换）  -> {'lo': {'hp': 72, 'atk': 26, 'def': 12, 'spd': 24}, 'hi': {'hp': 83, 'atk': 30, 'def': 14, 'spd': 28}}
+[PASS] P1-5 野生档案确定性（wildBuildForCell 与单项函数一致）  -> {'gx': 2925, 'gy': 1266, 'rarity': 'common', 'shiny': False, 'iv': {'hp': 0, 'atk': 7, 'def': 4, 'spd': 9}, 'nature': 'bold', 'rarity2': 'common', 'iv2': {'hp': 0, 'atk': 7, 'def': 4, 'spd': 9}, 'nat2': 'bold'}
+[PASS] P1-6 宠物实例 hp 持久化（saveState 写 localStorage）  -> {'hp': 20, 'savedHp': 20, 'max': 72}
+[PASS] P1-6 战斗结束不再自动回满（hp 保留 < 满血）  -> {'hpAfter': 20, 'max': 72}
+[PASS] P1-6 HP=0 禁止开战（对战/道馆给「HP 为 0，先去补给站回复」）  -> {'t1': 'HP 为 0，先去补给站回复', 't2': 'HP 为 0，先去补给站回复', 'modalOpen': False}
+[PASS] P1-6 补给站领取后全体宠物 HP 回满（+ popup 文案含全队 HP 回满）  -> {'ok': True, 'hps': [63, 52], 'maxs': [63, 52], 'pop': '<b>流萤补给站</b><br>补给站 · 领取后 5 分钟内不可再领<br>每次可领：精灵球 x2 + 全队 HP 回满 + 下次捕捉 +15%<br><span class="pop-cool">冷却中 5:00</span>'}
+[PASS] P1-6 旧存档迁移：缺 hp 的老宠补满血 + iv/nature 默认  -> {'hp': 61, 'max': 61, 'ivOk': True, 'nat': 'balanced', 'rar': 'common'}
+[PASS] P1-7 权重归一化（和=1）且每属性 > 0  -> {'sum': 1, 'dayNorm': {'metal': 0.2904290429042904, 'wood': 0.057121096725057115, 'water': 0.2843361259202843, 'fire': 0.057121096725057115, 'earth': 0.310992637725311}}
+[PASS] P1-7 白昼火/木倍率 > 夜晚，夜晚水/金 > 白昼（权重公式）  -> {'day': {'metal': 0.572, 'wood': 0.11249999999999999, 'water': 0.5599999999999999, 'fire': 0.11249999999999999, 'earth': 0.6125}, 'night': {'metal': 0.635, 'wood': 0.06, 'water': 1.0499999999999998, 'fire': 0.06, 'earth': 0.6125}}
+[PASS] P1-7 240 格采样：白昼 vs 夜晚 火+木占比差 ≥ 10pp  -> {'dayFW': 0.433, 'nightFW': 0.321, 'diff': 0.112}
+[PASS] P1-7 地形权重：水域水/林地木/城镇金/山岩土 各自占比高于他类（≥10pp 档）  -> {'water_water': 0.375, 'forest_wood': 0.475, 'town_metal': 0.38333333333333336, 'rock_earth': 0.43333333333333335, 'sizes': {'water': 120, 'forest': 120, 'rock': 120, 'town': 120}}
+[PASS] P1-7 原灵域主属性仍占优（> 0.35）  -> {'hit': 0.55, 'n': 120}
+screenshot -> art/p1-rest-legend.png
+screenshot -> art/p1-rest-pets.png
+[PASS] file:// 直开也能像素化（CORS 未被污染）  -> {'tiles': 8, 'tainted': False, 'pets': 1, 'explore': '探索 8%'}
+[PASS] prefers-reduced-motion 下待机/脉冲动画被关闭  -> {'card': 'none', 'marker': 'none', 'ring': 'none', 'dex': None, 'blinks': 2}
+[PASS] prefers-reduced-motion 下 idle 帧不轮播（固定 idle_0）  -> {'n': 2, 'same': True}
+[PASS] console 无 error  -> []
+[PASS] 无未捕获页面异常  -> []
+
+== console (1 条) ==
+  [warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently
+
+== 结果：121 项通过 / 2 项失败 ==
+失败项： ['动效关键帧齐备（待机/闪白/震动/飘字/胜利/高亮环/脉冲）', 'marker 待机动画不影响定位（与 latLngToContainerPoint 误差 ≤3px）']

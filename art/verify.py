@@ -10,6 +10,8 @@
   5. grid 字符只允许 . 1 2 3 4 5
   6. palette 含 1~5 五个键，值为合法 #RRGGBB
   7. 每只精灵主体四周留边 ≥ 1px（32x32 内不贴边）
+  8. 锚点：底部居中 (16, 30) —— bbox 底边 30±1、水平中心 |cx-16| ≤ 1；
+     若带 anchor 字段则必须等于 [16,30]（或 {x:16,y:30}）
 附加提示（不判失败）：palette 里有颜色未被使用、主体色与其它精灵重复。
 """
 import json
@@ -22,6 +24,9 @@ if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 
 N = 32
+ANCHOR = (16, 30)  # 规范锚点：脚底基线 y=30、水平中心 x=16
+BOTTOM_TOL = 1
+CENTER_TOL = 1.0
 IDS = ['metal', 'wood', 'water', 'fire', 'earth']
 ELEMENTS = ['金', '木', '水', '火', '土']
 ALLOWED_CHARS = set('.12345')
@@ -155,6 +160,37 @@ def main():
                     bad('%s: 主体贴边（bbox=%s），四周需留 ≥1px 边距' % (tag, box))
                 else:
                     ok('%s: 四周留边 ≥1px, bbox=%s' % (tag, box))
+
+                # --- 锚点：底部居中 (16,30)
+                bottom = box[3]
+                cx = (box[0] + box[2]) / 2.0
+                if abs(bottom - ANCHOR[1]) > BOTTOM_TOL:
+                    bad('%s: 脚底基线偏离锚点 y=%d（实测 y=%d，容差±%d）' %
+                        (tag, ANCHOR[1], bottom, BOTTOM_TOL))
+                elif abs(cx - ANCHOR[0]) > CENTER_TOL:
+                    bad('%s: 水平未居中（cx=%.1f，应为 %d±%d）' %
+                        (tag, cx, ANCHOR[0], CENTER_TOL))
+                else:
+                    ok('%s: 锚点对齐 底部居中 bottom=%d cx=%.1f' % (tag, bottom, cx))
+
+        # --- anchor 字段（元数据，可选；有则必须等于规范值）
+        anc = sp.get('anchor')
+        if anc is None:
+            note('%s: 缺 anchor 字段（建议写入 [16, 30]）' % tag)
+        else:
+            pair = None
+            if isinstance(anc, list) and len(anc) == 2:
+                pair = (anc[0], anc[1])
+            elif isinstance(anc, dict) and 'x' in anc and 'y' in anc:
+                pair = (anc['x'], anc['y'])
+            if pair is None:
+                bad('%s: anchor 字段格式非法（应为 [16,30] 或 {x,y}），实际 %r' % (tag, anc))
+            elif not (isinstance(pair[0], (int, float)) and isinstance(pair[1], (int, float))):
+                bad('%s: anchor 坐标必须是数字，实际 %r' % (tag, anc))
+            elif abs(pair[0] - ANCHOR[0]) > CENTER_TOL or abs(pair[1] - ANCHOR[1]) > BOTTOM_TOL:
+                bad('%s: anchor 字段 %r 与规范 %s 不一致' % (tag, anc, ANCHOR))
+            else:
+                ok('%s: anchor 字段 = %r' % (tag, anc))
 
     # --- 5 只主色互不相同（色调区分）
     vals = [v for v in main_colors.values() if v]

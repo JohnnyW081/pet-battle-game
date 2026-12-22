@@ -1,2 +1,3 @@
 # 改动备份 / 临时产物
 index.html.bak-*
+__pycache__/
