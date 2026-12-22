@@ -236,7 +236,7 @@ with sync_playwright() as pw:
     check('宠物全在玩家 200m 内', info['maxPetDist'] is not None and info['maxPetDist'] <= 200,
           info['maxPetDist'])
     check('道馆/补给站已生成', info['poiCount'] > 0, info['poiCount'])
-    check('缩放限制 15~18', info['zoomLimits'] == [15, 18], info['zoomLimits'])
+    check('缩放限制 12~18（可缩到 z12 看范围）', info['zoomLimits'] == [12, 18], info['zoomLimits'])
     check('五行相克表正确',
           info['strong'] == {'metal': ['wood'], 'wood': ['earth'], 'earth': ['water'],
                              'water': ['fire'], 'fire': ['metal']}, info['strong'])
@@ -356,14 +356,17 @@ with sync_playwright() as pw:
           all(v['newColors'] <= v['oldColors'] for v in sp.values()),
           {z: [v['oldColors'], v['newColors']] for z, v in sp.items()})
 
-    # ---- 缩放极限：z15 / z18 都要有像素化瓦片 ----
+    # ---- 缩放极限：z12（缩小看范围）/ z15 / z18 都要有像素化瓦片 ----
     zoom_ok = {}
-    for z in (15, 18):
+    for z in (12, 15, 18):
         page.evaluate('(z) => { window.__mapPoc.map().setZoom(z, {animate:false}); }', z)
-        page.wait_for_timeout(2600)
+        page.wait_for_timeout(3000 if z == 12 else 2600)
         r = page.evaluate(PIXEL_CHECK_JS)
         zoom_ok[z] = r
-    check('z15 / z18 极限缩放都有像素化瓦片',
+        if z == 12:
+            page.screenshot(path='art/mobile-fix-zoomout.png')
+            print('screenshot -> art/mobile-fix-zoomout.png (z12 缩小看范围)')
+    check('z12 / z15 / z18 极限缩放都有像素化瓦片',
           all(v['tileCount'] > 0 and v['badPx'] == 0 for v in zoom_ok.values()), zoom_ok)
     page.evaluate('(z) => { const m = window.__mapPoc.map(); m.setZoom(17, {animate:false}); m.setView(window.__mapPoc.me(), 17, {animate:false}); }', 17)
     page.wait_for_timeout(3000)
@@ -641,6 +644,7 @@ with sync_playwright() as pw:
       return {
         sizes: { cards: px('.pet-card img'), markers: px('.marker-pet'), rows: px('.pet-row img'),
                  dex: px('.dex-item img'), fighters: px('.fighter img'), me: px('.marker-me') },
+        meIcon: (P.meMarker() && P.meMarker().options.icon.options) || null,
         iconSize: ic && ic.iconSize, iconAnchor: ic && ic.iconAnchor,
         petDisplay: P.PET_DISPLAY, petAnchor: P.PET_ANCHOR, idleFrames: P.IDLE_FRAMES,
         shinyDiff: shinyUrl !== P.spriteFrameURL(sp0.id, 'idle', 0, false),
@@ -648,11 +652,17 @@ with sync_playwright() as pw:
         anim: { IDLE_FPS: P.ANIM.IDLE_FPS, ATTACK_FPS: P.ANIM.ATTACK_FPS, HIT_HOLD_MS: P.ANIM.HIT_HOLD_MS }
       };
     }''')
-    all_sizes = [v for k in spec['sizes'] for v in spec['sizes'][k]]
+    # 玩家定位点不是宠物（本轮按反馈放大到 48px），单独断言；宠物仍是 32/64/96
+    pet_sizes = dict((k, v) for k, v in spec['sizes'].items() if k != 'me')
+    all_sizes = [v for k in pet_sizes for v in pet_sizes[k]]
     check('所有宠物精灵显示尺寸 ∈ {32,64,96}（卡片/地图/我的宠物/对战/图鉴）',
           bool(all_sizes) and all(v in (32, 64, 96) for v in all_sizes)
-          and spec['sizes']['markers'] and all(v == 64 for v in spec['sizes']['markers'])
-          and spec['sizes']['rows'] and all(v == 64 for v in spec['sizes']['rows']), spec['sizes'])
+          and pet_sizes['markers'] and all(v == 64 for v in pet_sizes['markers'])
+          and pet_sizes['rows'] and all(v == 64 for v in pet_sizes['rows']), pet_sizes)
+    check('玩家定位点 48px（1.5× 放大，iconSize/iconAnchor 同步）',
+          spec['sizes']['me'] == [48] and spec['meIcon'] and spec['meIcon']['iconSize'] == [48, 48]
+          and spec['meIcon']['iconAnchor'] == [24, 24],
+          {'size': spec['sizes']['me'], 'icon': spec['meIcon']})
     check('地图宠物 marker 64px + 底边居中锚点 [w/2, h*30/32]',
           spec['iconSize'] == [64, 64] and spec['iconAnchor'] == [32, 60],
           {'iconSize': spec['iconSize'], 'iconAnchor': spec['iconAnchor'],
@@ -1887,10 +1897,14 @@ with sync_playwright() as pw:
     ter = page.evaluate("""() => {
       const P = window.__mapPoc;
       const g = P.CONFIG.GRID_DEG;
-      // 找 水域 与 城镇 两种地形的格子各 150 个
+      // 采样地理步长固定 0.002°（与刷宠网格密度解耦：网格变密不该改变地形占比统计）
+      const step = 0.002, lat0 = 26000 * 0.002, lng0 = 60000 * 0.002;
+      // 找 水域 / 林地 / 山岩 / 城镇 四种地形的格子各 120 个
       const buckets = { water: [], forest: [], rock: [], town: [] };
       for (let i = 0; i < 4000 && Object.values(buckets).some(b => b.length < 120); i++) {
-        const gx = 60000 + (i % 100), gy = 26000 + Math.floor(i / 100);
+        const lat = lat0 + Math.floor(i / 100) * step;
+        const lng = lng0 + (i % 100) * step;
+        const gx = Math.floor(lng / g), gy = Math.floor(lat / g);
         const ll = { lat: (gy + 0.5) * g, lng: (gx + 0.5) * g };
         const t = P.terrainAt(ll);
         if (buckets[t].length < 120) buckets[t].push([gx, gy, ll]);
@@ -1967,6 +1981,151 @@ with sync_playwright() as pw:
     page.evaluate("() => { const b=document.getElementById('battleModal'); if (b) b.classList.remove('open'); }")
     page.wait_for_timeout(200)
 
+    ctx.close()
+    browser.close()
+
+    # ---------------- 真机竖屏 390×844：顶满 / 雾层竖版 / 多宠 / 定位点放大 ----------------
+    browser = pw.chromium.launch(channel='chrome', headless=True,
+                                 args=['--no-proxy-server', '--force-device-scale-factor=1'])
+    ctx = browser.new_context(viewport={'width': 390, 'height': 844}, geolocation=GEO,
+                              permissions=['geolocation'], locale='zh-CN',
+                              is_mobile=True, has_touch=True, device_scale_factor=1)
+    page = ctx.new_page()
+    page.on('console', lambda m: report['console'].append(f'[{m.type}] {m.text}'))
+    page.on('pageerror', lambda e: report['pageErrors'].append(str(e)))
+    page.goto(URL, wait_until='load', timeout=60000)
+    page.wait_for_function(
+        '() => window.__mapPoc && document.querySelectorAll("canvas.leaflet-tile").length > 0',
+        timeout=45000)
+    page.wait_for_timeout(5000)
+
+    vp = page.evaluate("""() => {
+      const P = window.__mapPoc;
+      const de = document.documentElement;
+      const mapEl = document.getElementById('map');
+      const hud = document.querySelector('.hud-top').getBoundingClientRect();
+      const bot = document.querySelector('.hud-bottom').getBoundingClientRect();
+      const ov = document.querySelector('canvas.fx-overlay');
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const btns = [...document.querySelectorAll('.hud-top .btn')].map(b => {
+        const r = b.getBoundingClientRect();
+        return { left: Math.round(r.left), right: Math.round(r.right), top: Math.round(r.top) };
+      });
+      return {
+        innerH: window.innerHeight, innerW: window.innerWidth,
+        scrollH: de.scrollHeight, scrollW: de.scrollWidth,
+        bodyH: Math.round(document.body.getBoundingClientRect().height),
+        mapH: mapEl.clientHeight, mapW: mapEl.clientWidth,
+        mapCss: getComputedStyle(mapEl).height,
+        hudTop: Math.round(hud.top), hudBottom: Math.round(bot.bottom), hudH: Math.round(bot.height),
+        ovW: Math.round(ov.width / dpr), ovH: Math.round(ov.height / dpr),
+        mapSize: [P.map().getSize().x, P.map().getSize().y],
+        btns: btns
+      };
+    }""")
+    check('竖屏 390×844：无滚动条 / body 未被挤出视口',
+          vp['scrollH'] <= vp['innerH'] + 1 and vp['scrollW'] <= vp['innerW'] + 1
+          and abs(vp['bodyH'] - vp['innerH']) <= 1,
+          {'scrollH': vp['scrollH'], 'innerH': vp['innerH'], 'scrollW': vp['scrollW'],
+           'innerW': vp['innerW'], 'bodyH': vp['bodyH']})
+    check('竖屏 390×844：地图铺满视口（clientHeight = innerHeight，容器 fixed 全屏）',
+          abs(vp['mapH'] - vp['innerH']) <= 1 and vp['mapSize'] == [vp['innerW'], vp['innerH']],
+          {'mapH': vp['mapH'], 'innerH': vp['innerH'], 'mapSize': vp['mapSize'], 'mapCss': vp['mapCss']})
+    check('竖屏 390×844：顶栏贴顶 / 底栏贴底（上下顶满不留黑边）',
+          vp['hudTop'] <= 1 and abs(vp['hudBottom'] - vp['innerH']) <= 1,
+          {'hudTop': vp['hudTop'], 'hudBottom': vp['hudBottom'], 'innerH': vp['innerH'], 'hudH': vp['hudH']})
+    check('竖屏 390×844：顶栏按钮不溢出（全部在视口内）',
+          bool(vp['btns']) and all(b['left'] >= 0 and b['right'] <= vp['innerW'] for b in vp['btns']),
+          vp['btns'])
+    check('竖屏 390×844：overlay 画布覆盖整屏（含 PAD 余量）',
+          vp['ovW'] >= vp['innerW'] and vp['ovH'] >= vp['innerH'],
+          {'ovW': vp['ovW'], 'ovH': vp['ovH'], 'inner': [vp['innerW'], vp['innerH']]})
+
+    fogv = page.evaluate("""() => {
+      const ov = document.querySelector('canvas.fx-overlay');
+      const c2 = ov.getContext('2d');
+      const w = ov.width, h = ov.height;
+      const cover = y => {
+        const d = c2.getImageData(0, y, w, 1).data;
+        let n = 0, on = 0;
+        for (let i = 0; i < d.length; i += 4) { n++; if (d[i + 3] > 0) on++; }
+        return +(on / n).toFixed(3);
+      };
+      return { w: w, h: h, top: cover(2), mid: cover(Math.floor(h / 2)), bottom: cover(h - 3),
+               cw: ov.clientWidth, ch: ov.clientHeight };
+    }""")
+    check('雾层竖版铺满：顶部/底部整行都被暗幕覆盖（竖版整屏迷雾）',
+          fogv['top'] >= 0.95 and fogv['bottom'] >= 0.95 and fogv['h'] >= vp['innerH'],
+          fogv)
+    page.screenshot(path='art/mobile-fix-map.png')
+    print('screenshot -> art/mobile-fix-map.png (390×844 竖屏主界面)')
+
+    # 200m 内宠数：多坐标采样（demo + 5 组偏移）
+    samples = page.evaluate("""() => {
+      const P = window.__mapPoc;
+      const pts = [[39.9042, 116.4074], [39.9100, 116.4000], [39.9000, 116.4150],
+                   [39.9160, 116.4120], [39.8970, 116.3980], [39.9085, 116.4205]];
+      const out = [];
+      for (const pt of pts) {
+        P.cellCooldown.clear();
+        P.applyPosition(pt[0], pt[1], 10, true);
+        P.refreshPets();
+        const d = [...P.petMarkers.values()].map(v => Math.round(v.dist));
+        out.push({ pt: pt, n: d.length, maxDist: d.length ? Math.max.apply(null, d) : null,
+                   minDist: d.length ? Math.min.apply(null, d) : null });
+      }
+      return out;
+    }""")
+    counts = [x['n'] for x in samples]
+    check('200m 内常驻宠数：6 组坐标均 ≥5 只且 ≤200m（目标 6~10）',
+          bool(samples) and all(n >= 5 for n in counts)
+          and all(x['maxDist'] is not None and x['maxDist'] <= 200 for x in samples),
+          {'counts': counts, 'samples': samples})
+
+    mep = page.evaluate("""() => {
+      const P = window.__mapPoc;
+      const mk = P.meMarker();
+      const opts = mk && mk.options.icon.options;
+      const acc = P.meAccCircle();
+      const el = document.querySelector('.marker-me');
+      return { size: el ? Math.round(el.getBoundingClientRect().width) : null,
+               cssW: el ? getComputedStyle(el).width : null,
+               iconSize: opts && opts.iconSize, iconAnchor: opts && opts.iconAnchor,
+               radius: acc ? acc.getRadius() : null, mult: P.ACC_CIRCLE_MULT,
+               accFor10: P.accCircleRadius(10), accFor60: P.accCircleRadius(60) };
+    }""")
+    check('玩家定位点 48px（8 格 × 6px，iconSize/iconAnchor 同步）',
+          mep['size'] == 48 and mep['iconSize'] == [48, 48] and mep['iconAnchor'] == [24, 24], mep)
+    check('定位精度圈视觉半径 ×1.5（accuracy=10 → 15m；60 → 90m）',
+          abs((mep['radius'] or 0) - 15) < 0.01 and mep['mult'] == 1.5
+          and abs(mep['accFor10'] - 15) < 0.01 and abs(mep['accFor60'] - 90) < 0.01, mep)
+
+    page.evaluate("() => { const P = window.__mapPoc; P.map().setView(P.me(), 17, {animate:false}); }")
+    page.wait_for_timeout(1800)
+    page.screenshot(path='art/mobile-fix-pokemon.png')
+    print('screenshot -> art/mobile-fix-pokemon.png (竖屏多宠 + 附近列表多卡)')
+
+    # 视口变化（= 地址栏收起/展开、旋屏、桌面窗口）后自动重铺：直接改视口尺寸验证 resize 链路
+    page.set_viewport_size({'width': 1280, 'height': 800})
+    page.wait_for_timeout(1500)
+    desk = page.evaluate('''() => {
+      const P = window.__mapPoc;
+      const de = document.documentElement;
+      const mapEl = document.getElementById('map');
+      const bot = document.querySelector('.hud-bottom').getBoundingClientRect();
+      const ov = document.querySelector('canvas.fx-overlay');
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      return { innerW: window.innerWidth, innerH: window.innerHeight,
+               scrollW: de.scrollWidth, scrollH: de.scrollHeight,
+               mapH: mapEl.clientHeight, mapSize: [P.map().getSize().x, P.map().getSize().y],
+               hudBottom: Math.round(bot.bottom),
+               ovW: Math.round(ov.width / dpr), ovH: Math.round(ov.height / dpr) };
+    }''')
+    check('桌面 1280×800 不回归 + resize 后自动重铺（地图/overlay 跟随视口）',
+          desk['scrollW'] <= desk['innerW'] + 1 and desk['scrollH'] <= desk['innerH'] + 1
+          and desk['mapH'] == desk['innerH'] and desk['mapSize'] == [desk['innerW'], desk['innerH']]
+          and abs(desk['hudBottom'] - desk['innerH']) <= 1
+          and desk['ovW'] >= desk['innerW'] and desk['ovH'] >= desk['innerH'], desk)
     ctx.close()
     browser.close()
 

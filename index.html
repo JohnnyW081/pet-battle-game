@@ -9,14 +9,17 @@
       integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html, body { height:100%; overflow:hidden; background:#05070f; }
+  /* 真机竖屏顶满：100dvh 跟随地址栏/工具栏收起展开（不支持时回退 100vh → 100%），
+     应用容器用 fixed 铺满视口，避免被 body 滚动/安全区挤出黑边 */
+  html, body { height:100%; height:100vh; height:100dvh; overflow:hidden;
+               background:#05070f; overscroll-behavior:none; }
   /* 掌机像素 HUD：整站统一 Fusion Pixel 12px（OFL-1.1，子集内嵌 base64），失败退等宽 */
   body {
     font-family:'FusionPixel','Courier New',ui-monospace,monospace;
     font-size:12px; line-height:1.5; color:#eaf1ff;
     -webkit-font-smoothing:none; text-rendering:optimizeSpeed;
   }
-  #map { position:absolute; inset:0; background:#05070f; }
+  #map { position:fixed; inset:0; background:#05070f; }
 
   /* 像素化后的瓦片/覆盖层都不许平滑 */
   .leaflet-container { background:#05070f; image-rendering:pixelated; font-family:inherit; }
@@ -321,7 +324,7 @@
   .marker-pet.hl { animation:hlRing 1.2s steps(1) 1; }
   .marker-pet.shiny { filter:drop-shadow(0 0 3px #fbbf24); }
   .marker-pet.r-legend { filter:drop-shadow(0 0 3px #f59e0b) drop-shadow(0 0 6px #fbbf24); }
-  .marker-me { width:32px; height:32px; background:none; border:none; image-rendering:pixelated; }
+  .marker-me { width:48px; height:48px; background:none; border:none; image-rendering:pixelated; }
   .marker-poi { background:none; border:none; image-rendering:pixelated;
                 filter:drop-shadow(0 2px 3px rgba(0,0,0,.8)); }
 
@@ -515,12 +518,13 @@ if (!window.L) {
     },
     COORD: { gcj02: true },   // 是否把 GPS 坐标转成底图坐标系
     PIXEL_BLOCK: 4,           // 256 瓦片 → 64×64 → 4×4 像素块
-    ZOOM_MIN: 15, ZOOM_MAX: 18,
+    ZOOM_MIN: 12, ZOOM_MAX: 18,     // z12 可缩看范围（高德 z12 有瓦片），z18 极限放大
 
-    GRID_DEG: 0.002,          // 刷宠网格 ≈ 220m
+    GRID_DEG: 0.0011,         // 刷宠网格 ≈ 122m（200m 半径内约 8 格，够铺 5~10 只）
     SPAWN_RADIUS_M: 200,      // 宠物只出现在玩家 200m 内
     CATCH_RADIUS_M: 200,      // 超过 200m 不能抓
-    SPAWN_CHANCE: 0.5,
+    SPAWN_CHANCE: 0.85,       // 每格刷出概率
+    MIN_SPAWN_COUNT: 5,       // 200m 内保底只数（不足按哈希序补足，位置仍落在 200m 内）
     CELL_COOLDOWN_MS: 30000,
 
     DOMAIN_GRID_DEG: 0.01,    // 五行灵域 ≈ 1.1km 粗网格
@@ -1379,7 +1383,7 @@ if (!window.L) {
 
   /* 玩家自己的小像素人 */
   const ME_SPRITE = (function () {
-    const N = 8, SCALE = 4;
+    const N = 8, SCALE = 6;        // 8 格 × 6px = 48px 画布（1× 显示 48px，像素块整齐）
     const cv = document.createElement('canvas');
     cv.width = N * SCALE; cv.height = N * SCALE;
     const ctx = cv.getContext('2d');
@@ -1810,14 +1814,16 @@ if (!window.L) {
         }
       }
     }
-    /* 该区域哈希碰巧一只都没刷出时，保底按哈希序取最近一格 —— 避免"走半天空场" */
-    if (!petMarkers.size && cands.length) {
-      cands.sort((a, b) => rand01(a.gx, a.gy, 5) - rand01(b.gx, b.gy, 5));
-      for (const c of cands) {
-        if (cellCooldown.get(c.key) > now) continue;
+    /* 保底：200m 内不足 MIN_SPAWN_COUNT 只时按哈希序补足 —— 避免"走半天空场"。
+       只补位置仍在 200m 内（cands 已过滤）、不在冷却中的格子；已刷出的格不重复加。 */
+    if (petMarkers.size < CONFIG.MIN_SPAWN_COUNT && cands.length) {
+      const pool = cands
+        .filter(c => !petMarkers.has(c.key) && !(cellCooldown.get(c.key) > now))
+        .sort((a, b) => (rand01(a.gx, a.gy, 5) - rand01(b.gx, b.gy, 5)) || (a.d - b.d));
+      for (const c of pool) {
+        if (petMarkers.size >= CONFIG.MIN_SPAWN_COUNT) break;
         addPetMarker(c.key, c.gx, c.gy, c.ll, c.d);
         wanted.add(c.key);
-        break;
       }
     }
     for (const [key, info] of petMarkers) {
@@ -3073,22 +3079,28 @@ if (!window.L) {
     document.getElementById('domainDot').style.color = el.color;
   }
 
+  /* 定位精度圈的视觉半径：真实精度 ×1.5（与 48px 玩家点配套更醒目），最小 15m */
+  const ACC_CIRCLE_MULT = 1.5;
+  function accCircleRadius(accuracy) {
+    return Math.max(accuracy || 20, 10) * ACC_CIRCLE_MULT;
+  }
+
   function applyPosition(lat, lng, accuracy, isDemo) {
     const ll = toMapLatLng(lat, lng);
     const prevPos = meLatLng;
     meLatLng = ll;
     if (!meMarker) {
-      const meIcon = L.icon({ iconUrl: ME_SPRITE, iconSize: [32, 32], iconAnchor: [16, 16], className: 'marker-me' });
+      const meIcon = L.icon({ iconUrl: ME_SPRITE, iconSize: [48, 48], iconAnchor: [24, 24], className: 'marker-me' });
       meMarker = L.marker(ll, { icon: meIcon, zIndexOffset: 1000 }).addTo(map);
       meAccCircle = L.circle(ll, {
-        radius: Math.max(accuracy || 20, 10), color: '#3b82f6', weight: 1, opacity: 0.55,
+        radius: accCircleRadius(accuracy), color: '#3b82f6', weight: 2, opacity: 0.7,
         fillColor: '#3b82f6', fillOpacity: 0.06
       }).addTo(map);
       map.setView(ll, 17);
     } else {
       meMarker.setLatLng(ll);
       meAccCircle.setLatLng(ll);
-      meAccCircle.setRadius(Math.max(accuracy || 20, 10));
+      meAccCircle.setRadius(accCircleRadius(accuracy));
     }
     banner(null);
     /* 迷雾（markVisited）每次定位都更新；刷宠/POI/覆盖层重绘按「位移>15m 或距上次>3s」节流 */
@@ -3157,6 +3169,19 @@ if (!window.L) {
     map.on('move zoom viewreset', scheduleDraw);
     map.on('moveend', () => { refreshPets(); refreshPoi(); });
     map.on('resize', () => { scheduleDraw(); });
+
+    /* 真机竖屏：地址栏收起/展开、旋屏、软键盘 → 重新量容器并重铺地图与 overlay */
+    function syncViewport() {
+      if (!map) return;
+      map.invalidateSize(false);
+      scheduleDraw();
+    }
+    window.addEventListener('resize', syncViewport);
+    window.addEventListener('orientationchange', () => setTimeout(syncViewport, 120));
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', syncViewport);
+      window.visualViewport.addEventListener('scroll', syncViewport);
+    }
 
     ensureOverlay();
 
@@ -3245,6 +3270,8 @@ if (!window.L) {
       rand01: rand01, hash32: hash32,
       tileCache: () => tileCache, TILE_CACHE_MAX: TILE_CACHE_MAX,
       applyPosition: applyPosition, throttleStats: () => throttleStats,
+      meMarker: () => meMarker, meAccCircle: () => meAccCircle,
+      accCircleRadius: accCircleRadius, ACC_CIRCLE_MULT: ACC_CIRCLE_MULT,
       spriteDataURL: spriteDataURL, spriteCache: spriteCache,
       SPRITE_DATA: SPRITE_DATA, FRAMES_DATA: FRAMES_DATA,
       spriteFrameURL: spriteFrameURL, frameCache: frameCache, animLog: animLog,
