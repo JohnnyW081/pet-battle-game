@@ -1,191 +1,138 @@
 # 项目进度 · 像素宠物 LBS 抓宠游戏
 
-> 生成：2026-12-21　执行：LEADworker（只读审计 + 进度文档）
+> 更新：2026-12-23（与 `PROJECT-MAP.md` 对齐）
 > 线上：https://johnnyw081.github.io/pet-battle-game/ ｜ 仓库：https://github.com/JohnnyW081/pet-battle-game
-> 本轮未改任何代码，唯一写入文件 = `PROGRESS.md`。
 
 ---
 
 ## 1. 项目一句话 & 当前版本状态
 
-**一句话**：在真实地图上走到 200m 内，点击像素五行精灵把它抓进图鉴，然后养成 / 打 AI / 挑战道馆的网页版 LBS 抓宠游戏（单文件 `index.html`，Leaflet + 高德瓦片 + 浏览器 GPS + localStorage）。
+**一句话**：在真实地图上走到 200m 内，点击像素五行精灵把它抓进图鉴，然后养成 / 打 AI / 挑战道馆的网页版 LBS 抓宠游戏（单文件 `index.html`，Leaflet + OpenFreeMap 矢量瓦片 + 浏览器 GPS + localStorage）。
 
 | 项 | 状态（均为实测） |
 |---|---|
-| 本地代码 | **已改到「UI 抛光」阶段**：`index.html` **2032 行 / 124,303 字节**（含 30,604 字符内嵌像素字体 base64） |
-| Git | HEAD = `20d884a`（大地图 POC），与 `origin/main` 同步；**工作区 56 项未提交**：6 个已修改（`index.html` + 5 个 `art/_ref` 文件）+ 49 个未跟踪（文档 / 截图 / 探针脚本 / 字体） |
-| 线上 | **仍是旧版（POC）**：curl 抓线上 HTML 只收到 70,053 字节、且含 **3 处 `backdrop-filter`**；本地版本 0 处。说明 Pages 上的还是 POC 那一版（1519 行 / 75,691 字节），UI 抛光、灵域降噪、POI 闭环都没上线 |
-| 最新验收 | `art/_ref/poc-report.json`：**68 项通过 / 0 失败**，`console` 仅 1 条 warning（来自验收脚本自身反复 `getImageData`）、`pageErrors` 0 |
+| 本地代码 | `index.html` **3,798 行 / 263,232 字节**，sha256 `fa96b57fde0aac8615638ce8f798c92f11f10bedb79169c008df011c6beb74b8`，`backdrop-filter`=0 |
+| Git | HEAD = `a3953b2`（docs: DEPLOY-VEC 完工报告），已 push，与 `origin/main` 同步；工作区干净（本轮提交 docs 后） |
+| 线上 | 代码 `acb7ea7` + 文档 `a3953b2`；`Content-Length` 263,232、sha256 与本地一致；线上移动视口无头验证 21 项 / 0 失败 |
+| 最新验收 | `art/_ref/verify_poc.py` **175 项通过 / 0 失败**；`art/species-db-verify.py` **14/14**；`art/verify.py` 39 项 / `art/frames-verify.py` 24 项；console error 0、pageErrors 0 |
+
+版本含：五行 5 只精灵（锚点 + 45 帧动画）· 真实矢量自绘像素地图（OpenFreeMap）· 5 城区域白名单（北上广深 + 合肥）· 捕捉流程 / 音效 / 招式 / 稀有度闪光 / 个体值性格 / HP 持久化 / 时间地形权重 · 道馆 / 补给站闭环 · 精灵数据库 + 个体 ID `PET-xxx-xxxxxx` · 竖屏顶满 · 缩放 12~18 · 刷宠保底 ≥5 只。
 
 ---
 
 ## 2. 已完成（按模块，每条附证据）
 
 ### 地图
-
-- **真像素块瓦片**：256×256 → 最近邻缩到 64×64 → 逐像素映射 16 色「暗夜霓虹」→ 4×放大回 256，`z/x/y` 缓存上限 240。`index.html:647`（`PixelTileLayer`）、`:582`（`pixelateTile`）、`:555`（`quantize`）；验收 #2「0/196608 越界」、#3「4×4 块同色」、#25「缓存命中仍可见」。
-- **底图源换高德 + GCJ-02 纠偏**：`CONFIG.TILE`（`:406`）走高德免 key 直链，`wgs84togcj02`（`:707`）；验收 #16 实测偏移 555m 偏东北。
-- **五行灵域**：`DOMAIN_GRID_DEG=0.01`、主导属性权重 0.7 / 其余各 0.075（`:429-431`）；填充降到 `0.08`、只在异属性交界画 1.5px 细线（`:1119` 起，验收 #17/#18/#19，细线:填充 = 0.0002）。
-- **探索迷雾**：整张暗幕 `FOG_VEIL_ALPHA=0.55` + `destination-out` 镂空已探索格 + 2px Bayer 阶梯边（`:433-435`、`:1184`）；验收 #20 实测众数 alpha 149 占 80.1%、镂空 98,831 像素。
-- **200m 捕捉圈**：canvas 点阵虚线 + 独立 DOM `.pulse-ring` CSS 呼吸脉冲（`:267-276`、`:1242`）；验收 #21（`animationName=ringPulse`、2.8s）、#22（A/B 0.10→0.055 圈心 alpha 54→44）。
-- **量化降噪**：近灰档位 7→5、中调并入暗、低亮提亮只保留 `<0.24`（`:565-577`）；验收 #23/#24：孤立噪点 465→325（-30%）、用色 z16 14→11 / z18 9→6。
-- **缩放 15–18**、`file://` 直开也能像素化（CORS 未污染）；验收 #14、#67。
+- **矢量自绘像素地图**：底图 OpenFreeMap 矢量瓦片自绘（内嵌 ~150 行 MVT 解码器，零运行时第三方依赖；层 water/waterway/landcover/landuse/park/transportation/building）；64×64 逻辑格 → 最近邻限色 → 4× 放大；16 色盘；水波纹/草点/街区颗粒纹理；道路四级（主干金 `#f2c14e` > 次干 > 支路 > 小路）；建筑 1px 纯黑缝；数据 maxzoom 14，z15~18 overzoom；坐标系 **WGS-84 直出**（GCJ-02 纠偏已删，GPS→地图偏移实测 0m）；fetch 9s 超时 + 重试 1 次 + 失败降级底；归属 `© OpenFreeMap © OpenMapTiles © OpenStreetMap contributors`。
+- **5 城区域白名单**：`CONFIG.REGIONS` 北京 45km / 上海 45 / 广州 40 / 深圳 35 / 合肥 35（WGS-84 中心 + 半径），`regionAt()` 用原始 WGS-84 定位判定；城外不刷宠 / 不刷 POI / 拒抓并 toast，HUD 显示城市名或红色「未开放」，banner 常驻 5 城提示；地图/瓦片/迷雾/200m 圈仍可浏览。
+- **探索迷雾**：整张暗幕 `FOG_VEIL_ALPHA=0.5` 档 + `destination-out` 镂空已探索格 + 2px Bayer 阶梯边；竖版整屏铺满。
+- **200m 捕捉圈**：canvas 点阵虚线 + 独立 DOM `.pulse-ring` CSS 呼吸脉冲（2.8s，alpha 归档）。
+- **五行灵域**：不再整块变色，只留交界 2px 黑缝 + 1px 阶梯边 + 标签 + HUD。
+- **POI**：16×16 网格图标重画（1px 纯黑外框）→ 32×32 显示、锚点 [16,32]。
+- **缩放 12~18**；定位节流（位移 >15m 或 >3s 才刷新）。
 
 ### 精灵
-
-- **五行 5 只交付**：`art/sprites.json` 5 只 × 32 行 × 32 字符 × 5 色调色盘（`metal/wood/water/fire/earth` = 金甲兽 / 木芽灵 / 水泡鱼 / 火兔 / 土壳龟），由 `art/build_sprites.py` 程序化构图生成（图元 → 1px 描边 → 左上高光），不是 AI 出图。
-- **构建期内嵌**：`SPRITE_DATA`（`index.html:488`）运行时不 fetch；`CONFIG.SPECIES`（`:510`）+ `ELEMENT_STATS`（`:501`，捕捉率 0.55/0.68/0.70/0.60/0.80）。
-- **渲染**：`spriteDataURL`（`:882`）32 格网格 → 64×64 canvas；眨眼帧由白色眼像素 `4`→描边色 `1` 派生（未改 sprites.json）；验收 #8、#45。
-- **五行相克表**（以代码为准，`CONFIG.STRONG` `:475`）：金克木、木克土、土克水、水克火、火克金；克制 1.5× / 被克 0.67×（`typeMult` `:795`）；验收 #15。
+- **五行 5 只**：`art/sprites.json` 32×32 字符网格 + 5 色调色盘 + `anchor:[16,30]`；`art/frames.json` 45 帧（5 只 × idle 4 / attack 4 / hit 1）；`art/build_sprites.py` / `build_frames.py` 可复现。
+- **精灵数据库单一真源**：`art/species-db.json`（schemaVersion 1，dexNo 1~5，baseStats/catchRate/moves/palette/anchor），`index.html` 内联 `SPECIES_DB` 并与 JSON 深相等；`CONFIG.SPECIES` 从 DB 派生。
+- **个体 ID**：`PET-<3位dexNo>-<6位大写base36>`，`nextPetUid()` 带碰撞重试，旧 uid 保留共存；UI「我的宠物」显示 `No.xxx · ID PET-...`，图鉴显示 `No.001~005`。
+- **渲染**：32 px 网格 → 64×64 canvas；地图宠物 marker 32px、锚点 `[16,30]`；卡片 32 / 我的宠物·图鉴·对战 64；整数倍显示（∈{32,64,96}）。
+- **闪光**：派生调色盘 ≠ 普通、`✦` 标记、dexShiny 计数、shiny 帧。
 
 ### UI
-
-- **去毛玻璃 / 去圆角**：全站 `backdrop-filter` **0 处**（本地实测 grep），直角 + 双层像素描边 + `clip-path` 阶梯切角（`:28-32`、`:65`、`:137-145`）；验收 #37/#38。
-- **内嵌像素字体**：Fusion Pixel 12px Monospaced SC（SIL OFL-1.1），`pyftsubset` 按 699 字符子集化 → 22,952 字节 woff2 → base64 内嵌（`:310`，留档 `art/_ref/fonts/`）；验收 #39。
-- **附近宠物卡片**：克制小标（克/被克/平，与 `typeMult` 同源）、距离分层 近<50m / 中 50–120m / 远>120m、点卡片居中并高亮 marker（`:1399`、`:1418`）；验收 #42–#44。
-- **动效**：`idleBob` / `idleBobMarker` / `hitFlash` / `hitShake` / `dmgFloat` / `victoryJump` / `hlRing` / `ringPulse` 全部纯 CSS（`:191-276`），伤害飘字按克制三档着色（`:1623`）；验收 #40、#47–#52。
-- **无障碍**：`prefers-reduced-motion` 下待机/脉冲/飘字全关（`:296-299`、`:917`）；验收 #68。
+- **竖屏顶满**：`height:100dvh` + `#map{position:fixed;inset:0}` + resize / orientationchange / visualViewport → `invalidateSize`+`scheduleDraw`；390×844 无纵向滚动、按钮不溢出。
+- **内嵌像素字体**：Fusion Pixel 12px Monospaced SC（SIL OFL-1.1）子集化 base64 内嵌。
+- **像素 HUD / 动效**：直角 + 双层像素描边 + `clip-path` 阶梯切角；idle/attack/hit 多帧动画（idle 4fps、attack 8fps、hit 白剪影 120ms）；受击/飘字/脉冲/胜利跳；`prefers-reduced-motion` 全关。
+- **附近宠物卡片**：克制小标、距离分层 近<50m / 中 50–120m / 远>120m、点卡片居中并高亮 marker。
+- **玩家定位点**：48px（`ME_SPRITE` 8×6），精度圈 ×1.5（最小 15m）；刷宠 `GRID_DEG 0.0011`、`SPAWN_CHANCE 0.85`、`MIN_SPAWN_COUNT 5` 保底。
 
 ### 玩法
+- **捕捉流程改版**：野生宠带等级/血条，HP 越低捕获率越高；精灵球 / 高级球库存；摇球 1–3 下；失败可再投；补给站 +2 球。
+- **WebAudio 音效**：程序化零素材，7 事件 + 静音开关（未人耳试听）。
+- **招式系统**：5 只各 3 招（2 攻击 + 1 变化）、2×2 按钮；`spd` 速度定先手；命中/暴击 1/16×1.5；PP 每场重置；灼烧/麻痹；能力等级 ±2。
+- **稀有度 / 闪光**：普通/稀有/史诗/传说 权重 70/20/8/2，闪光 1/64，专属提示，稀有出现地图脉冲高亮。
+- **个体值 + 性格**：IV 0~31、5 种性格（+一维 −一维）、`statsFor` A/B、面板显示 ✦极品。
+- **HP 持久化**：战后不回满、HP=0 禁战、补给站全队回满、旧档迁移。
+- **时间 / 地形权重**：白昼/夜晚 + 4 地形（加性 0.5，权重和=1）；实测夜晚与白昼火木差 11.2pp、地形占比 0.375~0.475。
+- **道馆 / 补给站闭环**：馆主等级 = 出战宠+1；胜利经验 ×1.5；徽章写 `state.gyms` 持久化；补给站 5 分钟冷却 + 下次捕捉 +15%（用一次即清）。
+- **战斗状态机**：`phase: IDLE|ACTING|ENDED`，结算防连点；老存档 v2/v1 → v3 迁移。
+- **定位节流 / 刷宠**：`refreshPets` 按 `meLatLng`，拖图不刷远处怪；空场保底 1 只（配合 MIN_SPAWN_COUNT 5）。
 
-- **战斗状态机**：`phase: IDLE|ACTING|ENDED`，按钮文案/disabled 只由 `syncBattleButtons` 改，结算中防连点、ENDED 同一次点击不顺带开下一场（`:1515`、`:1561`、`:1636`、`:1670`）；验收 #53。
-- **补给站闭环**：领取 → 5 分钟冷却（`STOP_COOLDOWN_MS`）+ 下一次捕捉 +15%（用一次即清，不叠加），HUD 小标显示「补给 +15%」/「冷却 m:ss」（`:1769`、`:1797`）；验收 #57–#63（含 A/B 反证）。
-- **道馆闭环**：馆主等级 = 出战宠 +1、属性由格哈希决定、胜利经验 ×1.5、徽章写 `state.gyms` 并持久化（`:1783`、`:1670-1712`）；验收 #54–#56。
-- **刷宠按玩家坐标 + 200m**：`refreshPets` 用 `meLatLng`（`:1287`），拖图不刷远处怪；哈希空场时保底刷 1 只（`:1331`）；验收 #11/#12/#35/#36。
-- **定位节流**：位移 >15m 或距上次 >3s 才刷宠/POI/重绘，`markVisited` 每次更新（`:1868`）；验收 #65/#66。
-- **老存档迁移**：v2/v1 → v3，只保留现存五行物种（`:753-786`）。
-
-### 技术债（本轮之前已清）
-
-- `CONFIG.EVOLVE_LEVEL` / `sp.evolveTo` / 进化分支 **已删**（grep 结果 0）；`grantExp` 只升级（`:825`）；验收 #64。
-- overlay canvas 去掉 `willReadFrequently`（`:1079`）；验收 #64。
-- 瓦片缓存由 `toDataURL()` 字符串改为离屏 canvas 引用 + LRU（`:647-700`）；顺带修掉「缓存命中同步 `done()` → 瓦片永远 `visibility:hidden`」的真 bug；验收 #25/#30。
-- popup 按钮走 `document` 捕获阶段事件委派（`:1988-1996`），marker 重建不丢。
+### 技术债
+- 进化相关（`EVOLVE_LEVEL` / `sp.evolveTo` / 进化分支）已删；`willReadFrequently` 已去；瓦片缓存改离屏 canvas 引用 + LRU（矢量解码 LRU 48、渲染 LRU 300）；popup 按钮走 document 捕获阶段事件委派。
 
 ### 文档 / 验收资产
-
-- 已落盘：`ROADMAP.md`、`DESIGN.md`、`GAMEPLAY-ANALYSIS.md`、`ART-RESEARCH.md`、`art/google建议.txt`、`art/{BRIEF,MAP-BRIEF,MAP-POLISH-BRIEF,UI-BRIEF}.md`、`art/{DONE,MAP-POC-DONE,MAP-POLISH-DONE,UI-POLISH-DONE}.md`、`art/README.md`。
-- 验收脚本 `art/_ref/verify_poc.py`（68 项，Playwright + 系统 Chrome `--no-proxy-server`）与报告 `art/_ref/poc-report.json`；截图 `art/map-poc*.png`（6）、`art/map-polish*.png`（6）、`art/ui-*.png`（7）。
+- `PROJECT-MAP.md`（路径地图+进度+计划）、`AGENTS.md`、`PROGRESS.md`、`PI-ROSTER.md`、`art/HANDOFF-{ART,MAP,UI,LEAD}.md`、`art/SESSION-CONTEXT.md`。
+- `art/_ref/verify_poc.py`（175 项）、`art/species-db-verify.py`（14 项）、`art/verify.py`（39）、`art/frames-verify.py`（24）；各阶段 `*-BRIEF.md` / `*-DONE.md` 与截图齐全。
 
 ---
 
 ## 3. 未完成清单（含验收标准 + 涉及文件）
 
-### P0 · 上线收尾
-
+### 待用户拍板
 | # | 做什么 | 验收标准 | 涉及文件 |
 |---|---|---|---|
-| P0-1 | **commit + push**：把 UI 抛光后的 `index.html`、`art/` 验证产物与文档提交；建议拆 2–3 个语义化 commit（`feat(ui)` / `chore(art)` / `docs`） | `git status --short` 干净（或只剩明确保留项）；`git log --oneline -3` 可见新 commit；`git rev-parse HEAD == git rev-parse origin/main` | `index.html`、`art/*`（新增/修改 49+6 项）、`PROGRESS.md` |
-| P0-2 | **线上三级验证**（Pages 构建约 1 分钟）：①首页可开 ②线上版本指纹 = 本地（无 `backdrop-filter`、字体已内嵌）③线上跑一遍关键路径 | `curl` 线上 HTML 体积 ≈124KB 且 `backdrop-filter` 计数 = 0；线上 68 项验收全过（`verify_poc.py` 改 `BASE_URL` 指线上，或人工过 捕捉/对战/道馆/补给/迷雾） | `art/_ref/verify_poc.py`、线上 URL |
-| P0-3 | **更新过时文档**（见第 4 节清单）：ROADMAP 阶段 3 勾选重写、DESIGN 技术栈更正、GAMEPLAY-ANALYSIS 现状表重算 | 三份文档不再出现「6 属性 12 种」「879 行」「进化」「OSM 瓦片」「42%」「22%~85%」等失效事实 | `ROADMAP.md`、`DESIGN.md`、`GAMEPLAY-ANALYSIS.md` |
-| P0-4 | **手机真机实测**（HTTPS）：授权定位、走动、迷雾点亮、200m 捕捉、对战、道馆/补给站 popup 按钮 | 真机各 1 次成功记录（截图 + 文字结论）；误差圈/帧率/耗电主观记录 | 线上 URL（无代码改动） |
-| P0-5 | **备份文件处置**：`index.html.bak-map-poc` / `.bak-polish` / `.bak-ui`（已被 `.gitignore` 忽略） | 明确「保留到上线后」或「删除」并执行；不留在仓库根目录 | 3 个 `.bak-*`、`.gitignore` |
+| — | **全国缩放**：`ZOOM_MIN 12→3` + 低缩放 LOD（跳过逐格迷雾、道路只画主干/次干/水系/大绿地、隐藏宠物/200m 圈/POI、可选 5 城高亮） | z3~z11 可浏览不卡；z12+ 现有 175 项不回归 | `index.html` |
 
-### P1 · 玩法核心（来自 `GAMEPLAY-ANALYSIS.md` P0/P1 与 `art/google建议.txt` 第 3 节）
-
+### P0 · 收尾
 | # | 做什么 | 验收标准 | 涉及文件 |
 |---|---|---|---|
-| P1-1 | ~~**捕捉流程改版**：野生宠带等级与血条 → 先打残再抓（HP 越低捕获率越高）→ 精灵球道具（普通/高级）→ 摇球 1–3 下 → 失败可再扔~~ ✅ **已完成（2026-12-21，本地未提交）** | 同一只宠：满血抓 3 次全失败、残血 3 次内成功；摇球有 1/2/3 摇与失败分支；断言写进 `verify_poc.py` | `index.html`（`tryCatch` `:1357`、刷宠 `:1287`、新增球/血条 UI）；见 `art/P1-CATCH-DONE.md` |
-| P1-2 | ~~**音效**：WebAudio 程序化（零素材）——捕捉成功/失败、摇球、受击、升级、道馆徽章~~ ✅ **已完成（2026-12-21，本地未提交）** | 首次交互后 AudioContext 正常；`prefers-reduced-motion` 之外再给静音开关；断言：`AudioContext` 实例存在且各事件触发 | `index.html`；见 `art/P1-CATCH-DONE.md` |
-| P1-3 | ~~**招式系统**：每只宠 2–4 招（属性/威力/PP/附加效果），2×2 按钮；速度定先手、命中率、暴击、状态（灼烧/麻痹/回复/降防）~~ ✅ **已完成（2026-12-22，本地未提交）** | 对战中可换招；速度差可反证先手互换；暴击/未命中在日志可见；状态影响伤害或回合 | `index.html`；见 `art/P1-MOVES-DONE.md` |
-| P1-4 | ~~**稀有度 / 闪光**：普通/稀有/史诗/传说 权重不同，闪光 1/64 + 专属提示，稀有出现时地图脉冲高亮~~ ✅ **已完成（2026-12-22，本地未提交）** | 权重和=1；闪光率采样 0.01475（≈1/64）；派生调色盘≠普通；`✦` 标记；dexShiny 记数 | `index.html`；见 `art/P1-REST-DONE.md` |
-| P1-5 | ~~**个体值 + 性格**：抓到即随机天赋（影响成长）+ 性格（+一维 −一维），重复抓同种有「挑极品」动机~~ ✅ **已完成（2026-12-22，本地未提交）** | IV 0~31 / 5 种性格 / statsFor A/B / 面板显示 ✦极品；见 `art/P1-REST-DONE.md` | `index.html`；见 `art/P1-REST-DONE.md` |
-| P1-6 | ~~**HP 持久化**：战斗后不回满，靠药水/回复点；输掉有代价~~ ✅ **已完成（2026-12-22，本地未提交）** | hp 存档往返 / 战后不回满 / HP=0 禁战 / 补给站全队回满 / 旧档迁移；见 `art/P1-REST-DONE.md` | `index.html`；见 `art/P1-REST-DONE.md` |
-| P1-7 | ~~**生态 + 时间分布**（`GAMEPLAY` P0 第 4 项的剩余部分）：夜幽魂/昼火电式的时间权重、水边水宠/绿地木宠的地形权重~~ ✅ **已完成（2026-12-22，本地未提交）** | 240 格白昼 vs 夜晚火木差 11.2pp；4 地形各自占比 0.375~0.475；权重和=1 | `index.html`；见 `art/P1-REST-DONE.md` |
-
-> 注：`GAMEPLAY-ANALYSIS.md` P0 里「修定位漏洞（拖图抓怪）」「修图鉴进化 bug」「进化型进野生池」三项**已随五行改版失效或已修**（`refreshPets` 已用 `meLatLng`；进化链已删），不要再排期。
+| P0-1 | ~~commit + push~~ ✅ 代码已上线（`aff210a`→`ac21a67`→`778dc1c`→`1ffcf34`→`acb7ea7`），`a3953b2` 文档已提交 | `git status` 干净；HEAD == origin/main | `PROGRESS.md`、`PROJECT-MAP.md`、`art/HANDOFF-*.md` |
+| P0-2 | **文档对齐**：`DESIGN.md` / `ROADMAP.md` / `GAMEPLAY-ANALYSIS.md` 还写旧设定（6 属性 12 种 / OSM / 879 行 / 进化），需按现状重写 | 三份文档不再出现失效事实；现状表与 `index.html` 一致（五行 5 只、无进化、3798 行、OpenFreeMap 矢量、5 城白名单、200m） | `DESIGN.md`、`ROADMAP.md`、`GAMEPLAY-ANALYSIS.md` |
+| P0-3 | **手机真机验收**（HTTPS）：授权定位、走动、迷雾、200m 捕捉、对战、道馆/补给站 popup、竖屏顶满、32px 宠物、ID 显示 | 真机各 1 次成功记录（截图 + 结论）；性能/耗电主观记录 | 线上 URL（无代码改动） |
+| P0-4 | **备份与冗余产物处置**：12 个 `index.html.bak-*`、`art/_ref` 旧栅格调参产物、三代旧截图 | 明确保留/删除并执行；删前先问用户 | 根目录 `.bak-*`、`art/_ref/` |
 
 ### P2 · 留存内容
-
-| # | 做什么 | 验收标准 | 涉及文件 |
-|---|---|---|---|
-| P2-1 | **新手引导 / 每日任务 / 步数奖励**（`GAMEPLAY` P1 第 8 项） | 首次进入有 3 步引导；每日任务 3 条可完成领奖；跨日重置 | `index.html`（新增 HUD 入口 + `state.daily`） |
-| P2-2 | **金币 + 商店 + 道具**（`GAMEPLAY` P1 第 7 项）：战斗/走路/每日给币，买球、药水 | 金币来源与消耗闭环；购买后库存变化并持久化 | `index.html`、`CONFIG` |
-| P2-3 | **404 页 / 分享卡**（`ROADMAP` 阶段 4）：`404.html`、`og:image`/`twitter:card`（favicon 已有 data-URI SVG，可复用为 og 底图） | `curl -I` 未知路径返回 404 页；`og:image` 指向真实可访问 PNG；分享调试器能出卡 | `404.html`（新建）、`index.html` `<head>`、`art/` |
-| P2-4 | **数值调优**（`ROADMAP` 阶段 4）：刷新半径/率、捕获率、相克系数、成长、经验曲线全部在 `CONFIG` | 改 `CONFIG` 单点即可调；改后 68 项验收不回归 | `index.html:404-480` |
-| P2-5 | **架构拆分**（`google建议.txt` 第三节，可选）：抽 `battleEngine` / `storage` / `overlayRenderer` 为纯逻辑层 | 纯逻辑层可在 Node 下单测；`index.html` 只留渲染与 DOM | `index.html` → `src/`（新目录） |
-| P2-6 | **精灵轮廓多样化**（`GAMEPLAY` P1 第 10 项）：现在 5 只已是独立构图，可再补待机多帧 | 每只 ≥2 帧待机；风格统一检查通过 | `art/build_sprites.py`、`art/sprites.json` |
-
-### P3 · 远期（`ROADMAP.md` 阶段 5–7）
-
-- **联机 / 服务端权威防作弊**：后端选型（Cloudflare Workers + Durable Objects / 微信云开发 / 自建 Node）→ 步速与时间连续性校验 → 刷宠哈希与战斗结算搬服务端 → 真人联机匹配/房间。验收：改坐标被服务端拒绝；双端可对战。
-- **小程序 / App 迁移**：`wx.getLocation` / 原生 GPS，核心 JS 复用；防作弊升级（微信原生校验 / Play Integrity）。⚠️ LBS 类目可能需资质/版号，先走体验版。
-- **账号 / 排行 / 交易 / AR**：交易、好友、排行、账号体系；AR 看平台（网页版明确不做）。
-
----
-
-## 4. 已知问题 / 风险
-
-**上线相关**
-1. **线上仍是 POC 旧版**：本地 2032 行 vs 线上 1519 行；线上 HTML 含 3 处 `backdrop-filter`、无内嵌字体。P0-1/P0-2 未做前，任何线上验证都不代表当前代码。
-2. 工作区 56 项未提交（6 改 + 49 未跟踪），一次 `git checkout .` 会丢 987 行改动；**push 前先确认备份链**。
-
-**文档过时（实测逐条）**
-3. `ROADMAP.md`（2026-12-20 第 2 版）阶段 3 仍写 **6 属性（火/水/草/电/岩/幽）、12 种、进化线、等级 6 自动进化**，且 3.1/3.3 已勾选 —— 与代码（五行 5 只、无进化、`EVOLVE_LEVEL` 已删）冲突。
-4. `DESIGN.md` 仍写「OSM 瓦片」「技术栈 = Leaflet + OSM」，实际底图是**高德 + GCJ-02 纠偏**；「阶段 2 只做这些 / 明确不做养成进化对战」也已过时。
-5. `GAMEPLAY-ANALYSIS.md` 基于 **879 行旧版**：现状表「12 种 / 3 个像素模板 / 42% 刷出 / 半径 600m / 成功率 22%~85% / 6 级进化」全部失效；问题 #1（图鉴进化 bug）、#2（`map.getCenter()` 刷宠）、#4（进化型不进野生池）已修或失效，仅 #3（HP 不持久化）仍成立。
-6. `art/MAP-BRIEF.md` / `art/BRIEF.md` / `art/README.md` 里的「879 行」「6 属性」等描述同样过时（作为历史简报可保留，但不要再当现状引用）。
-
-**验证覆盖缺口**
-7. 克制小标本轮只实测到 **「平」**（demo 位置只刷 1 只宠），红/绿两档样式代码路径在但无截图证据（`UI-POLISH-DONE.md` 第四节第 2 条自述）。
-8. 距离三层只实测到 **「远」**（142m），「近/中」未触发。
-9. console 有 **1 条 warning**（`willReadFrequently`），来源是验收脚本自己对 overlay 反复 `getImageData`；业务代码已按 D1 去掉该选项 —— 属测试副作用，但会掩盖真实 warning。
-10. 未做**真机**验证（桌面 demo 定位只在 `localhost`/`file://` 生效）；移动端 HTTPS 定位、走动节流、触控 popup 均未实测。
-11. 初始探索度仅 **8%**（迷雾格 330m、点亮 260m），观感偏「什么都没探索」；灵域填充 0.08 在暗底上偏淡；灵域相邻同属性未做合并描边/单标签去重。
-12. OSM 备选源（`CONFIG.TILE_OSM`）与 SVG 滤镜 CORS 兜底路径**均未实测**。
-13. 高德瓦片商用授权/合规未核实（免费直链用于公开站点存在风险，需上线前确认）——**待确认，非结论**。
-
-**玩法/数值**
-14. **HP 不持久化**：`newPet` 只有 `uid/sid/level/exp`（`:805`），`finishBattle` 战后直接回满（`:1714`）；战斗无代价。
-15. 野生池只有 `BASE_SPECIES`（5 只等概率加权灵域），**无稀有度/闪光**，重复捕捉无差别。
-16. 战斗只有「攻击」一个按钮，无招式/速度/暴击/命中/状态。
-
-**体积/性能**
-17. 单文件 **2032 行 / 124KB**（其中 30.6KB 是字体 base64、约 12KB 是精灵网格）；后续加玩法会继续膨胀，P2-5 拆分前每次改动成本都在涨。
-18. 瓦片缓存上限 240 张离屏 canvas（256×256×4B ≈ 262KB/张，**理论上限约 63MB**，实测 82 张≈21MB）—— 低端机需实测内存。
-19. 多了一块离屏迷雾画布（910×1380 @dpr1 ≈ 5MB）；缩放/拖动动画中迷雾与灵域有 1 帧级跟手延迟。
-
-**临时 / 重复产物清单（只列，未删）**
-
-| 位置 | 内容 | 判断 |
+| # | 做什么 | 验收标准 |
 |---|---|---|
-| 根目录 | `index.html.bak-map-poc`(37.6KB) / `.bak-polish`(71.5KB) / `.bak-ui`(75.7KB)，共 96KB | 临时备份，`.gitignore` 已忽略；上线确认后可删 |
-| `art/` | 三代截图并存：`map-poc*.png` 6 张（516KB，已提交）、`map-polish*.png` 6 张（464KB）、`ui-*.png` 7 张（304KB） | 重复度高；建议只留最新一代 + 1 张对比 |
-| `art/_ref/` | 14 个脚本（`verify_poc.py` 47KB、`_new_checks.py` 18KB、`ui-polish.css` 15KB、`quantize_probe.py`/`probe_dim.py`/`probe_fog.py`/`probe_tiles.py`/`smoke_ui.py`/`shot.py`/`splice_css.py`/`splice_checks.py`/`embed_font.py`）、`palette.ts`/`tile-layer.ts`（MIT 参考源码）、`fonts/`（原字体 609KB + 子集 23KB + OFL 许可） | 探针脚本功能重叠（3 个 probe_*）；`_ref` 共 1.3MB，非运行时依赖 |
-| `art/_ref/` | `tile_{urban,park,water,ring,suburb,sea}_{px,after,alt}.png` 18 张（208KB）+ `probe-*.png` / `p3-on.png` / `p3-off.png` / `shot-*.png`（共 540KB） | `_alt` 是**未采用**的备选方案，可删；`_px`/`_after` 留作前后对比 |
-| `art/_ref/` | `probe-17.png`、`probe-fog-on/off.png`、`p3-on/off.png`、`shot-desktop/mobile.png` | 一次性调试图，已被 `ui-*.png` 取代 |
-| `art/` | `verify.py`（精灵校验，已提交）vs `art/_ref/verify_poc.py`（页面验收） | 两个不同用途，不算重复，但命名易混 |
-| `art/` | `preview.html` / `preview.png` / `README.md` / `DONE.md` / `BRIEF.md` | 精灵制作阶段产物，属历史留档 |
+| P2-1 | 新手引导 / 每日任务（走 1km·抓 3 只·赢 2 场）/ 步数奖励 | 首次 3 步引导；每日 3 条可领奖；跨日重置 |
+| P2-2 | 金币 + 商店 + 道具（球/药水/进化石） | 金币来源与消耗闭环；库存持久化 |
+| P2-3 | 404 页 + `og:image` 分享卡片 | `curl -I` 404 页；`og:image` 真实 PNG 可访问 |
+| P2-4 | 数值调优（CONFIG 单点可调） | 改动后 175 项不回归 |
+| P2-5 | 架构拆分（battleEngine / storage / overlayRenderer） | 纯逻辑层 Node 可单测 |
+| P2-6 | 玩家精灵 16×16 升级；`art/custom/` 空模板 | 模板可用、规范检查通过 |
+
+### P3 · 远期
+- **联机 / 服务端权威防作弊**：后端选型 → 步速与时间连续性校验 → 刷宠哈希与战斗结算搬服务端 → 真人联机匹配/房间。验收：改坐标被服务端拒绝；双端可对战。
+- **小程序 / App 迁移**：`wx.getLocation` / 原生 GPS，核心 JS 复用；防作弊升级。⚠️ LBS 类目可能需资质/版号，先走体验版。
+- **账号 / 排行 / 交易 / AR**：交易、好友、排行、账号体系；AR 明确不做网页版。
 
 ---
 
-## 5. 下一步建议（3 步，按优先级）
+## 4. 已知问题 / 限制
 
-**第 1 步（今天就能做）：提交 + 上线**
-```bash
-cd D:/Agent/pet-battle-game
-git status --short                      # 先核对 56 项清单，确认无遗漏/误入
-git add index.html art/ PROGRESS.md
-git commit -m "feat(ui): 像素 HUD + 动效 + POI 闭环 + 技术债清理（68 项验收通过）"
-git push origin main
-```
-验收：`git status --short` 干净；`git rev-parse HEAD` == `git rev-parse origin/main`；等 1 分钟后 `curl -sS https://johnnyw081.github.io/pet-battle-game/ | wc -c` ≈ 124,000 且 `| grep -c backdrop-filter` = 0。
+1. **矢量数据 maxzoom 14**（z15~18 overzoom，稀疏处 z17 偏空）；低缩放 POI 偏密；`place` 地名未画。
+2. **真机未验**：地址栏动画/触控/GPS 走动/iOS Safari·微信内置/长时运行。
+3. **音效未人耳试听**；AI 出招只用第 1 招；每宠 3 招（第 4 格空位）；状态槽单一；地形为哈希伪地形。
+4. **道馆 / 补给站** 线上仅经无头验证，未真机点击。
+5. **ELEMENT_STATS 与 species-db 仍双写**（`apply_species_db.py` 以 ELEMENT_STATS 为源重生成 DB）。
+6. **OpenFreeMap 长期限流未验**；归属三源必须保留。
+7. **文档过时**：`DESIGN.md` / `ROADMAP.md` / `GAMEPLAY-ANALYSIS.md` 待 P0-2 重写；`art/*-BRIEF.md` 属历史简报，不再当现状引用。
+8. **备份冗余**：12 个 `.bak-*`、`art/_ref` 旧栅格产物、三代截图并存，待 P0-4 处置。
+9. **体积**：单文件 3,798 行 / 263KB（字体 base64 + 精灵/帧数据 + 矢量解码），P2-5 拆分前每次改动成本递增。
+10. **push 网络**：本机直连 GitHub 易 `schannel` 握手失败，需 TCP relay（见 `art/DEPLOY-DONE.md`；模板 `D:/tmp/push_relay.py` 用完已删）。
 
-**第 2 步：线上三级验证（不改代码）**
-```bash
-python -m http.server 8099 --bind 127.0.0.1        # 另开终端，本地回归
-python art/_ref/verify_poc.py                      # 期望：68 项通过 / 0 失败
-# 线上：把 verify_poc.py 的 BASE_URL 临时指向线上，或人工过
-#   首页→定位→迷雾点亮→抓 1 只→对战 1 场→道馆 popup→补给站领取
-```
-验收：本地 68/68；线上手动关键路径 7/7；线上 `backdrop-filter` = 0。
+---
 
-**第 3 步：文档对齐（改文档，不改代码）**
-```bash
-# 改 ROADMAP.md / DESIGN.md / GAMEPLAY-ANALYSIS.md，再自查
-grep -n "6 属性\|12 种\|进化\|OSM\|879\|22%~85%\|42%" ROADMAP.md DESIGN.md GAMEPLAY-ANALYSIS.md
+## 5. 下一步建议
+
+1. **用户拍板全国缩放**（最快下一步，`ZOOM_MIN 12→3` + LOD）。
+2. **P0-2 文档对齐**（改 3 份文档，不动代码）。
+3. **P0-3 真机验收**（手机实测一轮并记录）。
+4. **P0-4 备份处置**（先列清单请用户确认再删）。
+
+```powershell
+# 本地验收（175 项，约 4~5 分钟；先起服务，验完关掉）
+python -m http.server 8099 --bind 127.0.0.1
+python art\_ref\verify_poc.py
+python art\species-db-verify.py
+python art\verify.py; python art\frames-verify.py
 ```
-验收：上面 grep 只剩「历史说明/已作废」的显式标注；三份文档的现状表与 `index.html` 一致（5 只五行、无进化、2032 行、高德 + GCJ-02、50% 刷出、200m）。
+
+---
+
+## PI 团队状态
+
+2026-12-23 用户要求全部 PI 压缩上下文并退出，各已写 `art/HANDOFF-<role>.md`（ARTworker / MAPworker / UIworker / LEADworker）。恢复命令与职责见 `PROJECT-MAP.md` 第 4 节与 `PI-ROSTER.md`。
 
 ---
 
@@ -212,3 +159,5 @@ grep -n "6 属性\|12 种\|进化\|OSM\|879\|22%~85%\|42%" ROADMAP.md DESIGN.md 
 | 2026-12-22 | **大地图重做②：矢量自绘像素地图**（本地未提交）：底图从「高德栅格截图像素化」改为 **OpenFreeMap 矢量瓦片自绘**（内嵌 ~150 行 MVT 解码器，零运行时第三方依赖；层 water/waterway/landcover/landuse/park/transportation/building）；64×64 逻辑格绘制 → 最近邻限色 → 4× 放大；单套 16 色矢量盘（水/绿地/街区/建筑 1px 纯黑缝/道路四级：主干金 #f2c14e > 次干 > 支路 > 小路，亮度 194/179/135/94）；水波纹/草点/街区颗粒特征纹理（周期整除 64 可平铺）；数据 maxzoom 14，z15~18 用 z14 overzoom（显示 zoom 与数据 zoom 分离 + 解码结果 LRU 48 + 渲染 LRU 300）；坐标系改 **WGS-84 直出**（`COORD.gcj02=false`，GCJ-02 纠偏函数整段删除，GPS→地图偏移实测 0.0000m）；五行灵域改为轻量表达（不再整块变色，只留交界黑缝+阶梯边+标签+HUD）；fetch 9s 超时 + 重试 1 次 + 失败降级底（调色板内点阵，不白屏不报错）；归属 `© OpenFreeMap © OpenMapTiles © OpenStreetMap contributors`；`index.html` 3535→3753 行 / 251,090→258,885 字节 | `verify_poc.py` **166 项通过 / 0 失败**（连跑两遍一致；改写 7 条、删除 8 条失效断言、新增 18 条矢量断言；console error 0、pageErrors 0、warning 2 为测试自身 getImageData 提示）；实测：瓦片越界 0/393216、15/15 瓦片 `__vec`、fetch 4 次 0 失败 0 降级、z12/z15/z17 各 65536px 出图且 z15/z17 用 z14 数据、水体 224~1040px、绿地 1376~3632px、道路主干 4480~16288px、街区 z17 BLOCK 2880+BLOCK_L 1328、纹理 WATER_L/GRASS 均存在、同瓦片两次渲染逐像素一致、注入 forceFail 后 15 张瓦片全有降级底且 0 越界；新截图 `art/map-vec-mobile.png` / `map-vec-z12.png` / `map-vec-z17.png` / `map-vec-desktop.png` / `map-vec-attribution.png` | 未 commit / 未 push；备份 `index.html.bak-map-vec`（动手前先备份）；新脚本 `art/_ref/shots_vec.py`；详见 `art/MAP-VEC-DONE.md`（含方案选型、调色板、断言变更逐条、已知限制） |
 | 2026-12-23 | **地图宠物缩小一半 + 精灵数据库**（本地未提交）：①地图宠物 marker `64→32`（`SPRITE_DISPLAY` 32、CSS `.marker-pet` 32、`PET_ANCHOR [32,60]→[16,30]`，卡片 32 / 我的宠物·图鉴·对战 64 不变）②新增 `art/species-db.json`（schemaVersion 1，5 只，dexNo 1~5，baseStats/catchRate/moves/palette/anchor）作为物种单一真源，`index.html` 内联 `SPECIES_DB` 并与 JSON 深相等；`CONFIG.SPECIES` 改为从 DB 派生（不再手抄名称/种族值/捕捉率/招式）③个体身份 ID 规范 `PET-<3位dexNo>-<6位大写base36>`，`nextPetUid()` 带碰撞重试，旧 uid 保留共存；UI 新增「我的宠物」`No.xxx · ID PET-...`、图鉴 `No.001~005`、遭遇面板野生编号；`index.html` 3753→3798 行 / 258,885→263,232 字节 | `verify_poc.py` **175 项通过 / 0 失败**（原 166 项中 3 条按新设计改写：marker 尺寸 64→32、锚点 [32,60]→[16,30]、定位偏移 `h-60`→`h-30`，其余未放宽；新增 9 条：SPECIES_DB 内联深相等 / 物种库 5 只编号连续 / CONFIG.SPECIES 逐字段派生 / 15 招全存在 / 20 连抓 ID 合法且互不重复 / 存档往返 uid 不变 / 旧 uid 保留 / 面板 No.+ID / 图鉴编号）；`art/species-db-verify.py` **14/14 PASS**；console 2 warning、**error 0**、pageErrors 0；新截图 `art/db-map-small.png` / `db-pets-id.png` / `db-dex-no.png` | 未 commit / 未 push；备份 `index.html.bak-db`；新脚本 `art/_ref/apply_species_db.py`（幂等）+ `art/species-db-verify.py`；详见 `art/SPECIES-DB-DONE.md`（含 schema、ID 规则、断言变更逐条、以后加新宠流程、未完成项） |
 | 2026-12-23 | **上线矢量地图版**：commit `acb7ea7`（89 文件 / +7213 −747）push 到 `origin/main`，GitHub Pages 生效；线上 = 本地最新版（sha256 零差异）。内含本轮三批：矢量自绘像素地图（OpenFreeMap + 内嵌 MVT 解码）+ 5 城白名单（北京/上海/广州/深圳/合肥）+ 地图宠物 32px + 精灵数据库（物种/个体 ID）+ 规范 v1.2.0 | `curl -I` 200 / `Content-Length` **263,232** / sha256 与本地**完全一致** `fa96b57f…` / `backdrop-filter`=0 / 含 `SPECIES_DB`(4)+`OpenFreeMap`(3)+`decodeVecTile`(3)+`regionAt`(3)+`nextPetUid`(3)；线上**移动视口**（390×844 + is_mobile + has_touch）无头验证 **21 项通过 / 0 失败**（console error 0、pageError 0），含 区域 HUD=北京且无「未开放」、矢量瓦片 15 张全绘制（degraded 0 / renders 27 / fails 0）、16 色盘 262,144 px **越界 0**、attribution 三源齐、竖屏顶满 844==844、200m 内宠 **10 只**（最远 199m）、marker **32px + iconAnchor [16,30]**、idle 20 元素全变化、遭遇 No.003 水泡鱼 28%、攻击 4 帧+受击、投球 1 次成功（0.902 · 摇 3 下）、我的宠物 `No.004 · ID PET-004-MSMNOD` 格式全合规、图鉴 No.001~No.005、`setZoom(12)` 可用且越界 0 | commit **`acb7ea7a23bca1b63f3347617ec8bbc4b7ffa905`**；直连 2 次 `schannel` 握手失败，relay v2（自动选可连通 IP）第 1 次成功，relay 已杀进程并删文件；未测项（非白名单城市线上验证/真机 GPS 触屏/OpenFreeMap 长期限流/音效/长时运行/iOS·微信内置/道馆）见 `art/DEPLOY-VEC-DONE.md` |
+
+| 2026-12-23 | **文档对齐**：PROGRESS.md 顶部快照从 12-21 旧状态（2032 行 / 68 项 / HEAD 20d884a / 线上 POC）重写为现状（3798 行 / 263,232 B / 175 项 / 线上 acb7ea7）；补齐 PROJECT-MAP.md、PI-ROSTER.md、art/HANDOFF-*.md、art/SESSION-CONTEXT.md | 与实测一致（行数/字节/sha256/验收数）；未改代码 | commit `5ea6a32`（amend 后哈希可能变化） |
