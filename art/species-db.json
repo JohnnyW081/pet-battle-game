@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-23",
+  "species": [
+    {
+      "speciesId": "metal",
+      "dexNo": 1,
+      "code": "No.001",
+      "name": "金甲兽",
+      "element": "metal",
+      "elementName": "金",
+      "baseStats": {
+        "hp": 48,
+        "atk": 13,
+        "def": 14,
+        "spd": 8
+      },
+      "catchRate": 0.55,
+      "moves": [
+        "m_metal_1",
+        "m_metal_2",
+        "m_metal_3"
+      ],
+      "palette": {
+        "1": "#1f2937",
+        "2": "#94a3b8",
+        "3": "#e2e8f0",
+        "4": "#ffffff",
+        "5": "#fbbf24"
+      },
+      "anchor": [
+        16,
+        30
+      ],
+      "spriteSource": "art/sprites.json",
+      "framesSource": "art/frames.json"
+    },
+    {
+      "speciesId": "wood",
+      "dexNo": 2,
+      "code": "No.002",
+      "name": "木芽灵",
+      "element": "wood",
+      "elementName": "木",
+      "baseStats": {
+        "hp": 46,
+        "atk": 12,
+        "def": 9,
+        "spd": 11
+      },
+      "catchRate": 0.68,
+      "moves": [
+        "m_wood_1",
+        "m_wood_2",
+        "m_wood_3"
+      ],
+      "palette": {
+        "1": "#14532d",
+        "2": "#4ade80",
+        "3": "#bbf7d0",
+        "4": "#ffffff",
+        "5": "#facc15"
+      },
+      "anchor": [
+        16,
+        30
+      ],
+      "spriteSource": "art/sprites.json",
+      "framesSource": "art/frames.json"
+    },
+    {
+      "speciesId": "water",
+      "dexNo": 3,
+      "code": "No.003",
+      "name": "水泡鱼",
+      "element": "water",
+      "elementName": "水",
+      "baseStats": {
+        "hp": 44,
+        "atk": 11,
+        "def": 8,
+        "spd": 10
+      },
+      "catchRate": 0.7,
+      "moves": [
+        "m_water_1",
+        "m_water_2",
+        "m_water_3"
+      ],
+      "palette": {
+        "1": "#0c4a6e",
+        "2": "#38bdf8",
+        "3": "#bae6fd",
+        "4": "#ffffff",
+        "5": "#67e8f9"
+      },
+      "anchor": [
+        16,
+        30
+      ],
+      "spriteSource": "art/sprites.json",
+      "framesSource": "art/frames.json"
+    },
+    {
+      "speciesId": "fire",
+      "dexNo": 4,
+      "code": "No.004",
+      "name": "火兔",
+      "element": "fire",
+      "elementName": "火",
+      "baseStats": {
+        "hp": 42,
+        "atk": 15,
+        "def": 7,
+        "spd": 14
+      },
+      "catchRate": 0.6,
+      "moves": [
+        "m_fire_1",
+        "m_fire_2",
+        "m_fire_3"
+      ],
+      "palette": {
+        "1": "#7c2d12",
+        "2": "#f97316",
+        "3": "#fdba74",
+        "4": "#ffffff",
+        "5": "#fde047"
+      },
+      "anchor": [
+        16,
+        30
+      ],
+      "spriteSource": "art/sprites.json",
+      "framesSource": "art/frames.json"
+    },
+    {
+      "speciesId": "earth",
+      "dexNo": 5,
+      "code": "No.005",
+      "name": "土壳龟",
+      "element": "earth",
+      "elementName": "土",
+      "baseStats": {
+        "hp": 54,
+        "atk": 9,
+        "def": 16,
+        "spd": 5
+      },
+      "catchRate": 0.8,
+      "moves": [
+        "m_earth_1",
+        "m_earth_2",
+        "m_earth_3"
+      ],
+      "palette": {
+        "1": "#3b2a16",
+        "2": "#b07d3f",
+        "3": "#e8cfa4",
+        "4": "#ffffff",
+        "5": "#7fa64a"
+      },
+      "anchor": [
+        16,
+        30
+      ],
+      "spriteSource": "art/sprites.json",
+      "framesSource": "art/frames.json"
+    }
+  ]
+}

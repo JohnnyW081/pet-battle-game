@@ -39,16 +39,23 @@ PIXEL_CHECK_JS = '''() => {
   const P = window.__mapPoc;
   const tiles = [...document.querySelectorAll('canvas.leaflet-tile')];
   const palSet = new Set(P.PAL.map(c => c.join(',')));
-  let badPx = 0, totalPx = 0, uniformBlocks = true;
-  for (const cv of tiles.slice(0, 3)) {
+  let badPx = 0, totalPx = 0, uniformBlocks = true, vecTiles = 0;
+  const sigs = [];
+  for (const cv of tiles) if (cv.__vec) vecTiles++;
+  for (const cv of tiles.slice(0, 6)) {
     const ctx = cv.getContext('2d');
     const w = cv.width, h = cv.height;
     const d = ctx.getImageData(0, 0, w, h).data;
+    const hist = {};
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const i = (y * w + x) * 4;
       totalPx++;
-      if (!palSet.has(d[i] + ',' + d[i+1] + ',' + d[i+2])) badPx++;
+      const k = d[i] + ',' + d[i+1] + ',' + d[i+2];
+      if (!palSet.has(k)) badPx++;
+      else hist[k] = (hist[k] || 0) + 1;
     }
+    /* 每张瓦片的用色分布签名：用来证明不同瓦片画面确实不同 */
+    sigs.push(Object.keys(hist).sort().map(k => k + ':' + hist[k]).join('|'));
     for (let by = 0; by < h; by += 4) for (let bx = 0; bx < w; bx += 4) {
       const i0 = (by * w + bx) * 4;
       const r0 = d[i0], g0 = d[i0+1], b0 = d[i0+2];
@@ -58,91 +65,64 @@ PIXEL_CHECK_JS = '''() => {
       }
     }
   }
-  return { tileCount: tiles.length, badPx, totalPx, uniformBlocks, palSize: P.PAL.length };
+  return { tileCount: tiles.length, badPx, totalPx, uniformBlocks, vecTiles,
+           palSize: P.PAL.length, distinctTiles: new Set(sigs).size };
 }'''
 
-SPECKLE_JS = """async () => {
+VEC_CHECK_JS = """async () => {
   const P = window.__mapPoc;
-  const m = P.map();
-  const PAL = {
-    VOID: [5,7,15], LAND: [11,16,32], BLOCK: [19,27,47], LAND_MID: [26,37,66], LAND_HIGH: [38,51,90],
-    ROAD_DIM: [107,127,168], ROAD: [143,169,214], INK: [219,231,255], WATER_DEEP: [10,42,68],
-    WATER_MID: [18,63,99], WATER_LIGHT: [43,127,168], GREEN_DEEP: [16,50,31], GREEN: [27,92,52],
-    GREEN_LIGHT: [42,122,69], GOLD_DIM: [138,100,32], GOLD: [216,165,58]
+  const names = Object.keys(P.VEC_PAL);
+  const out = { pal: names.map(k => P.VEC_PAL[k]), legal: true, tiles: {}, other: 0,
+                dataKeys: [], maxDataZoom: P.CONFIG.TILE.maxDataZoom,
+                stats: JSON.parse(JSON.stringify(P.VEC.stats)) };
+  out.legal = out.pal.length === 16 && out.pal.every(h => /^#[0-9a-fA-F]{6}$/.test(h));
+  const rev = {};
+  names.forEach(k => {
+    const h = P.VEC_PAL[k];
+    rev[(parseInt(h.substr(1,2),16))+','+(parseInt(h.substr(3,2),16))+','+(parseInt(h.substr(5,2),16))] = k;
+  });
+  const count = cv => {
+    const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+    const cnt = {}; let other = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      const k = rev[d[i]+','+d[i+1]+','+d[i+2]];
+      if (k) cnt[k] = (cnt[k] || 0) + 1; else other++;
+    }
+    return { cnt, other };
   };
-  /* 改前的 quantize（7 档灰度 + 0.22~0.42 反相提亮），仅作对比基线 */
-  function qOld(r, g, b) {
-    const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
-    const d = mx - mn, l = (mx + mn) / 510;
-    if (d >= 22 && l < 0.94) {
-      let h = 0;
-      if (mx === r) h = 60 * (((g - b) / d) % 6);
-      else if (mx === g) h = 60 * ((b - r) / d + 2);
-      else h = 60 * ((r - g) / d + 4);
-      if (h < 0) h += 360;
-      if (h >= 165 && h < 275) return l > 0.88 ? PAL.WATER_LIGHT : (l > 0.5 ? PAL.WATER_MID : PAL.WATER_DEEP);
-      if (h >= 75 && h < 165) return l > 0.74 ? PAL.GREEN_LIGHT : (l > 0.6 ? PAL.GREEN : PAL.GREEN_DEEP);
-      if (h >= 30 && h < 75) return l > 0.72 ? PAL.GOLD : PAL.GOLD_DIM;
-      return PAL.LAND_HIGH;
-    }
-    if (l >= 0.985) return PAL.ROAD;
-    if (l >= 0.95) return PAL.LAND;
-    if (l >= 0.90) return PAL.BLOCK;
-    if (l >= 0.78) return PAL.LAND_MID;
-    if (l >= 0.60) return PAL.LAND_HIGH;
-    if (l >= 0.42) return PAL.ROAD_DIM;
-    if (l >= 0.22) return PAL.INK;
-    return PAL.VOID;
-  }
-  function loadImg(url) {
-    return new Promise((res, rej) => {
-      const im = new Image();
-      im.crossOrigin = 'anonymous';
-      im.onload = () => res(im);
-      im.onerror = () => rej(new Error('tile load fail'));
-      im.src = url;
-    });
-  }
-  function grid(im, fn) {
-    const N = 64;
-    const cv = document.createElement('canvas');
-    cv.width = N; cv.height = N;
-    const c = cv.getContext('2d', { willReadFrequently: true });
-    c.imageSmoothingEnabled = false;
-    c.drawImage(im, 0, 0, N, N);
-    const id = c.getImageData(0, 0, N, N);
-    const px = [];
-    for (let i = 0; i < id.data.length; i += 4) {
-      const col = fn(id.data[i], id.data[i + 1], id.data[i + 2]);
-      px.push(col[0] + ',' + col[1] + ',' + col[2]);
-    }
-    return { px, N };
-  }
-  function speckles(g) {
-    const px = g.px, N = g.N;
-    let n = 0;
-    for (let y = 1; y < N - 1; y++) {
-      for (let x = 1; x < N - 1; x++) {
-        const i = y * N + x, c = px[i];
-        if (c !== px[i - 1] && c !== px[i + 1] && c !== px[i - N] && c !== px[i + N]) n++;
-      }
-    }
-    return n;
-  }
-  function tileUrl(z, sub) {
-    const c = m.getCenter(), n = Math.pow(2, z);
+  const m = P.map(), c = m.getCenter();
+  for (const z of [12, 15, 17]) {
+    const n = Math.pow(2, z);
     const tx = Math.floor((c.lng + 180) / 360 * n);
     const latRad = c.lat * Math.PI / 180;
     const ty = Math.floor((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2 * n);
-    return P.CONFIG.TILE.url.replace('{s}', sub).replace('{x}', tx).replace('{y}', ty).replace('{z}', z);
+    const dz = Math.min(z, out.maxDataZoom);
+    const scale = Math.pow(2, z - dz);
+    const dx = Math.floor(tx / scale), dy = Math.floor(ty / scale);
+    const layers = await P.loadVecTile(dz, dx, dy);
+    const cv = P.renderVecTile(layers, { z: z, x: tx, y: ty }, dz, dx, dy);
+    const r = count(cv);
+    out.tiles[z] = { stats: cv.__stats, cnt: r.cnt, other: r.other, dz: dz, key: dx + '/' + dy };
+    out.other += r.other;
   }
-  const out = {};
-  for (const z of [16, 18]) {
-    const im = await loadImg(tileUrl(z, String((z % 4) + 1)));
-    const a = grid(im, qOld), b = grid(im, P.quantize);
-    out['z' + z] = { oldSpeckles: speckles(a), newSpeckles: speckles(b),
-                     oldColors: new Set(a.px).size, newColors: new Set(b.px).size };
-  }
+  out.dataKeys = [...P.dataCache().keys()].slice(0, 6);
+  /* 可复现性：同一输入渲染两次必须逐像素一致 */
+  const t17 = out.tiles[17];
+  const same = (a, b) => {
+    const da = a.getContext('2d').getImageData(0, 0, a.width, a.height).data;
+    const db = b.getContext('2d').getImageData(0, 0, b.width, b.height).data;
+    for (let i = 0; i < da.length; i++) if (da[i] !== db[i]) return false;
+    return true;
+  };
+  const z = 17, n2 = Math.pow(2, z);
+  const tx2 = Math.floor((c.lng + 180) / 360 * n2);
+  const latRad2 = c.lat * Math.PI / 180;
+  const ty2 = Math.floor((1 - Math.log(Math.tan(latRad2) + 1 / Math.cos(latRad2)) / Math.PI) / 2 * n2);
+  const dz2 = Math.min(z, out.maxDataZoom), sc2 = Math.pow(2, z - dz2);
+  const dx2 = Math.floor(tx2 / sc2), dy2 = Math.floor(ty2 / sc2);
+  const L2 = await P.loadVecTile(dz2, dx2, dy2);
+  out.deterministic = same(P.renderVecTile(L2, { z: z, x: tx2, y: ty2 }, dz2, dx2, dy2),
+                           P.renderVecTile(L2, { z: z, x: tx2, y: ty2 }, dz2, dx2, dy2));
   return out;
 }"""
 
@@ -220,10 +200,132 @@ with sync_playwright() as pw:
     info = page.evaluate(STATE_JS)
 
     check('leaflet 已加载', info['leaflet'] == 'object', info['leaflet'])
-    check('瓦片全部落在 16 色调色盘内', px['badPx'] == 0, f"{px['badPx']}/{px['totalPx']} 越界")
-    check('瓦片是 4x4 像素块（无抗锯齿）', px['uniformBlocks'], px['uniformBlocks'])
-    check('调色盘正好 16 色', px['palSize'] == 16, px['palSize'])
+    check('瓦片颜色全部落在矢量调色板内（0 越界）', px['badPx'] == 0,
+          f"{px['badPx']}/{px['totalPx']} 越界")
+    check('瓦片是 4x4 像素块（无抗锯齿模糊）', px['uniformBlocks'], px['uniformBlocks'])
+    check('底图由矢量自绘层渲染（canvas.__vec 标记全覆盖）',
+          px['tileCount'] > 0 and px['vecTiles'] == px['tileCount'],
+          {'tiles': px['tileCount'], 'vec': px['vecTiles']})
+    check('矢量调色板就位（16 色）', px['palSize'] == 16, px['palSize'])
     check('像素瓦片数量 > 0', px['tileCount'] > 0, px['tileCount'])
+    vc = page.evaluate(VEC_CHECK_JS)
+    check('OpenFreeMap 矢量瓦片拉取成功（fetch>0 且失败=0）',
+          vc['stats']['fetches'] > 0 and vc['stats']['fails'] == 0
+          and vc['stats']['renders'] > 0 and vc['stats']['degraded'] == 0, vc['stats'])
+    check('矢量调色板 16 色全部合法 hex', vc['legal'], vc['pal'])
+    check('三种 zoom 都出图（z12 同层 / z15、z17 用 z14 数据 overzoom）',
+          all(z in vc['tiles'] for z in ('12', '15', '17'))
+          and all(v['other'] == 0 for v in vc['tiles'].values())
+          and all(sum(v['cnt'].values()) > 0 for v in vc['tiles'].values()),
+          {z: {'dz': v['dz'], 'px': sum(v['cnt'].values()), 'other': v['other']}
+           for z, v in vc['tiles'].items()})
+    check('overzoom 正确：z>14 显示瓦片全部由 z14 数据渲染',
+          vc['tiles']['15']['dz'] == 14 and vc['tiles']['17']['dz'] == 14
+          and vc['tiles']['12']['dz'] == 12
+          and any(k.startswith('14/') for k in vc['dataKeys'])
+          and vc['maxDataZoom'] == 14,
+          {'dz': {z: v['dz'] for z, v in vc['tiles'].items()},
+           'dataKeys': vc['dataKeys'], 'maxDataZoom': vc['maxDataZoom']})
+    t17 = vc['tiles']['17']
+    t12 = vc['tiles']['12']
+    check('画面实锤：水体像素存在（WATER / WATER_L）',
+          t17['cnt'].get('WATER', 0) + t17['cnt'].get('WATER_L', 0) > 0
+          or t12['cnt'].get('WATER', 0) + t12['cnt'].get('WATER_L', 0) > 0,
+          {'z17': {k: t17['cnt'].get(k, 0) for k in ('WATER', 'WATER_L')},
+           'z12': {k: t12['cnt'].get(k, 0) for k in ('WATER', 'WATER_L')}})
+    check('画面实锤：绿地/公园像素存在（GREEN / GRASS）',
+          any(v['cnt'].get('GREEN', 0) + v['cnt'].get('GRASS', 0) > 0 for v in vc['tiles'].values()),
+          {z: {k: v['cnt'].get(k, 0) for k in ('GREEN', 'GRASS')} for z, v in vc['tiles'].items()})
+    check('画面实锤：道路像素存在（主干 ROAD_M + 次干 ROAD_S + 支路 ROAD_T）',
+          all(v['cnt'].get('ROAD_M', 0) + v['cnt'].get('ROAD_S', 0) + v['cnt'].get('ROAD_T', 0) > 0
+              for v in vc['tiles'].values()),
+          {z: {k: v['cnt'].get(k, 0) for k in ('ROAD_M', 'ROAD_S', 'ROAD_T')}
+           for z, v in vc['tiles'].items()})
+    def _lum(h):
+        return int(h[1:3], 16) * 0.299 + int(h[3:5], 16) * 0.587 + int(h[5:7], 16) * 0.114
+    road_lum = {'ROAD_M': _lum(vc['pal'][10]), 'ROAD_S': _lum(vc['pal'][12]),
+                'ROAD_T': _lum(vc['pal'][13]), 'ROAD_P': _lum(vc['pal'][14])}
+    check('道路分级：主干 > 次干 > 支路 > 小路（亮度逐级下降，画面可分辨）',
+          road_lum['ROAD_M'] > road_lum['ROAD_S'] > road_lum['ROAD_T'] > road_lum['ROAD_P'],
+          {k: round(v, 1) for k, v in road_lum.items()})
+    check('画面实锤：城市街区/建筑块像素存在（BLOCK / BLOCK_L，z≥15）',
+          t17['cnt'].get('BLOCK', 0) + t17['cnt'].get('BLOCK_L', 0) > 0
+          and t17['stats']['block'] >= 0,
+          {'BLOCK': t17['cnt'].get('BLOCK', 0), 'BLOCK_L': t17['cnt'].get('BLOCK_L', 0),
+           'stats': t17['stats']})
+    check('特征纹理生效：水波纹（WATER_L）与草点（GRASS）像素都存在',
+          any(v['cnt'].get('WATER_L', 0) > 0 for v in vc['tiles'].values())
+          and any(v['cnt'].get('GRASS', 0) > 0 for v in vc['tiles'].values()),
+          {z: {'WATER_L': v['cnt'].get('WATER_L', 0), 'GRASS': v['cnt'].get('GRASS', 0)}
+           for z, v in vc['tiles'].items()})
+    check('矢量渲染可复现（同一瓦片两次渲染逐像素一致）', vc['deterministic'], vc['deterministic'])
+    check('矢量层/调色板导出到位（__mapPoc 可验收）',
+          all(k in io.open('index.html', encoding='utf-8').read()
+              for k in ('VectorPixelLayer', 'decodeVecTile', 'renderVecTile', 'VEC_PAL')), 'ok')
+
+    poi_ic = page.evaluate("""() => {
+      const P = window.__mapPoc;
+      const res = {};
+      for (const kind of ['stop', 'gym']) {
+        const spec = P.POI_ICON[kind];
+        const rows = spec.art.length, cols = spec.art[0].length;
+        const lens = spec.art.map(r => r.length);
+        const cv = spec.cv;
+        const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+        let opaque = 0, black = 0;
+        const colsSet = new Set();
+        for (let i = 0; i < d.length; i += 4) {
+          if (d[i+3] < 250) continue;
+          opaque++;
+          colsSet.add(d[i] + ',' + d[i+1] + ',' + d[i+2]);
+          if (d[i] === 0 && d[i+1] === 0 && d[i+2] === 0) black++;
+        }
+        res[kind] = { rows: rows, cols: cols, uniformRows: lens.every(l => l === cols),
+                      w: cv.width, h: cv.height, opaque: opaque, black: black,
+                      blackRatio: +(black / opaque).toFixed(3), colors: colsSet.size,
+                      palSize: Object.keys(spec.pal).length, size: P.POI_ICON.size,
+                      anchor: P.POI_ICON.anchor, scale: P.POI_ICON.scale };
+      }
+      const mk = P.poiMarkers.length ? P.poiMarkers[0].options.icon.options : null;
+      res.marker = mk ? { iconSize: mk.iconSize, iconAnchor: mk.iconAnchor } : null;
+      return res;
+    }""")
+    ic_ok = all(poi_ic[k]['rows'] == 16 and poi_ic[k]['cols'] == 16 and poi_ic[k]['uniformRows']
+                for k in ('stop', 'gym'))
+    check('POI 图标按 16×16 字符网格绘制（行宽全等）', ic_ok,
+          {k: [poi_ic[k]['rows'], poi_ic[k]['cols']] for k in ('stop', 'gym')})
+    check('POI 图标 16×16 → 2× 显示 32×32 + 底部居中锚点 [16,32]',
+          all(poi_ic[k]['w'] == 32 and poi_ic[k]['h'] == 32 and poi_ic[k]['size'] == 32
+              for k in ('stop', 'gym'))
+          and list(poi_ic['stop']['anchor']) == [16, 32]
+          and poi_ic['marker'] and list(poi_ic['marker']['iconSize']) == [32, 32]
+          and list(poi_ic['marker']['iconAnchor']) == [16, 32],
+          dict({'stop': [poi_ic['stop']['w'], poi_ic['stop']['h']],
+                'gym': [poi_ic['gym']['w'], poi_ic['gym']['h']]}, marker=poi_ic['marker']))
+    check('POI 图标含 1px 纯黑外框（黑像素占比 8%~45%）',
+          all(0.08 <= poi_ic[k]['blackRatio'] <= 0.45 for k in ('stop', 'gym')),
+          {k: poi_ic[k]['blackRatio'] for k in ('stop', 'gym')})
+    check('POI 图标颜色 ≤16 色（含黑外框）',
+          all(poi_ic[k]['colors'] <= 16 and poi_ic[k]['palSize'] <= 16 for k in ('stop', 'gym')),
+          {k: [poi_ic[k]['colors'], poi_ic[k]['palSize']] for k in ('stop', 'gym')})
+
+    # 图层顺序：底图瓦片 → 特征纹理（内置瓦片）→ 灵域交界/标签 → 迷雾 → 200m 圈 → POI/宠物
+    panes = page.evaluate("""() => {
+      const m = window.__mapPoc.map();
+      const z = k => m.getPane(k) ? +getComputedStyle(m.getPane(k)).zIndex : null;
+      return { tile: z('tilePane'), overlay: z('overlayPane'), shadow: z('shadowPane'),
+               marker: z('markerPane'), popup: z('popupPane') };
+    }""")
+    check('图层 z-order：底图 < overlay(灵域/迷雾/200m圈) < marker(POI/宠物) < popup',
+          panes['tile'] < panes['overlay'] < panes['marker'] < panes['popup'], panes)
+    src_map = io.open('index.html', encoding='utf-8').read()
+    order = ['11.1 五行灵域交界', '11.2 灵域标签', '11.3 探索迷雾', '11.4 玩家 200m 捕捉圈']
+    pos = [src_map.find(s) for s in order]
+    check('overlay 绘制顺序：灵域交界 → 标签 → 迷雾 → 200m 圈（源码分节有序）',
+          all(p > 0 for p in pos) and pos == sorted(pos), pos)
+    check('矢量渲染/POI 导出到位（__mapPoc 可验收）',
+          all(k in src_map for k in ('VectorPixelLayer', 'decodeVecTile', 'renderVecTile',
+                                     'VEC_PAL', 'POI_ICON:')), 'ok')
     check('覆盖层 canvas 有内容', bool(info['overlay']) and info['overlay']['opaquePx'] > 1000, info['overlay'])
     check('图鉴为 5 只（金木水火土）', info['dexText'] == '0/5', info['dexText'])
     check('精灵表就是 5 只五行',
@@ -249,10 +351,118 @@ with sync_playwright() as pw:
     off = 2 * R * math.asin(math.sqrt(math.sin(dlat / 2) ** 2 +
                                       math.cos(math.radians(wlat)) * math.cos(math.radians(mlat)) *
                                       math.sin(dlng / 2) ** 2))
-    check('WGS-84 → GCJ-02 纠偏生效（400~900m 且偏东北）',
-          400 <= off <= 900 and mlat > wlat and mlng > wlng, f'{off:.0f}m')
+    check('WGS-84 直出：GPS 坐标到地图零偏移（矢量底图与 GPS 同系，不再纠偏）',
+          off < 1.0 and abs(mlat - wlat) < 1e-7 and abs(mlng - wlng) < 1e-7, f'{off:.4f}m')
+    src_head = io.open('index.html', encoding='utf-8').read()
+    check('源码已移除 GCJ-02 纠偏（矢量底图 WGS-84 直出）+ CONFIG.COORD.gcj02=false',
+          'wgs84togcj02' not in src_head and 'COORD: { gcj02: false }' in src_head,
+          {'gcjFn': 'wgs84togcj02' in src_head})
 
-    # 灵域：关雾后统计覆盖层（弱填充 alpha≈0.08 + 只在异属性交界画 1.5px 细线 alpha≈0.5）
+    # ---- 开放区域白名单（北京 / 上海 / 广州 / 深圳 / 合肥）----
+    reg = page.evaluate("""() => {
+      const P = window.__mapPoc;
+      const R = P.REGIONS;
+      const KM = 111.32;                       // 1° 纬度 ≈ 111.32km
+      const at = (r, dLat) => {
+        const hit = P.regionAt({ lat: r.lat + dLat, lng: r.lng });
+        return hit ? hit.id : null;
+      };
+      const centers = {}, tenKm = {};
+      for (const r of R) { centers[r.id] = at(r, 0); tenKm[r.id] = at(r, 10 / KM); }
+      const outside = {
+        chinaInland: P.regionAt({ lat: 35.0, lng: 110.0 }),
+        tokyo: P.regionAt({ lat: 35.68, lng: 139.69 }),
+        nanjing: P.regionAt({ lat: 32.06, lng: 118.79 }),
+        ocean: P.regionAt({ lat: 0, lng: 0 }),
+        badInput: P.regionAt(null)
+      };
+      return { n: R.length, ids: R.map(r => r.id), names: R.map(r => r.name),
+               radii: R.map(r => r.radiusKm),
+               centersOk: R.every(r => r.lat > 15 && r.lat < 55 && r.lng > 100 && r.lng < 130),
+               centers, tenKm, outside };
+    }""")
+    check('CONFIG.REGIONS：5 城齐全（北京/上海/广州/深圳/合肥）+ 半径 >0 + 坐标合法',
+          reg['n'] == 5 and reg['names'] == ['北京', '上海', '广州', '深圳', '合肥']
+          and all(0 < r <= 60 for r in reg['radii']) and reg['centersOk'],
+          {'names': reg['names'], 'radii': reg['radii'], 'ids': reg['ids']})
+    check('regionAt：5 个中心各命中自身 + 中心外 10km 仍命中',
+          all(reg['centers'][i] == i for i in reg['ids'])
+          and all(reg['tenKm'][i] == i for i in reg['ids']),
+          {'centers': reg['centers'], 'tenKm': reg['tenKm']})
+    check('regionAt：区域外（[35,110] / 东京 / 南京 / 海洋）返回 null',
+          all(v is None for v in reg['outside'].values()), reg['outside'])
+
+    reg_state = page.evaluate("""async () => {
+      const P = window.__mapPoc;
+      /* 本探针会往外跑 900km，先把探索迷雾快照下来，跑完原样还原（不改动后续断言的环境） */
+      const snap = { set: new Set(P.visitedSet), arr: P.state.visited.slice() };
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      const pillOf = () => ({
+        pill: document.getElementById('regionName').textContent,
+        pillOff: document.getElementById('regionPill').classList.contains('region-off')
+      });
+      P.cellCooldown.clear();
+      P.applyPosition(32.06, 118.79, 12, false);      // 南京：不在白名单
+      await wait(300);
+      P.refreshPets(); P.refreshPoi();
+      await wait(300);
+      const rejected = P.tryCatch('9999,9999');
+      const bannerEl = document.getElementById('banner');
+      const p1 = pillOf();
+      const out = {
+        cur: (P.curRegion() || {}).id || null,
+        petN: P.petMarkers.size, poiN: P.poiMarkers.length,
+        rejected: rejected, toast: document.getElementById('toast').textContent,
+        pill: p1.pill, pillOff: p1.pillOff,
+        summary: document.getElementById('nearbySummary').textContent,
+        listText: document.getElementById('nearbyList').textContent.slice(0, 40),
+        bannerShown: getComputedStyle(bannerEl).display !== 'none',
+        bannerText: bannerEl.textContent
+      };
+      const d = P.CONFIG.DEMO_LATLNG;
+      P.applyPosition(d[0], d[1], 15, true);          // 回北京 demo 位置
+      await wait(300);
+      P.refreshPets(); P.refreshPoi();
+      await wait(300);
+      const dists = [...P.petMarkers.values()].map(v => Math.round(v.dist));
+      const p2 = pillOf();
+      const inn = { cur: (P.curRegion() || {}).id || null, pets: P.petMarkers.size,
+                    poi: P.poiMarkers.length,
+                    maxDist: dists.length ? Math.max.apply(null, dists) : null,
+                    pill: p2.pill, pillOff: p2.pillOff,
+                    bannerShown: getComputedStyle(document.getElementById('banner')).display !== 'none',
+                    summary: document.getElementById('nearbySummary').textContent };
+      P.visitedSet.clear(); snap.set.forEach(k => P.visitedSet.add(k));
+      P.state.visited = snap.arr;
+      P.redraw();
+      return { out: out, inn: inn };
+    }""")
+    out_state = reg_state['out']
+    in_state = reg_state['inn']
+    check('城外：200m 内宠物 0 只 + POI 0 个（不刷不显）',
+          out_state['cur'] is None and out_state['petN'] == 0 and out_state['poiN'] == 0,
+          {'cur': out_state['cur'], 'pets': out_state['petN'], 'poi': out_state['poiN']})
+    check('城外：点抓被拒（tryCatch=false）且 toast 含「仅开放」',
+          out_state['rejected'] is False and '仅开放' in (out_state['toast'] or ''),
+          {'rejected': out_state['rejected'], 'toast': out_state['toast']})
+    check('城外：HUD 显示「未开放」+ banner 提示 5 城 + 附近列表说明',
+          out_state['pill'] == '未开放' and out_state['pillOff']
+          and out_state['bannerShown']
+          and all(n in (out_state['bannerText'] or '') for n in ['北京', '上海', '广州', '深圳', '合肥'])
+          and '当前区域未开放' in (out_state['summary'] or '')
+          and '当前区域未开放' in (out_state['listText'] or ''),
+          {'pill': out_state['pill'], 'banner': out_state['bannerText'],
+           'summary': out_state['summary'], 'list': out_state['listText']})
+    check('城内（北京 demo）：恢复刷宠 ≥5 只且 ≤200m、POI 重新生成',
+          in_state['cur'] == 'beijing' and in_state['pets'] >= 5
+          and in_state['maxDist'] is not None and in_state['maxDist'] <= 200
+          and in_state['poi'] > 0,
+          {'pets': in_state['pets'], 'poi': in_state['poi'], 'maxDist': in_state['maxDist']})
+    check('城内：HUD 区域名显示「北京」且 banner 已收起',
+          in_state['pill'] == '北京' and not in_state['pillOff'] and not in_state['bannerShown'],
+          {'pill': in_state['pill'], 'banner': in_state['bannerShown']})
+
+    # 灵域：v1.2.0 取消整块 0.08 填充 → 只留交界 2px 黑缝（0.75 档）+ 1px 属性色阶梯边（0.25 档）
     page.evaluate("() => { window.__mapPoc.noFog = true; window.__mapPoc.redraw(); }")
     page.wait_for_timeout(600)   # 等 rAF 重绘完成再读画布
     dom = page.evaluate("""() => {
@@ -260,34 +470,40 @@ with sync_playwright() as pw:
       const d = ov.getContext('2d').getImageData(0, 0, ov.width, ov.height).data;
       const elems = { metal: [216,165,58], wood: [42,122,69], water: [43,127,168],
                       fire: [239,68,68], earth: [176,125,63] };
-      const fill = {}, edge = {};
-      for (const k in elems) { fill[k] = 0; edge[k] = 0; }
       const keys = Object.keys(elems);
-      for (let i = 0; i < d.length; i += 8) {
+      let seam = 0, weakFill = 0, total = 0;
+      const accent = {};
+      for (const k of keys) accent[k] = 0;
+      for (let i = 0; i < d.length; i += 4) {
         const a = d[i+3], r = d[i], g = d[i+1], b = d[i+2];
-        if (a < 8) continue;
-        /* 低 alpha 填充经过预乘/反预乘会漂 ±6，所以取最近属性色 + 容差 */
-        let best = null, bd = 1e9;
-        for (const k of keys) {
-          const c = elems[k];
-          const dd = Math.abs(r-c[0]) + Math.abs(g-c[1]) + Math.abs(b-c[2]);
-          if (dd < bd) { bd = dd; best = k; }
+        if (a === 0) continue;
+        total++;
+        if (r < 16 && g < 16 && b < 16 && a >= 180 && a <= 204) { seam++; continue; }   // 黑缝 0.75 档
+        if (a >= 16 && a <= 30) { weakFill++; continue; }                              // 旧 0.08 整块填充
+        if (a >= 56 && a <= 72) {                                                      // 阶梯边 0.25 档
+          let best = null, bd = 1e9;
+          for (const k of keys) {
+            const c = elems[k];
+            const dd = Math.abs(r-c[0]) + Math.abs(g-c[1]) + Math.abs(b-c[2]);
+            if (dd < bd) { bd = dd; best = k; }
+          }
+          if (best && bd <= 12) accent[best]++;
         }
-        if (best === null) continue;
-        if (bd <= 40 && a >= 14 && a <= 32) fill[best]++;
-        else if (bd <= 6 && a >= 105 && a <= 155) edge[best]++;
       }
-      return { fill, edge };
+      return { seam, weakFill, accent, total };
     }""")
-    fills = [k for k, v in dom['fill'].items() if v > 20]
-    edges = [k for k, v in dom['edge'].items() if v > 3]
-    fsum, esum = sum(dom['fill'].values()), sum(dom['edge'].values())
-    check('灵域弱填充 alpha≈0.08 生效（关雾统计）', len(fills) >= 1,
-          {'fill': dom['fill'], 'present': fills})
-    check('灵域只在异属性交界画细线（alpha≈0.5）', len(edges) >= 1,
-          {'edge': dom['edge'], 'present': edges})
-    check('灵域不再是每格四边粗框（细线像素 << 填充像素）', esum < fsum * 0.2,
-          {'edgeSum': esum, 'fillSum': fsum, 'ratio': round(esum / max(fsum, 1), 4)})
+    asum = sum(dom['accent'].values())
+    check('灵域不再整块 0.08 填充（alpha≈20 像素 <0.5%，仅像素字抗锯齿残留）',
+          dom['weakFill'] < dom['total'] * 0.005,
+          {'weakFillPx': dom['weakFill'], 'total': dom['total'],
+           'ratio': round(dom['weakFill'] / max(dom['total'], 1), 5)})
+    check('灵域交界 2px 黑缝存在（固定 0.75 档 alpha≈192）', dom['seam'] > 0,
+          {'seamPx': dom['seam'], 'total': dom['total']})
+    check('灵域交界阶梯边 1px 属性色存在（固定 0.25 档 alpha≈64）', asum > 0,
+          {'accent': dom['accent']})
+    check('灵域缝隙/阶梯边克制（合计 < 整屏 25%，不抢主体）',
+          (dom['seam'] + asum) < dom['total'] * 0.25,
+          {'seam': dom['seam'], 'accent': asum, 'total': dom['total']})
     page.screenshot(path='art/ui-domains.png')
     page.evaluate('() => { window.__mapPoc.noFog = false; window.__mapPoc.redraw(); }')
     page.wait_for_timeout(700)
@@ -308,8 +524,8 @@ with sync_playwright() as pw:
       for (const [a, n] of hist) if (n > modeN) { modeN = n; mode = a; }
       return { total, holes, mode, modeShare: +(modeN / total).toFixed(3), distinctAlpha: hist.size };
     }""")
-    check('迷雾=整张暗幕（单一 alpha 占主导）+ 已探索区镂空',
-          fog['mode'] in range(130, 170) and fog['modeShare'] > 0.35 and fog['holes'] > 200, fog)
+    check('迷雾=整张暗幕（单一 alpha 占主导）+ 已探索区镂空，且 alpha 落固定档 0.5/0.75',
+          fog['mode'] in (127, 128, 191, 192) and fog['modeShare'] > 0.35 and fog['holes'] > 200, fog)
 
     # 200m 圈：呼吸脉冲走独立 CSS 动画层；圈内填充弱化
     ring = page.evaluate("""() => {
@@ -340,21 +556,15 @@ with sync_playwright() as pw:
         page.wait_for_timeout(400)
         return page.evaluate(SAMPLE_CENTER)
 
-    a_old = ring_alpha(0.10)    # 改前的圈内填充
-    a_new = ring_alpha(0.055)   # 改后
-    check('200m 圈内填充已弱化（A/B 实测 0.10 vs 0.055，圈心 alpha 下降 ≥5）',
-          a_new < a_old - 5 and a_new < 50, {'old(0.10)': a_old, 'new(0.055)': a_new})
+    a_new = ring_alpha(0.25)   # v1.2.0：圈内填充只能用固定档（0.25 → alpha≈64）
+    check('200m 圈内填充用固定 0.25 档（alpha≈64，不再出现 0.055 这类随意值）',
+          60 <= a_new <= 70, {'alpha(0.25)': a_new})
 
-    # 底图量化降噪：真实瓦片上孤立噪点 / 用色数都下降
-    sp = page.evaluate(SPECKLE_JS)
-    o_sum = sum(v['oldSpeckles'] for v in sp.values())
-    n_sum = sum(v['newSpeckles'] for v in sp.values())
-    red = (1 - n_sum / o_sum) if o_sum else 0
-    check('底图量化降噪：孤立噪点下降 ≥20%（真实瓦片 old vs new）', red >= 0.20,
-          {'perTile': sp, 'oldTotal': o_sum, 'newTotal': n_sum, 'reduction': '%.0f%%' % (red * 100)})
-    check('底图量化降噪：用色数也下降（街区更整块）',
-          all(v['newColors'] <= v['oldColors'] for v in sp.values()),
-          {z: [v['oldColors'], v['newColors']] for z, v in sp.items()})
+    # 底图改矢量自绘后，旧的「栅格量化降噪」断言失去对象；
+    # 改为验证矢量渲染的确定性（同输入两次渲染逐像素一致 = 没有随机噪声/闪烁）
+    check('矢量渲染无随机噪声（z12/15/17 三张图越界像素=0 且可复现）',
+          vc['other'] == 0 and vc['deterministic'],
+          {'other': vc['other'], 'deterministic': vc['deterministic']})
 
     # ---- 缩放极限：z12（缩小看范围）/ z15 / z18 都要有像素化瓦片 ----
     zoom_ok = {}
@@ -368,6 +578,49 @@ with sync_playwright() as pw:
             print('screenshot -> art/mobile-fix-zoomout.png (z12 缩小看范围)')
     check('z12 / z15 / z18 极限缩放都有像素化瓦片',
           all(v['tileCount'] > 0 and v['badPx'] == 0 for v in zoom_ok.values()), zoom_ok)
+
+    # ---- 网络失败兜底：注入 forceFail，页面不崩、有降级底、无未捕获异常 ----
+    fail_state = page.evaluate("""async () => {
+      const P = window.__mapPoc;
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      const before = { fails: P.VEC.stats.fails, degraded: P.VEC.stats.degraded };
+      P.VEC.forceFail = true;
+      P.tileCache().clear(); P.dataCache().clear();
+      P.map().setZoom(16, {animate: false});
+      await wait(2200);
+      P.map().setZoom(17, {animate: false});
+      await wait(2200);
+      const tiles = [...document.querySelectorAll('canvas.leaflet-tile')];
+      let nonEmpty = 0, paletteOk = 0;
+      const palSet = new Set(P.PAL.map(c => c.join(',')));
+      for (const cv of tiles) {
+        const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+        let n = 0, bad = 0;
+        for (let i = 0; i < d.length; i += 4) {
+          if (d[i + 3] > 0) n++;
+          if (!palSet.has(d[i] + ',' + d[i+1] + ',' + d[i+2])) bad++;
+        }
+        if (n > 0) nonEmpty++;
+        if (bad === 0) paletteOk++;
+      }
+      const after = { fails: P.VEC.stats.fails, degraded: P.VEC.stats.degraded };
+      P.VEC.forceFail = false;
+      P.tileCache().clear(); P.dataCache().clear();
+      P.map().setZoom(17, {animate: false});
+      await wait(1500);
+      P.map().eachLayer(l => { if (l && typeof l.redraw === 'function') l.redraw(); });
+      await wait(3000);
+      return { before: before, after: after, tiles: tiles.length, nonEmpty: nonEmpty,
+               paletteOk: paletteOk };
+    }""")
+    check('网络失败兜底：fetch 失败时页面不崩、瓦片仍有降级底图',
+          fail_state['tiles'] > 0 and fail_state['nonEmpty'] == fail_state['tiles']
+          and fail_state['after']['fails'] > fail_state['before']['fails'],
+          fail_state)
+    check('网络失败兜底：降级底图也在矢量调色板内（不出现杂色/半透明）',
+          fail_state['paletteOk'] == fail_state['tiles'], fail_state)
+    check('z12 视野内多张瓦片画面各不相同（道路/水/绿分布不同，非复制粘贴）',
+          zoom_ok[12]['distinctTiles'] >= 2, {'distinct': zoom_ok[12]['distinctTiles']})
     page.evaluate('(z) => { const m = window.__mapPoc.map(); m.setZoom(17, {animate:false}); m.setView(window.__mapPoc.me(), 17, {animate:false}); }', 17)
     page.wait_for_timeout(3000)
 
@@ -655,18 +908,20 @@ with sync_playwright() as pw:
     # 玩家定位点不是宠物（本轮按反馈放大到 48px），单独断言；宠物仍是 32/64/96
     pet_sizes = dict((k, v) for k, v in spec['sizes'].items() if k != 'me')
     all_sizes = [v for k in pet_sizes for v in pet_sizes[k]]
-    check('所有宠物精灵显示尺寸 ∈ {32,64,96}（卡片/地图/我的宠物/对战/图鉴）',
+    # 本轮：地图宠物 marker 缩小一半 64→32；卡片 32、我的宠物/图鉴/对战 64 不变
+    check('所有宠物精灵显示尺寸 ∈ {32,64,96}（卡片 32 / 地图 32 / 我的宠物 64 / 对战 64 / 图鉴 64）',
           bool(all_sizes) and all(v in (32, 64, 96) for v in all_sizes)
-          and pet_sizes['markers'] and all(v == 64 for v in pet_sizes['markers'])
+          and pet_sizes['markers'] and all(v == 32 for v in pet_sizes['markers'])
           and pet_sizes['rows'] and all(v == 64 for v in pet_sizes['rows']), pet_sizes)
     check('玩家定位点 48px（1.5× 放大，iconSize/iconAnchor 同步）',
           spec['sizes']['me'] == [48] and spec['meIcon'] and spec['meIcon']['iconSize'] == [48, 48]
           and spec['meIcon']['iconAnchor'] == [24, 24],
           {'size': spec['sizes']['me'], 'icon': spec['meIcon']})
-    check('地图宠物 marker 64px + 底边居中锚点 [w/2, h*30/32]',
-          spec['iconSize'] == [64, 64] and spec['iconAnchor'] == [32, 60],
+    check('地图宠物 marker 32px（缩小一半）+ 底边居中锚点 [w/2, h*30/32] = [16,30]',
+          spec['iconSize'] == [32, 32] and spec['iconAnchor'] == [16, 30]
+          and spec['petDisplay'] == 32 and spec['petAnchor'] == [16, 30],
           {'iconSize': spec['iconSize'], 'iconAnchor': spec['iconAnchor'],
-           'PET_ANCHOR': spec['petAnchor']})
+           'PET_DISPLAY': spec['petDisplay'], 'PET_ANCHOR': spec['petAnchor']})
     check('闪光帧与普通帧 URL 不同（同外观异色调色盘，缓存带 #shiny）',
           spec['shinyDiff'] and spec['shinyCache'] > 0,
           {'shinyDiff': spec['shinyDiff'], 'shinyCacheKeys': spec['shinyCache']})
@@ -689,7 +944,7 @@ with sync_playwright() as pw:
     page.wait_for_timeout(300)
 
     # marker 锚点不能抢走 Leaflet 的内联 transform（否则所有宠物吸到 (0,0)）
-    # 新规范：iconAnchor=[32,60] 底边居中 → 中心比锚点高 28px，改断底边与锚点对齐
+    # 新规范：iconAnchor=[16,30] 底边居中 → 中心比锚点高 14px，改断底边与锚点对齐
     pos = page.evaluate('''() => {
       const P = window.__mapPoc;
       const entry = [...P.petMarkers.entries()][0];
@@ -707,7 +962,110 @@ with sync_playwright() as pw:
     }''')
     check('marker 底边居中锚点定位准确（中心 x / 锚点 y 误差 ≤3px）',
           bool(pos) and abs(pos['dx']) <= 3
-          and abs(pos['dby'] - (pos['h'] - 60)) <= 3, pos)
+          and abs(pos['dby'] - (pos['h'] - 30)) <= 3, pos)
+
+    # ======================================================================
+    # 精灵数据库 species-db.json + 个体身份 ID（本轮新增）
+    # ======================================================================
+    db_local = json.load(io.open('art/species-db.json', encoding='utf-8'))
+    db_page = page.evaluate('() => window.__mapPoc.SPECIES_DB')
+    check('SPECIES_DB 内联与 art/species-db.json 深相等', db_page == db_local,
+          {'inline': len((db_page or {}).get('species', [])), 'json': len(db_local.get('species', []))})
+
+    sp_db = db_local.get('species', [])
+    nos = [s['dexNo'] for s in sp_db]
+    codes = [s['code'] for s in sp_db]
+    check('物种库 5 只 / dexNo 连续唯一 / code 与 dexNo 对齐',
+          len(sp_db) == 5 and sorted(nos) == [1, 2, 3, 4, 5] and len(set(nos)) == 5
+          and codes == ['No.%03d' % n for n in nos], {'dexNo': nos, 'code': codes})
+
+    derived = page.evaluate('''() => window.__mapPoc.CONFIG.SPECIES.map(s => ({
+        id: s.id, dexNo: s.dexNo, code: s.code, name: s.name, chance: s.chance,
+        stats: s.stats, moves: s.moves, palette: s.palette, anchor: s.anchor }))''')
+    exp_derived = [{'id': s['speciesId'], 'dexNo': s['dexNo'], 'code': s['code'], 'name': s['name'],
+                    'chance': s['catchRate'], 'stats': s['baseStats'], 'moves': s['moves'],
+                    'palette': s['palette'], 'anchor': s['anchor']} for s in sp_db]
+    check('CONFIG.SPECIES 由 SPECIES_DB 派生（名称/捕捉率/种族值/招式/调色盘/锚点逐字段一致）',
+          derived == exp_derived, {'n': len(derived), 'first': derived[0] if derived else None})
+
+    mv = page.evaluate('''() => { const P = window.__mapPoc; const t = new Set();
+        Object.keys(P.CONFIG.MOVES).forEach(k => P.CONFIG.MOVES[k].forEach(m => t.add(m.id)));
+        const bad = [];
+        P.SPECIES_DB.species.forEach(s => s.moves.forEach(m => { if (!t.has(m)) bad.push(s.speciesId + ':' + m); }));
+        return { tableSize: t.size, bad }; }''')
+    check('DB 里 15 个招式 id 全部存在于页面招式表', mv['tableSize'] == 15 and not mv['bad'], mv)
+
+    uid = page.evaluate('''() => {
+        const P = window.__mapPoc;
+        const saved = P.state.pets.slice();
+        P.state.pets = [];
+        const ids = [];
+        for (let i = 0; i < 20; i++) ids.push(P.newPet('fire', 5).uid);
+        const uniq = new Set(ids).size;
+        const bad = ids.filter(x => !P.PET_ID_RE.test(x));
+        const prefixes = [...new Set(ids.map(x => x.slice(0, 7)))];
+        P.state.pets = saved;
+        return { sample: ids.slice(0, 4), n: ids.length, uniq, bad, prefixes };
+    }''')
+    check('newPet 个体 ID 形如 PET-\\d{3}-[0-9A-Z]{6} 且连抓 20 只互不重复',
+          uid['n'] == 20 and uid['uniq'] == 20 and not uid['bad']
+          and uid['prefixes'] == ['PET-004'], uid)
+
+    rt = page.evaluate('''() => {
+        const P = window.__mapPoc;
+        const saved = JSON.parse(JSON.stringify(P.state.pets));
+        P.state.pets = [P.newPet('fire', 5), P.newPet('wood', 4)];
+        P.state.active = P.state.pets[0].uid;
+        P.saveState();
+        const before = P.state.pets.map(p => p.uid);
+        P.loadState();
+        const after = P.state.pets.map(p => p.uid);
+        // 旧存档迁移：旧格式 uid 必须原样保留
+        P.state.pets.push({ uid: 'p1a2b3c4d5e', sid: 'earth', level: 3, exp: 0, rarity: 'common',
+                            shiny: false, iv: { hp: 1, atk: 1, def: 1, spd: 1 }, nature: 'balanced' });
+        P.saveState(); P.loadState();
+        const kept = P.state.pets.filter(p => p.uid === 'p1a2b3c4d5e').length;
+        const newOnes = P.state.pets.filter(p => P.PET_ID_RE.test(p.uid)).length;
+        P.state.pets = saved; P.saveState();
+        return { before, after, kept, newOnes };
+    }''')
+    check('个体 ID 存档往返不变（saveState → loadState 后 uid 逐一相等）',
+          rt['before'] and rt['before'] == rt['after'], rt)
+    check('旧存档旧格式 uid 保留迁移正常（新宠新格式共存）',
+          rt['kept'] == 1 and rt['newOnes'] == 2, {'kept': rt['kept'], 'newOnes': rt['newOnes']})
+
+    ui_ids = page.evaluate('''() => {
+        const P = window.__mapPoc;
+        P.renderPets(); P.renderDex();
+        const rows = [...document.querySelectorAll('.pet-row')];
+        const pid = rows.map(r => { const e = r.querySelector('.pid'); return e ? e.textContent.trim() : null; });
+        const dex = [...document.querySelectorAll('.dex-item .dno')].map(e => e.textContent.trim());
+        const codes = P.SPECIES_DB.species.map(s => s.code);
+        return { rows: rows.length, pid: pid, dex: dex, codes: codes };
+    }''')
+    ok_pid = (ui_ids['rows'] > 0 and all(ui_ids['pid'])
+              and all(('· ID PET-' in x) or ('ID PET-' in x) for x in ui_ids['pid'] if x)
+              and all(x.startswith('No.') for x in ui_ids['pid'] if x))
+    check('「我的宠物」面板显示 No.xxx · ID PET-xxx-xxxxxx', ok_pid,
+          {'rows': ui_ids['rows'], 'pid': ui_ids['pid'][:3]})
+    check('图鉴显示 No.001~No.005 编号', ui_ids['dex'] == ui_ids['codes'],
+          {'dex': ui_ids['dex'], 'codes': ui_ids['codes']})
+
+    # 新截图：地图 32px 宠物 / 我的宠物带 ID / 图鉴编号
+    page.screenshot(path='art/db-map-small.png')
+    print('screenshot -> art/db-map-small.png (地图 32px 宠物 marker)')
+    page.click('#btnPets')
+    page.wait_for_timeout(600)
+    page.screenshot(path='art/db-pets-id.png')
+    print('screenshot -> art/db-pets-id.png (我的宠物面板 No./ID)')
+    page.click('#btnClosePets')
+    page.wait_for_timeout(300)
+    page.click('#btnDex')
+    page.wait_for_timeout(600)
+    page.screenshot(path='art/db-dex-no.png')
+    print('screenshot -> art/db-dex-no.png (图鉴编号)')
+    page.click('#btnCloseDex')
+    page.wait_for_timeout(300)
 
     # ---- 受击：飘字 + 震动 + 闪白 ----
     page.evaluate("() => { const P=window.__mapPoc; P.state.pets.forEach(p => { p.hp = P.statsFor(p).hp; }); P.saveState(); }")
@@ -995,8 +1353,8 @@ with sync_playwright() as pw:
                allCanvas: v.every(x => x && x.tagName === 'CANVAS'),
                hasString: v.some(x => typeof x === 'string'), max: P.TILE_CACHE_MAX };
     }''')
-    check('瓦片缓存改存离屏 canvas 引用（不再存 base64 dataURL），LRU 上限 240',
-          cache['n'] > 0 and cache['allCanvas'] and not cache['hasString'] and cache['max'] == 240, cache)
+    check('瓦片缓存改存离屏 canvas 引用（不再存 base64 dataURL），LRU 上限 300',
+          cache['n'] > 0 and cache['allCanvas'] and not cache['hasString'] and cache['max'] == 300, cache)
     thr = page.evaluate('''() => {
       const P = window.__mapPoc;
       const st = P.throttleStats();
@@ -1690,9 +2048,15 @@ with sync_playwright() as pw:
       const P = window.__mapPoc;
       P.cellCooldown.clear();
       // 伪造一个必出 legend + shiny 的 grid 坐标（直接改 CONFIG 概率不行，改用真实格子搜索）
+      // 开放区域白名单：必须在开放城市内找格子（城外不刷宠），用北京中心 ±300 格搜索
+      const bj = P.REGIONS.find(r => r.id === 'beijing');
+      const g0 = P.CONFIG.GRID_DEG;
+      const bx = Math.floor(bj.lng / g0), by = Math.floor(bj.lat / g0);
       let found = null;
-      for (let gx = 2900; gx < 3400 && !found; gx++) {
-        for (let gy = 1100; gy < 1400; gy++) {
+      for (let dx = -300; dx <= 300 && !found; dx++) {
+        for (let dy = -300; dy <= 300; dy++) {
+          const gx = bx + dx, gy = by + dy;
+          if (!P.regionAt({ lat: (gy + 0.5) * g0, lng: (gx + 0.5) * g0 })) continue;
           if (P.rarityForCell(gx, gy) === 'legend' && P.shinyForCell(gx, gy)
               && P.rand01(gx, gy, 5) < P.CONFIG.SPAWN_CHANCE) { found = [gx, gy]; break; }
         }
@@ -1702,7 +2066,12 @@ with sync_playwright() as pw:
       const g = P.CONFIG.GRID_DEG;
       const ll = { lat: (found[1] + 0.5) * g, lng: (found[0] + 0.5) * g };
       const key = found[0] + ',' + found[1];
-      P.applyPosition(ll.lat, ll.lng, 10, false);
+      P.applyPosition(ll.lat, ll.lng, 10, false);        // 先落一次，测出 WGS→GCJ 偏移
+      await new Promise(r => setTimeout(r, 400));
+      const me0 = P.me();
+      /* 格子坐标在 GCJ-02（瓦片）空间，applyPosition 入参是 WGS-84：
+         不补偏移会错开 ~500m，目标格落在 200m 刷新区外 → marker 不刷 */
+      P.applyPosition(ll.lat - (me0.lat - ll.lat), ll.lng - (me0.lng - ll.lng), 10, false);
       await new Promise(r => setTimeout(r, 400));
       P.cellCooldown.clear(); P.refreshPets();
       await new Promise(r => setTimeout(r, 400));
@@ -2144,10 +2513,10 @@ with sync_playwright() as pw:
           return { tiles: document.querySelectorAll('canvas.leaflet-tile').length,
                    tainted, pets: P.petMarkers.size, explore: document.getElementById('explorePill').textContent };
         }''')
-        check('file:// 直开也能像素化（CORS 未被污染）',
+        check('file:// 直开也能渲染矢量像素底图（fetch 或降级底，CORS 不污染）',
               file_ok['tiles'] > 0 and not file_ok['tainted'], file_ok)
     except Exception as e:
-        check('file:// 直开也能像素化（CORS 未被污染）', False, str(e)[:200])
+        check('file:// 直开也能渲染矢量像素底图（fetch 或降级底，CORS 不污染）', False, str(e)[:200])
     ctx.close()
     browser.close()
 

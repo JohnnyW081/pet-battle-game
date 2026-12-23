@@ -1,0 +1,71 @@
+[PASS] leaflet 已加载  -> object
+[PASS] 瓦片全部落在所属灵域主题盘内（0 越界）  -> 0/393216 越界 themes={'wood': 6}
+[PASS] 瓦片是 4x4 像素块（无抗锯齿）  -> True
+[PASS] 5 套五行主题盘 × 16 槽位就位（THEME_PALETTES/THEME_SLOTS）  -> {'slots': 16, 'themes': 5}
+[PASS] 像素瓦片数量 > 0  -> 8
+[PASS] 5 套主题盘各 16 色全部合法且互不相同  -> 5
+[PASS] 5 套主题实际出图颜色互不相同（同一瓦片 × 5 主题，平均色 L1 差 ≥6）  -> {'avg': {'metal': [57, 63, 68], 'wood': [48, 53, 30], 'water': [31, 53, 61], 'fire': [65, 34, 18], 'earth': [65, 52, 32]}, 'minL1': 20}
+[PASS] 5 套主题量化均 0 越界（水/陆/绿/金全在各自盘内）  -> {'metal': 0, 'wood': 0, 'water': 0, 'fire': 0, 'earth': 0}
+[PASS] 特征纹理层生效（水波/草点/砖缝都有 pattern 像素，且改变出图）  -> {'count': {'water': 256, 'green': 128, 'land': 240}, 'diff': {'metal': 3312, 'wood': 3312, 'water': 3312, 'fire': 3312, 'earth': 3312}}
+[PASS] 纹理可平铺（周期整除 64，x/y 平移 8 像素 pattern 不变）  -> True
+[PASS] POI 图标按 16×16 字符网格绘制（行宽全等）  -> {'stop': [16, 16], 'gym': [16, 16]}
+[PASS] POI 图标 16×16 → 2× 显示 32×32 + 底部居中锚点 [16,32]  -> {'stop': [32, 32], 'gym': [32, 32], 'marker': {'iconSize': [32, 32], 'iconAnchor': [16, 32]}}
+[PASS] POI 图标含 1px 纯黑外框（黑像素占比 8%~45%）  -> {'stop': 0.277, 'gym': 0.373}
+[PASS] POI 图标颜色 ≤16 色（含黑外框）  -> {'stop': [4, 6], 'gym': [6, 6]}
+[PASS] 图层 z-order：底图 < overlay(灵域/迷雾/200m圈) < marker(POI/宠物) < popup  -> {'tile': 200, 'overlay': 400, 'shadow': 500, 'marker': 600, 'popup': 1200}
+[PASS] overlay 绘制顺序：灵域交界 → 标签 → 迷雾 → 200m 圈（源码分节有序）  -> [162733, 164698, 165469, 167752]
+[PASS] 主题/纹理/POI 导出到位（__mapPoc 可验收）  -> ok
+[PASS] 覆盖层 canvas 有内容  -> {'w': 910, 'h': 1380, 'opaquePx': 1168127, 'colors': 500}
+[PASS] 图鉴为 5 只（金木水火土）  -> 0/5
+[PASS] 精灵表就是 5 只五行  -> ['金甲兽/metal', '木芽灵/wood', '水泡鱼/water', '火兔/fire', '土壳龟/earth']
+[PASS] 灵域 HUD 已显示  -> 木灵域
+[PASS] 探索度已点亮（>0%）  -> 探索 8% visited=2
+[PASS] 宠物按灵域加权刷出  -> [{'name': '木芽灵', 'type': 'wood', 'dist': 163}, {'name': '土壳龟', 'type': 'earth', 'dist': 140}, {'name': '木芽灵', 'type': 'wood', 'dist': 111}, {'name': '金甲兽', 'type': 'metal', 'dist': 176}, {'name': '金甲兽', 'type': 'metal', 'dist': 54}, {'name': '木芽灵', 'type': 'wood', 'dist': 50}, {'name': '土壳龟', 'type': 'earth', 'dist': 198}, {'name': '金甲兽', 'type': 'metal', 'dist': 194}, {'name': '火兔', 'type': 'fire', 'dist': 118}, {'name': '土壳龟', 'type': 'earth', 'dist': 194}]
+[PASS] 宠物全在玩家 200m 内  -> 198
+[PASS] 道馆/补给站已生成  -> 2
+[PASS] 缩放限制 12~18（可缩到 z12 看范围）  -> [12, 18]
+[PASS] 五行相克表正确  -> {'metal': ['wood'], 'wood': ['earth'], 'earth': ['water'], 'water': ['fire'], 'fire': ['metal']}
+[PASS] WGS-84 → GCJ-02 纠偏生效（400~900m 且偏东北）  -> 555m
+[PASS] CONFIG.REGIONS：5 城齐全（北京/上海/广州/深圳/合肥）+ 半径 >0 + 坐标合法  -> {'names': ['北京', '上海', '广州', '深圳', '合肥'], 'radii': [45, 45, 40, 35, 35], 'ids': ['beijing', 'shanghai', 'guangzhou', 'shenzhen', 'hefei']}
+[PASS] regionAt：5 个中心各命中自身 + 中心外 10km 仍命中  -> {'centers': {'beijing': 'beijing', 'shanghai': 'shanghai', 'guangzhou': 'guangzhou', 'shenzhen': 'shenzhen', 'hefei': 'hefei'}, 'tenKm': {'beijing': 'beijing', 'shanghai': 'shanghai', 'guangzhou': 'guangzhou', 'shenzhen': 'shenzhen', 'hefei': 'hefei'}}
+[PASS] regionAt：区域外（[35,110] / 东京 / 南京 / 海洋）返回 null  -> {'chinaInland': None, 'tokyo': None, 'nanjing': None, 'ocean': None, 'badInput': None}
+Traceback (most recent call last):
+  File "D:\Agent\pet-battle-game\art\_ref\verify_poc.py", line 440, in <module>
+    out_state = page.evaluate("""async () => {
+      const P = window.__mapPoc;
+    ...<17 lines>...
+      };
+    }""")
+  File "C:\Users\Johnny\AppData\Local\Programs\Python\Python313\Lib\site-packages\playwright\sync_api\_generated.py", line 16876, in evaluate
+    self._sync(
+    ~~~~~~~~~~^
+        self._impl_obj.evaluate(expression=expression, arg=mapping.to_impl(arg))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\Johnny\AppData\Local\Programs\Python\Python313\Lib\site-packages\playwright\_impl\_sync_base.py", line 124, in _sync
+    return task.result()
+           ~~~~~~~~~~~^^
+  File "C:\Users\Johnny\AppData\Local\Programs\Python\Python313\Lib\site-packages\playwright\_impl\page.py", line 894, in evaluate
+    return await self._main_frame.evaluate(expression=expression, arg=arg)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Johnny\AppData\Local\Programs\Python\Python313\Lib\site-packages\playwright\_impl\frame.py", line 380, in evaluate
+    result = await self._channel.evaluateExpression(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+    )
+    ^
+  File "C:\Users\Johnny\AppData\Local\Programs\Python\Python313\Lib\site-packages\playwright\_impl\channel_owner.py", line 398, in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+  File "C:\Users\Johnny\AppData\Local\Programs\Python\Python313\Lib\site-packages\playwright\_impl\channel_owner.py", line 387, in finish
+    raise e from None
+  File "C:\Users\Johnny\AppData\Local\Programs\Python\Python313\Lib\site-packages\playwright\_impl\channel_owner.py", line 352, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Johnny\AppData\Local\Programs\Python\Python313\Lib\site-packages\playwright\_impl\utils\zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+playwright._impl._errors.Error: Page.evaluate: TypeError: P.refreshPoi is not a function
+    at eval (eval at evaluate (:370:30), <anonymous>:6:26)
+    at async <anonymous>:381:23
