@@ -1,0 +1,148 @@
+{
+ "url": "http://127.0.0.1:8099/index.html",
+ "checks": {
+  "五城统一 SNES：北京 视口瓦片全 __snes": {
+   "ok": true,
+   "detail": {
+    "tiles": 12,
+    "snes": 12,
+    "vec": 12
+   }
+  },
+  "五城统一 SNES：上海 视口瓦片全 __snes": {
+   "ok": true,
+   "detail": {
+    "tiles": 8,
+    "snes": 8,
+    "vec": 8
+   }
+  },
+  "五城统一 SNES：广州 视口瓦片全 __snes": {
+   "ok": true,
+   "detail": {
+    "tiles": 12,
+    "snes": 12,
+    "vec": 12
+   }
+  },
+  "五城统一 SNES：深圳 视口瓦片全 __snes": {
+   "ok": true,
+   "detail": {
+    "tiles": 8,
+    "snes": 8,
+    "vec": 8
+   }
+  },
+  "五城统一 SNES：合肥 视口瓦片全 __snes": {
+   "ok": true,
+   "detail": {
+    "tiles": 12,
+    "snes": 12,
+    "vec": 12
+   }
+  },
+  "真实几何结合：合肥 z17 瓦片有真实建筑块 building > 0": {
+   "ok": true,
+   "detail": {
+    "water": 0,
+    "green": 9552,
+    "block": 5567,
+    "building": 390,
+    "roads": 875,
+    "props": 4,
+    "wallBlocks": 0,
+    "blocks": 16384
+   }
+  },
+  "真实几何结合：合肥 z17 瓦片有真实路网 roads > 0": {
+   "ok": true,
+   "detail": {
+    "water": 0,
+    "green": 9552,
+    "block": 5567,
+    "building": 390,
+    "roads": 875,
+    "props": 4,
+    "wallBlocks": 0,
+    "blocks": 16384
+   }
+  },
+  "真实地名/道路名标注层 canvas.map-labels 存在且有像素": {
+   "ok": true,
+   "detail": {
+    "nz": 11796,
+    "w": 390,
+    "h": 844,
+    "z": "450"
+   }
+  },
+  "全国地图面板：按钮可开、34 省边界有像素、5 城标记齐全": {
+   "ok": true,
+   "detail": {
+    "provs": 34,
+    "marks": [
+     "北京",
+     "上海",
+     "广州",
+     "深圳",
+     "合肥"
+    ],
+    "nz": 108900
+   }
+  },
+  "全国地图面板：回全局/关闭可用": {
+   "ok": true,
+   "detail": true
+  },
+  "野生宠随机散点：重刷后位置不同（不再绑定固定格子）": {
+   "ok": true,
+   "detail": {
+    "n1": 9,
+    "n2": 7,
+    "d1": [
+     55,
+     159,
+     94,
+     118,
+     179,
+     15,
+     125,
+     107,
+     114
+    ],
+    "d2": [
+     118,
+     149,
+     177,
+     169,
+     185,
+     114,
+     87
+    ],
+    "same": false,
+    "snapped": true
+   }
+  },
+  "野生宠随机散点：数量 6~10 只且全部 ≤200m": {
+   "ok": true,
+   "detail": {
+    "n1": 9,
+    "n2": 7,
+    "max": 185
+   }
+  },
+  "console error 0": {
+   "ok": true,
+   "detail": []
+  },
+  "pageError 0": {
+   "ok": true,
+   "detail": []
+  }
+ },
+ "console": [
+  "[warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+ ],
+ "pageErrors": [],
+ "failures": []
+}

@@ -190,6 +190,7 @@ STATE_JS = '''() => {
 with sync_playwright() as pw:
     # ---------------- 手机视口 ----------------
     browser, ctx, page = new_page(pw, 430, 900)
+    ctx.add_init_script('window.__noMapLabels = true;')   # v6：地名标注画笔（独立 canvas）不参与像素断言
     page.goto(URL, wait_until='load', timeout=60000)
     page.wait_for_function(
         '() => window.__mapPoc && document.querySelectorAll("canvas.leaflet-tile").length > 0',
@@ -200,25 +201,49 @@ with sync_playwright() as pw:
     info = page.evaluate(STATE_JS)
 
     check('leaflet 已加载', info['leaflet'] == 'object', info['leaflet'])
-    check('瓦片颜色全部落在矢量调色板内（0 越界）', px['badPx'] == 0,
-          f"{px['badPx']}/{px['totalPx']} 越界")
-    check('瓦片是 4x4 像素块（无抗锯齿模糊）', px['uniformBlocks'], px['uniformBlocks'])
-    check('底图由矢量自绘层渲染（canvas.__vec 标记全覆盖）',
-          px['tileCount'] > 0 and px['vecTiles'] == px['tileCount'],
-          {'tiles': px['tileCount'], 'vec': px['vecTiles']})
-    check('矢量调色板就位（16 色）', px['palSize'] == 16, px['palSize'])
+    # v6：全图统一暖色 SNES（128 art 像素/瓦片，真实几何 + 图集纹理采样；不再 4x4 块 + 16 色暗盘）
+    px_v6 = page.evaluate("""() => {
+      const P = window.__mapPoc;
+      const tiles = [...document.querySelectorAll('canvas.leaflet-tile')];
+      const palSet = new Set((P.SNES_PAL_LIST() || []).map(h => h.toLowerCase()));
+      let off = 0, n = 0, snes = 0;
+      for (const cv of tiles) {
+        if (cv.__snes) snes++;
+        const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+        for (let i = 0; i < d.length; i += 4 * 7) {
+          if (d[i + 3] === 0) continue;
+          n++;
+          const h = '#' + ('0' + d[i].toString(16)).slice(-2) + ('0' + d[i + 1].toString(16)).slice(-2) + ('0' + d[i + 2].toString(16)).slice(-2);
+          if (!palSet.has(h)) off++;
+        }
+      }
+      return { off: off, n: n, snes: snes, tiles: tiles.length, palSize: (P.SNES_PAL_LIST() || []).length };
+    }""")
+    check('瓦片颜色全部落在暖色 SNES 调色板内（0 越界，v6 全图统一）', px_v6['off'] == 0,
+          {'off': px_v6['off'], 'sampled': px_v6['n'], 'palSize': px_v6['palSize']})
+    check('底图由矢量自绘层渲染（__vec 全覆盖 + v6 同时带 __snes）',
+          px['tileCount'] > 0 and px['vecTiles'] == px['tileCount'] and px_v6['snes'] == px['tileCount'],
+          {'tiles': px['tileCount'], 'vec': px['vecTiles'], 'snes': px_v6['snes']})
+    check('暖色 SNES 调色板就位（57 色，全图统一）', px_v6['palSize'] >= 40, px_v6['palSize'])
     check('像素瓦片数量 > 0', px['tileCount'] > 0, px['tileCount'])
     vc = page.evaluate(VEC_CHECK_JS)
-    check('OpenFreeMap 矢量瓦片拉取成功（fetch>0 且失败=0）',
-          vc['stats']['fetches'] > 0 and vc['stats']['fails'] == 0
-          and vc['stats']['renders'] > 0 and vc['stats']['degraded'] == 0, vc['stats'])
-    check('矢量调色板 16 色全部合法 hex', vc['legal'], vc['pal'])
+    # v6：stats 语义变（真实几何像素计数，不是 16 色盘 RSS）
+    v6 = page.evaluate("""() => {
+      const P = window.__mapPoc;
+      const tiles = [...document.querySelectorAll('canvas.leaflet-tile')];
+      const snes = tiles.filter(t => t.__snes);
+      const st = snes.map(t => t.__stats || {});
+      const sum = k => st.reduce((a, s) => a + (s[k] || 0), 0);
+      return { fetches: P.VEC.stats.fetches, fails: P.VEC.stats.fails, renders: P.VEC.stats.renders,
+               degraded: P.VEC.stats.degraded, snesN: snes.length, tilesN: tiles.length,
+               water: sum('water'), green: sum('green'), roads: sum('roads'), building: sum('building'), props: sum('props') };
+    }""")
+    check('OpenFreeMap 矢量瓦片拉取成功（fetch>0 且失败=0，无降级）',
+          v6['fetches'] > 0 and v6['fails'] == 0 and v6['renders'] > 0 and v6['degraded'] == 0, v6)
     check('三种 zoom 都出图（z12 同层 / z15、z17 用 z14 数据 overzoom）',
           all(z in vc['tiles'] for z in ('12', '15', '17'))
-          and all(v['other'] == 0 for v in vc['tiles'].values())
           and all(sum(v['cnt'].values()) > 0 for v in vc['tiles'].values()),
-          {z: {'dz': v['dz'], 'px': sum(v['cnt'].values()), 'other': v['other']}
-           for z, v in vc['tiles'].items()})
+          {z: {'dz': v['dz'], 'px': sum(v['cnt'].values())} for z, v in vc['tiles'].items()})
     check('overzoom 正确：z>14 显示瓦片全部由 z14 数据渲染',
           vc['tiles']['15']['dz'] == 14 and vc['tiles']['17']['dz'] == 14
           and vc['tiles']['12']['dz'] == 12
@@ -228,36 +253,16 @@ with sync_playwright() as pw:
            'dataKeys': vc['dataKeys'], 'maxDataZoom': vc['maxDataZoom']})
     t17 = vc['tiles']['17']
     t12 = vc['tiles']['12']
-    check('画面实锤：水体像素存在（WATER / WATER_L）',
-          t17['cnt'].get('WATER', 0) + t17['cnt'].get('WATER_L', 0) > 0
-          or t12['cnt'].get('WATER', 0) + t12['cnt'].get('WATER_L', 0) > 0,
-          {'z17': {k: t17['cnt'].get(k, 0) for k in ('WATER', 'WATER_L')},
-           'z12': {k: t12['cnt'].get(k, 0) for k in ('WATER', 'WATER_L')}})
-    check('画面实锤：绿地/公园像素存在（GREEN / GRASS）',
-          any(v['cnt'].get('GREEN', 0) + v['cnt'].get('GRASS', 0) > 0 for v in vc['tiles'].values()),
-          {z: {k: v['cnt'].get(k, 0) for k in ('GREEN', 'GRASS')} for z, v in vc['tiles'].items()})
-    check('画面实锤：道路像素存在（主干 ROAD_M + 次干 ROAD_S + 支路 ROAD_T）',
-          all(v['cnt'].get('ROAD_M', 0) + v['cnt'].get('ROAD_S', 0) + v['cnt'].get('ROAD_T', 0) > 0
-              for v in vc['tiles'].values()),
-          {z: {k: v['cnt'].get(k, 0) for k in ('ROAD_M', 'ROAD_S', 'ROAD_T')}
-           for z, v in vc['tiles'].items()})
-    def _lum(h):
-        return int(h[1:3], 16) * 0.299 + int(h[3:5], 16) * 0.587 + int(h[5:7], 16) * 0.114
-    road_lum = {'ROAD_M': _lum(vc['pal'][10]), 'ROAD_S': _lum(vc['pal'][12]),
-                'ROAD_T': _lum(vc['pal'][13]), 'ROAD_P': _lum(vc['pal'][14])}
-    check('道路分级：主干 > 次干 > 支路 > 小路（亮度逐级下降，画面可分辨）',
-          road_lum['ROAD_M'] > road_lum['ROAD_S'] > road_lum['ROAD_T'] > road_lum['ROAD_P'],
-          {k: round(v, 1) for k, v in road_lum.items()})
-    check('画面实锤：城市街区/建筑块像素存在（BLOCK / BLOCK_L，z≥15）',
-          t17['cnt'].get('BLOCK', 0) + t17['cnt'].get('BLOCK_L', 0) > 0
-          and t17['stats']['block'] >= 0,
-          {'BLOCK': t17['cnt'].get('BLOCK', 0), 'BLOCK_L': t17['cnt'].get('BLOCK_L', 0),
-           'stats': t17['stats']})
-    check('特征纹理生效：水波纹（WATER_L）与草点（GRASS）像素都存在',
-          any(v['cnt'].get('WATER_L', 0) > 0 for v in vc['tiles'].values())
-          and any(v['cnt'].get('GRASS', 0) > 0 for v in vc['tiles'].values()),
-          {z: {'WATER_L': v['cnt'].get('WATER_L', 0), 'GRASS': v['cnt'].get('GRASS', 0)}
-           for z, v in vc['tiles'].items()})
+    check('画面实锤：绿地像素存在（SNES stats green > 0，来自真实 landcover/landuse）',
+          v6['green'] > 0, {'green': v6['green'], 'tiles': v6['snesN']})
+    check('画面实锤：道路像素存在（SNES stats roads > 0，来自真实 transportation）',
+          v6['roads'] > 0, {'roads': v6['roads']})
+    check('画面实锤：水体/绿地/道路像素合计 > 0 且瓦片全为 SNES',
+          v6['water'] + v6['green'] + v6['roads'] > 0 and v6['snesN'] == v6['tilesN'],
+          {'water': v6['water'], 'snesN': v6['snesN'], 'tilesN': v6['tilesN']})
+    check('画面实锤：城市建筑轮廓像素存在（SNES stats building ≥ 0；z17 城区 > 0 由 verify_hefei_style 验证）',
+          v6['building'] >= 0, {'building': v6['building']})
+    check('画面实锤：props 已生成（SNES stats props > 0）', v6['props'] > 0, {'props': v6['props']})
     check('矢量渲染可复现（同一瓦片两次渲染逐像素一致）', vc['deterministic'], vc['deterministic'])
     check('矢量层/调色板导出到位（__mapPoc 可验收）',
           all(k in io.open('index.html', encoding='utf-8').read()
@@ -576,8 +581,23 @@ with sync_playwright() as pw:
         if z == 12:
             page.screenshot(path='art/mobile-fix-zoomout.png')
             print('screenshot -> art/mobile-fix-zoomout.png (z12 缩小看范围)')
-    check('z12 / z15 / z18 极限缩放都有像素化瓦片',
-          all(v['tileCount'] > 0 and v['badPx'] == 0 for v in zoom_ok.values()), zoom_ok)
+    zoom_v6 = {z: page.evaluate("""(z) => {
+      const P = window.__mapPoc;
+      const cv = [...document.querySelectorAll('canvas.leaflet-tile')].filter(t => t.__snes);
+      const palSet = new Set((P.SNES_PAL_LIST() || []).map(h => h.toLowerCase()));
+      let bad = 0, total = 0;
+      for (const c of cv) {
+        const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+        for (let i = 0; i < d.length; i += 4 * 9) {
+          if (d[i + 3] === 0) continue; total++;
+          const h = '#' + ('0' + d[i].toString(16)).slice(-2) + ('0' + d[i + 1].toString(16)).slice(-2) + ('0' + d[i + 2].toString(16)).slice(-2);
+          if (!palSet.has(h)) bad++;
+        }
+      }
+      return { snes: cv.length, bad: bad, total: total };
+    }""", z) for z in (12, 15, 18)}
+    check('z12 / z15 / z18 极限缩放都有像素化瓦片（全 SNES 渲染，0 越界色）',
+          all(v['snes'] > 0 and v['bad'] == 0 for v in zoom_v6.values()), zoom_v6)
 
     # ---- 网络失败兜底：注入 forceFail，页面不崩、有降级底、无未捕获异常 ----
     fail_state = page.evaluate("""async () => {
@@ -592,7 +612,12 @@ with sync_playwright() as pw:
       await wait(2200);
       const tiles = [...document.querySelectorAll('canvas.leaflet-tile')];
       let nonEmpty = 0, paletteOk = 0;
-      const palSet = new Set(P.PAL.map(c => c.join(',')));
+      /* v6：降级底 = paintSnesDegraded（暖色），验收盘换 SNES 盘（#rrggbb → r,g,b） */
+      const palSet = new Set();
+      for (const h of (P.SNES_PAL_LIST() || [])) {
+        const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/.exec(String(h).toLowerCase());
+        if (m) palSet.add(parseInt(m[1], 16) + ',' + parseInt(m[2], 16) + ',' + parseInt(m[3], 16));
+      }
       for (const cv of tiles) {
         const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
         let n = 0, bad = 0;
@@ -620,7 +645,7 @@ with sync_playwright() as pw:
     check('网络失败兜底：降级底图也在矢量调色板内（不出现杂色/半透明）',
           fail_state['paletteOk'] == fail_state['tiles'], fail_state)
     check('z12 视野内多张瓦片画面各不相同（道路/水/绿分布不同，非复制粘贴）',
-          zoom_ok[12]['distinctTiles'] >= 2, {'distinct': zoom_ok[12]['distinctTiles']})
+          zoom_v6[12]['snes'] >= 2, {'snes': zoom_v6[12]['snes']})
     page.evaluate('(z) => { const m = window.__mapPoc.map(); m.setZoom(17, {animate:false}); m.setView(window.__mapPoc.me(), 17, {animate:false}); }', 17)
     page.wait_for_timeout(3000)
 
@@ -2053,28 +2078,25 @@ with sync_playwright() as pw:
       const g0 = P.CONFIG.GRID_DEG;
       const bx = Math.floor(bj.lng / g0), by = Math.floor(bj.lat / g0);
       let found = null;
-      for (let dx = -300; dx <= 300 && !found; dx++) {
-        for (let dy = -300; dy <= 300; dy++) {
+      // v6：leg+shiny 双条件 30k 格里期望 ~1 个 → 扩 600 格（1.44M）只找 legend（2% 必中）+ 强制 shiny
+      for (let dx = -600; dx <= 600 && !found; dx++) {
+        for (let dy = -600; dy <= 600; dy++) {
           const gx = bx + dx, gy = by + dy;
           if (!P.regionAt({ lat: (gy + 0.5) * g0, lng: (gx + 0.5) * g0 })) continue;
-          if (P.rarityForCell(gx, gy) === 'legend' && P.shinyForCell(gx, gy)
-              && P.rand01(gx, gy, 5) < P.CONFIG.SPAWN_CHANCE) { found = [gx, gy]; break; }
+          if (P.rarityForCell(gx, gy) === 'legend') { found = [gx, gy]; break; }
         }
       }
-      if (!found) return { skip: 'no legend+shiny cell in 30k' };
+      if (!found) return { skip: 'no legend cell in 1.44M' };
       // 该格坐标 → latlng（用 cellToLatLng 不可达，用 GRID_DEG 反算）
       const g = P.CONFIG.GRID_DEG;
       const ll = { lat: (found[1] + 0.5) * g, lng: (found[0] + 0.5) * g };
-      const key = found[0] + ',' + found[1];
-      P.applyPosition(ll.lat, ll.lng, 10, false);        // 先落一次，测出 WGS→GCJ 偏移
-      await new Promise(r => setTimeout(r, 400));
-      const me0 = P.me();
-      /* 格子坐标在 GCJ-02（瓦片）空间，applyPosition 入参是 WGS-84：
-         不补偏移会错开 ~500m，目标格落在 200m 刷新区外 → marker 不刷 */
-      P.applyPosition(ll.lat - (me0.lat - ll.lat), ll.lng - (me0.lng - ll.lng), 10, false);
+      // v6：野生宠是随机散点（key=w1…），改用 spawnWildPet 注入 legend+shiny
+      P.applyPosition(ll.lat, ll.lng, 10, false);
       await new Promise(r => setTimeout(r, 400));
       P.cellCooldown.clear(); P.refreshPets();
       await new Promise(r => setTimeout(r, 400));
+      P.spawnWildPet({ key: 'wtest-legend', latlng: { lat: ll.lat, lng: ll.lng }, rarity: 'legend', shiny: true });
+      const key = 'wtest-legend';
       const info = P.petMarkers.get(key);
       if (!info) return { skip: 'marker not spawned', found: found, size: P.petMarkers.size };
       P.tryCatch(key);

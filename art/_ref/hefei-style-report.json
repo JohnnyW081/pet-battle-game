@@ -32,55 +32,55 @@
   "画面确实是暖色（平均明度 ≥ 100，B 通道显著低于 R/G）": {
    "ok": true,
    "detail": {
-    "r": 172.5,
-    "g": 166.2,
-    "b": 96,
-    "lum": 160.1
+    "r": 172,
+    "g": 167.6,
+    "b": 91.5,
+    "lum": 160.2
    }
   },
   "视口内 props 存在": {
    "ok": true,
    "detail": {
-    "propsTotal": 78
+    "propsTotal": 47
    }
   },
   "z12 不放 props（性能 + 画面密度）": {
    "ok": true,
    "detail": {
-    "water": 0,
-    "green": 7,
-    "block": 1,
-    "building": 1,
-    "roads": 55,
+    "water": 671,
+    "green": 2721,
+    "block": 981,
+    "building": 0,
+    "roads": 12011,
     "props": 0,
-    "wallBlocks": 1,
-    "blocks": 64
+    "wallBlocks": 0,
+    "blocks": 16384
    }
   },
   "z14 props ≤ 80（简报硬上限）": {
    "ok": true,
    "detail": {
-    "water": 1,
-    "green": 29,
-    "block": 6,
-    "building": 6,
-    "roads": 22,
+    "water": 546,
+    "green": 6314,
+    "block": 1484,
+    "building": 143,
+    "roads": 7897,
     "props": 2,
-    "wallBlocks": 6,
-    "blocks": 64
+    "wallBlocks": 0,
+    "blocks": 16384
    }
   },
   "z16 props 存在（树/灌木/花落地）": {
    "ok": true,
    "detail": {
     "water": 0,
-    "green": 22,
-    "block": 18,
-    "building": 7,
-    "roads": 17,
+    "green": 6138,
+    "block": 3955,
+    "building": 300,
+    "roads": 5991,
     "props": 4,
-    "wallBlocks": 7,
-    "blocks": 64
+    "wallBlocks": 0,
+    "blocks": 16384
    }
   },
   "同一瓦片两次渲染逐像素一致（确定性，无 Math.random）": {
@@ -90,51 +90,65 @@
     "z16": true
    }
   },
-  "伪崖壁已生成（台地底边岩层块 > 0）": {
+  "真实建筑轮廓已绘制（z17 合肥城区 building 块 > 0）": {
    "ok": true,
    "detail": {
-    "z14": 6,
-    "z17": 0
+    "z14": {
+     "water": 546,
+     "green": 6314,
+     "block": 1484,
+     "building": 143,
+     "roads": 7897,
+     "props": 2,
+     "wallBlocks": 0,
+     "blocks": 16384
+    },
+    "z17": {
+     "water": 0,
+     "green": 9552,
+     "block": 5567,
+     "building": 390,
+     "roads": 875,
+     "props": 4,
+     "wallBlocks": 0,
+     "blocks": 16384
+    }
    }
   },
   "合肥 z14 单瓦片纯绘制中位数 ≤ 130ms（简报目标）": {
    "ok": true,
    "detail": {
-    "med": 115.1,
-    "min": 110.3,
-    "max": 228.4,
+    "med": 44.8,
+    "min": 41.1,
+    "max": 50,
     "all": [
-     110.3,
-     113,
-     114.5,
-     115.1,
-     122.5,
-     135.1,
-     228.4
+     41.1,
+     43.4,
+     43.9,
+     44.8,
+     46.8,
+     48.3,
+     50
     ]
    }
   },
-  "北京不走暖色渲染器（无 __snes 瓦片）": {
+  "北京同样走暖色 SNES 渲染器（全图统一，无 __vec 旧渲染残留）": {
    "ok": true,
    "detail": {
-    "palSize": 16,
+    "palSize": 57,
     "tiles": 12,
-    "snes": 0,
+    "snes": 12,
     "vec": 12,
     "sampled": 112356,
     "offPalette": 0
    }
   },
-  "北京仍是旧 16 色矢量盘": {
-   "ok": true,
-   "detail": 16
-  },
-  "北京画面 0 越界色（旧渲染器不受影响）": {
+  "北京画布 0 越界色（暖色盘 57 色内）": {
    "ok": true,
    "detail": {
-    "palSize": 16,
+    "palSize": 57,
     "tiles": 12,
-    "snes": 0,
+    "snes": 12,
     "vec": 12,
     "sampled": 112356,
     "offPalette": 0
@@ -154,17 +168,17 @@
  ],
  "pageErrors": [],
  "perf": {
-  "med": 115.1,
-  "min": 110.3,
-  "max": 228.4,
+  "med": 44.8,
+  "min": 41.1,
+  "max": 50,
   "all": [
-   110.3,
-   113,
-   114.5,
-   115.1,
-   122.5,
-   135.1,
-   228.4
+   41.1,
+   43.4,
+   43.9,
+   44.8,
+   46.8,
+   48.3,
+   50
   ]
  },
  "failures": []

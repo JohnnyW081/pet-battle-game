@@ -2,6 +2,10 @@
 index.html.bak-*
 __pycache__/
 
+# 全国地图边界源数据（_build 中间产物，本地保留，不入库）
+art/_china_raw.json
+art/_ref/.china_embed.json
+
 # 风格提案过程产物（本地保留，不入库）
 art/style-proposal/_selftest/
 art/style-proposal/_apply.log

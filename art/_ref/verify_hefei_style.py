@@ -114,7 +114,8 @@ PERF_JS = """async (z) => {
 BJ_PALETTE_JS = """() => {
   const P = window.__mapPoc;
   const tiles = [...document.querySelectorAll('canvas.leaflet-tile')];
-  const pal = Object.keys(P.VEC_PAL).map(k => P.VEC_PAL[k]);
+  /* v6 起北京也走暖色 SNES：验收盘改用 SNES 暖色盘（57 色） */
+  const pal = (P.SNES_PAL_LIST() || []);
   const palSet = new Set(pal.map(h => h.toLowerCase()));
   let off = 0, n = 0;
   for (const cv of tiles) {
@@ -138,6 +139,7 @@ with sync_playwright() as pw:
                                  args=['--no-proxy-server', '--force-device-scale-factor=1'])
     ctx = browser.new_context(viewport={'width': 390, 'height': 844},
                               geolocation=HF, permissions=['geolocation'], locale='zh-CN')
+    ctx.add_init_script('window.__noMapLabels = true;')   # 像素断言不看地名标注层（独立画布）
     page = ctx.new_page()
     page.on('console', lambda m: report['console'].append('[%s] %s' % (m.type, m.text)))
     page.on('pageerror', lambda e: report['pageErrors'].append(str(e)))
@@ -181,23 +183,24 @@ with sync_playwright() as pw:
     check('同一瓦片两次渲染逐像素一致（确定性，无 Math.random）',
           r14.get('deterministic') and r16.get('deterministic'),
           {'z14': r14.get('deterministic'), 'z16': r16.get('deterministic')})
-    wall = r14.get('stats', {}).get('wallBlocks', 0) + r17.get('stats', {}).get('wallBlocks', 0)
-    check('伪崖壁已生成（台地底边岩层块 > 0）', wall > 0,
-          {'z14': r14.get('stats', {}).get('wallBlocks'), 'z17': r17.get('stats', {}).get('wallBlocks')})
+    # v2：不再画 3 行伪崖壁（改为真实建筑轮廓 + 真实路网 + 纹理采样），建筑像素必须来自真实building轮廓
+    bld = r17.get('stats', {}).get('building', 0)
+    check('真实建筑轮廓已绘制（z17 合肥城区 building 块 > 0）', bld > 0,
+          {'z14': r14.get('stats', {}), 'z17': r17.get('stats', {})})
 
     # ---------------- 性能 ----------------
     perf = page.evaluate(PERF_JS, 14)
     report['perf'] = perf
     check('合肥 z14 单瓦片纯绘制中位数 ≤ 130ms（简报目标）', perf['med'] <= 130, perf)
 
-    # ---------------- 北京（其它城市）仍走旧渲染 ----------------
+    # ---------------- 北京（全图统一第 6 版：也走暖色 SNES + 真实几何）----------------
     ctx.set_geolocation(BJ)
     page.evaluate('() => window.__mapPoc.map().setView([39.9042, 116.4074], 15, {animate: false})')
     page.wait_for_timeout(9000)
     bj = page.evaluate(BJ_PALETTE_JS)
-    check('北京不走暖色渲染器（无 __snes 瓦片）', bj['snes'] == 0, bj)
-    check('北京仍是旧 16 色矢量盘', bj['palSize'] == 16, bj['palSize'])
-    check('北京画面 0 越界色（旧渲染器不受影响）', bj['offPalette'] == 0, bj)
+    check('北京同样走暖色 SNES 渲染器（全图统一，无 __vec 旧渲染残留）',
+          bj['snes'] > 0 and bj['vec'] == bj['snes'], bj)
+    check('北京画布 0 越界色（暖色盘 57 色内）', bj['offPalette'] == 0, bj)
 
     # ---------------- 错误面 ----------------
     errs = [c for c in report['console'] if c.startswith('[error]')]

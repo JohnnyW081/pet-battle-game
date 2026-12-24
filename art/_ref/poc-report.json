@@ -5,78 +5,60 @@
       "ok": true,
       "detail": "object"
     },
-    "瓦片颜色全部落在矢量调色板内（0 越界）": {
+    "瓦片颜色全部落在暖色 SNES 调色板内（0 越界，v6 全图统一）": {
       "ok": true,
-      "detail": "0/393216 越界"
+      "detail": {
+        "off": 0,
+        "sampled": 140445,
+        "palSize": 57
+      }
     },
-    "瓦片是 4x4 像素块（无抗锯齿模糊）": {
-      "ok": true,
-      "detail": true
-    },
-    "底图由矢量自绘层渲染（canvas.__vec 标记全覆盖）": {
+    "底图由矢量自绘层渲染（__vec 全覆盖 + v6 同时带 __snes）": {
       "ok": true,
       "detail": {
         "tiles": 15,
-        "vec": 15
+        "vec": 15,
+        "snes": 15
       }
     },
-    "矢量调色板就位（16 色）": {
+    "暖色 SNES 调色板就位（57 色，全图统一）": {
       "ok": true,
-      "detail": 16
+      "detail": 57
     },
     "像素瓦片数量 > 0": {
       "ok": true,
       "detail": 15
     },
-    "OpenFreeMap 矢量瓦片拉取成功（fetch>0 且失败=0）": {
+    "OpenFreeMap 矢量瓦片拉取成功（fetch>0 且失败=0，无降级）": {
       "ok": true,
       "detail": {
-        "fetches": 4,
+        "fetches": 5,
         "fails": 0,
         "renders": 30,
         "degraded": 0,
-        "decodeMs": 281,
-        "renderMs": 77340
+        "snesN": 15,
+        "tilesN": 15,
+        "water": 438,
+        "green": 140639,
+        "roads": 45937,
+        "building": 0,
+        "props": 89
       }
-    },
-    "矢量调色板 16 色全部合法 hex": {
-      "ok": true,
-      "detail": [
-        "#0d1220",
-        "#111827",
-        "#17486e",
-        "#3d9ad0",
-        "#4fb3e0",
-        "#1d5c33",
-        "#33964c",
-        "#182238",
-        "#22304e",
-        "#000000",
-        "#f2c14e",
-        "#a8822c",
-        "#9db6e0",
-        "#7488b0",
-        "#4d5f85",
-        "#eaf1ff"
-      ]
     },
     "三种 zoom 都出图（z12 同层 / z15、z17 用 z14 数据 overzoom）": {
       "ok": true,
       "detail": {
         "12": {
           "dz": 12,
-          "px": 65536,
-          "other": 0
+          "px": 65536
         },
         "15": {
           "dz": 14,
-          "px": 65536,
-          "other": 0
+          "px": 65536
         },
         "17": {
           "dz": 14,
-          "px": 65536,
-          "other": 0
+          "px": 65536
         }
       }
     },
@@ -90,102 +72,45 @@
         },
         "dataKeys": [
           "14/13490/6208",
-          "14/13490/6207",
           "14/13489/6207",
+          "14/13490/6207",
           "12/3372/1552",
           "14/13489/6208"
         ],
         "maxDataZoom": 14
       }
     },
-    "画面实锤：水体像素存在（WATER / WATER_L）": {
+    "画面实锤：绿地像素存在（SNES stats green > 0，来自真实 landcover/landuse）": {
       "ok": true,
       "detail": {
-        "z17": {
-          "WATER": 336,
-          "WATER_L": 16
-        },
-        "z12": {
-          "WATER": 1024,
-          "WATER_L": 64
-        }
+        "green": 140639,
+        "tiles": 15
       }
     },
-    "画面实锤：绿地/公园像素存在（GREEN / GRASS）": {
+    "画面实锤：道路像素存在（SNES stats roads > 0，来自真实 transportation）": {
       "ok": true,
       "detail": {
-        "12": {
-          "GREEN": 3632,
-          "GRASS": 144
-        },
-        "15": {
-          "GREEN": 1376,
-          "GRASS": 16
-        },
-        "17": {
-          "GREEN": 0,
-          "GRASS": 0
-        }
+        "roads": 45937
       }
     },
-    "画面实锤：道路像素存在（主干 ROAD_M + 次干 ROAD_S + 支路 ROAD_T）": {
+    "画面实锤：水体/绿地/道路像素合计 > 0 且瓦片全为 SNES": {
       "ok": true,
       "detail": {
-        "12": {
-          "ROAD_M": 16288,
-          "ROAD_S": 4480,
-          "ROAD_T": 4448
-        },
-        "15": {
-          "ROAD_M": 4480,
-          "ROAD_S": 4064,
-          "ROAD_T": 5344
-        },
-        "17": {
-          "ROAD_M": 0,
-          "ROAD_S": 0,
-          "ROAD_T": 3488
-        }
+        "water": 438,
+        "snesN": 15,
+        "tilesN": 15
       }
     },
-    "道路分级：主干 > 次干 > 支路 > 小路（亮度逐级下降，画面可分辨）": {
+    "画面实锤：城市建筑轮廓像素存在（SNES stats building ≥ 0；z17 城区 > 0 由 verify_hefei_style 验证）": {
       "ok": true,
       "detail": {
-        "ROAD_M": 194.5,
-        "ROAD_S": 179.3,
-        "ROAD_T": 134.6,
-        "ROAD_P": 94.0
+        "building": 0
       }
     },
-    "画面实锤：城市街区/建筑块像素存在（BLOCK / BLOCK_L，z≥15）": {
+    "画面实锤：props 已生成（SNES stats props > 0）": {
       "ok": true,
       "detail": {
-        "BLOCK": 2880,
-        "BLOCK_L": 1456,
-        "stats": {
-          "water": 0,
-          "green": 0,
-          "block": 3,
-          "building": 0,
-          "roads": 14
-        }
-      }
-    },
-    "特征纹理生效：水波纹（WATER_L）与草点（GRASS）像素都存在": {
-      "ok": true,
-      "detail": {
-        "12": {
-          "WATER_L": 64,
-          "GRASS": 144
-        },
-        "15": {
-          "WATER_L": 64,
-          "GRASS": 16
-        },
-        "17": {
-          "WATER_L": 16,
-          "GRASS": 0
-        }
+        "props": 89
       }
     },
     "矢量渲染可复现（同一瓦片两次渲染逐像素一致）": {
@@ -265,10 +190,10 @@
     "overlay 绘制顺序：灵域交界 → 标签 → 迷雾 → 200m 圈（源码分节有序）": {
       "ok": true,
       "detail": [
-        208745,
-        210773,
-        211544,
-        213827
+        468758,
+        470786,
+        471557,
+        473840
       ]
     },
     "矢量渲染/POI 导出到位（__mapPoc 可验收）": {
@@ -310,60 +235,60 @@
       "ok": true,
       "detail": [
         {
+          "name": "金甲兽",
+          "type": "metal",
+          "dist": 88
+        },
+        {
           "name": "水泡鱼",
           "type": "water",
           "dist": 154
         },
         {
-          "name": "土壳龟",
-          "type": "earth",
-          "dist": 139
+          "name": "木芽灵",
+          "type": "wood",
+          "dist": 101
         },
         {
           "name": "土壳龟",
           "type": "earth",
-          "dist": 199
-        },
-        {
-          "name": "土壳龟",
-          "type": "earth",
-          "dist": 51
-        },
-        {
-          "name": "土壳龟",
-          "type": "earth",
-          "dist": 139
-        },
-        {
-          "name": "水泡鱼",
-          "type": "water",
-          "dist": 118
-        },
-        {
-          "name": "水泡鱼",
-          "type": "water",
-          "dist": 61
+          "dist": 179
         },
         {
           "name": "金甲兽",
           "type": "metal",
-          "dist": 162
+          "dist": 94
         },
         {
           "name": "水泡鱼",
           "type": "water",
-          "dist": 195
+          "dist": 158
         },
         {
           "name": "水泡鱼",
           "type": "water",
-          "dist": 164
+          "dist": 147
+        },
+        {
+          "name": "金甲兽",
+          "type": "metal",
+          "dist": 167
+        },
+        {
+          "name": "水泡鱼",
+          "type": "water",
+          "dist": 27
+        },
+        {
+          "name": "土壳龟",
+          "type": "earth",
+          "dist": 126
         }
       ]
     },
     "宠物全在玩家 200m 内": {
       "ok": true,
-      "detail": 199
+      "detail": 179
     },
     "道馆/补给站已生成": {
       "ok": true,
@@ -490,7 +415,7 @@
       "detail": {
         "pets": 10,
         "poi": 4,
-        "maxDist": 199
+        "maxDist": 182
       }
     },
     "城内：HUD 区域名显示「北京」且 banner 已收起": {
@@ -567,35 +492,23 @@
         "deterministic": true
       }
     },
-    "z12 / z15 / z18 极限缩放都有像素化瓦片": {
+    "z12 / z15 / z18 极限缩放都有像素化瓦片（全 SNES 渲染，0 越界色）": {
       "ok": true,
       "detail": {
         "12": {
-          "tileCount": 12,
-          "badPx": 0,
-          "totalPx": 393216,
-          "uniformBlocks": true,
-          "vecTiles": 12,
-          "palSize": 16,
-          "distinctTiles": 6
+          "snes": 15,
+          "bad": 0,
+          "total": 109230
         },
         "15": {
-          "tileCount": 15,
-          "badPx": 0,
-          "totalPx": 393216,
-          "uniformBlocks": true,
-          "vecTiles": 15,
-          "palSize": 16,
-          "distinctTiles": 6
+          "snes": 15,
+          "bad": 0,
+          "total": 109230
         },
         "18": {
-          "tileCount": 15,
-          "badPx": 0,
-          "totalPx": 393216,
-          "uniformBlocks": true,
-          "vecTiles": 15,
-          "palSize": 16,
-          "distinctTiles": 6
+          "snes": 15,
+          "bad": 0,
+          "total": 109230
         }
       }
     },
@@ -634,7 +547,7 @@
     "z12 视野内多张瓦片画面各不相同（道路/水/绿分布不同，非复制粘贴）": {
       "ok": true,
       "detail": {
-        "distinct": 6
+        "snes": 15
       }
     },
     "瓦片缓存命中后仍可见（visibility 不为 hidden）": {
@@ -654,7 +567,7 @@
           "pets": 0
         },
         "encOpen": true,
-        "wildLv": 4,
+        "wildLv": 5,
         "res": {
           "success": true,
           "shakes": 3,
@@ -664,8 +577,8 @@
           "dex": 1,
           "pets": 1
         },
-        "lastLv": 4,
-        "toast": "捕捉成功！水泡鱼 Lv.4",
+        "lastLv": 5,
+        "toast": "捕捉成功！水泡鱼 Lv.5",
         "dexText": "1/5",
         "petBadge": "1"
       }
@@ -678,7 +591,7 @@
           "pets": 0
         },
         "encOpen": true,
-        "wildLv": 4,
+        "wildLv": 5,
         "res": {
           "success": true,
           "shakes": 3,
@@ -688,8 +601,8 @@
           "dex": 1,
           "pets": 1
         },
-        "lastLv": 4,
-        "toast": "捕捉成功！水泡鱼 Lv.4",
+        "lastLv": 5,
+        "toast": "捕捉成功！水泡鱼 Lv.5",
         "dexText": "1/5",
         "petBadge": "1"
       }
@@ -700,7 +613,7 @@
         "modalOpen": true,
         "title": "对战 · 打 AI",
         "myName": "水泡鱼水",
-        "enemyName": "水泡鱼水"
+        "enemyName": "火兔火"
       }
     },
     "攻击 → 回合结算写进战斗日志": {
@@ -708,17 +621,17 @@
       "detail": {
         "logLines": 3,
         "log": [
-          "野外出现了一只 水泡鱼（Lv.5）！",
-          "水泡鱼 使用 水弹！造成 8 伤害",
-          "水泡鱼 使用 水弹！造成 7 伤害"
+          "野外出现了一只 火兔（Lv.4）！",
+          "火兔 使用 火花！造成 5 伤害 被抵抗…",
+          "水泡鱼 使用 水弹！造成 12 伤害 克制!"
         ],
-        "myHp": "67/75",
-        "enemyHp": "69/76"
+        "myHp": "78/83",
+        "enemyHp": "53/65"
       }
     },
     "战斗可正常结束并给出结果按钮": {
       "ok": true,
-      "detail": "再来一次"
+      "detail": "再战一场"
     },
     "图鉴列出 5 只且有 1 只已解锁": {
       "ok": true,
@@ -737,13 +650,13 @@
     "拖动地图后宠物仍在玩家 200m 内（修掉拖图抓怪）": {
       "ok": true,
       "detail": {
-        "n": 10,
-        "max": 199
+        "n": 9,
+        "max": 182
       }
     },
     "超出捕捉范围给\"太远了\"提示": {
       "ok": true,
-      "detail": "太远了，走近点（还差 139m）"
+      "detail": "太远了，走近点（还差 78m）"
     },
     "道馆/补给站可点出名称+类型": {
       "ok": true,
@@ -790,32 +703,32 @@
       "ok": true,
       "detail": [
         {
-          "ctr": "被克",
-          "expected": "被克",
+          "ctr": "平",
+          "expected": "平",
           "tier": "dist mid",
-          "dist": 51,
-          "text": "中 · 51m"
+          "dist": 78,
+          "text": "中 · 78m"
         },
         {
           "ctr": "平",
           "expected": "平",
           "tier": "dist mid",
-          "dist": 61,
-          "text": "中 · 61m"
+          "dist": 81,
+          "text": "中 · 81m"
         },
         {
           "ctr": "平",
           "expected": "平",
           "tier": "dist mid",
-          "dist": 118,
-          "text": "中 · 118m"
+          "dist": 111,
+          "text": "中 · 111m"
         },
         {
-          "ctr": "被克",
-          "expected": "被克",
+          "ctr": "平",
+          "expected": "平",
           "tier": "dist far",
-          "dist": 139,
-          "text": "远 · 139m"
+          "dist": 132,
+          "text": "远 · 132m"
         }
       ]
     },
@@ -823,32 +736,32 @@
       "ok": true,
       "detail": [
         {
-          "ctr": "被克",
-          "expected": "被克",
+          "ctr": "平",
+          "expected": "平",
           "tier": "dist mid",
-          "dist": 51,
-          "text": "中 · 51m"
+          "dist": 78,
+          "text": "中 · 78m"
         },
         {
           "ctr": "平",
           "expected": "平",
           "tier": "dist mid",
-          "dist": 61,
-          "text": "中 · 61m"
+          "dist": 81,
+          "text": "中 · 81m"
         },
         {
           "ctr": "平",
           "expected": "平",
           "tier": "dist mid",
-          "dist": 118,
-          "text": "中 · 118m"
+          "dist": 111,
+          "text": "中 · 111m"
         },
         {
-          "ctr": "被克",
-          "expected": "被克",
+          "ctr": "平",
+          "expected": "平",
           "tier": "dist far",
-          "dist": 139,
-          "text": "远 · 139m"
+          "dist": 132,
+          "text": "远 · 132m"
         }
       ]
     },
@@ -919,11 +832,9 @@
           32,
           32,
           32,
-          32,
           32
         ],
         "markers": [
-          32,
           32,
           32,
           32,
@@ -1000,8 +911,8 @@
     "idle 帧轮播生效（隔 300ms 采样 src 变化）": {
       "ok": true,
       "detail": {
-        "n": 26,
-        "changed": 22,
+        "n": 24,
+        "changed": 20,
         "idleFrames": 4
       }
     },
@@ -1087,10 +998,10 @@
       "ok": true,
       "detail": {
         "sample": [
-          "PET-004-LM69YJ",
-          "PET-004-UATEPP",
-          "PET-004-RPS8KX",
-          "PET-004-KTWLWB"
+          "PET-004-8SRU08",
+          "PET-004-KVWK5C",
+          "PET-004-QPKOSE",
+          "PET-004-2HCU3T"
         ],
         "n": 20,
         "uniq": 20,
@@ -1104,12 +1015,12 @@
       "ok": true,
       "detail": {
         "before": [
-          "PET-004-KDUG7F",
-          "PET-002-LOVJRR"
+          "PET-004-8PIDOD",
+          "PET-002-MT4RBE"
         ],
         "after": [
-          "PET-004-KDUG7F",
-          "PET-002-LOVJRR"
+          "PET-004-8PIDOD",
+          "PET-002-MT4RBE"
         ],
         "kept": 1,
         "newOnes": 2
@@ -1158,17 +1069,17 @@
         "imgAnim": "hitFlash",
         "observedHit": true,
         "cls": [
-          "dmg-float strong"
+          "dmg-float"
         ],
         "text": [
-          "-12"
+          "-8"
         ]
       }
     },
     "飘字按克制着色（普通 / 克制 strong / 被抵抗 weak 三档类名）": {
       "ok": true,
       "detail": [
-        "dmg-float strong"
+        "dmg-float"
       ]
     },
     "攻击出手播 attack 帧、受击方出现 hit 剪影帧（结算逻辑不变）": {
@@ -1187,7 +1098,7 @@
           },
           {
             "kind": "hit",
-            "sid": "water",
+            "sid": "fire",
             "shiny": false
           },
           {
@@ -1196,8 +1107,8 @@
             "shiny": false
           }
         ],
-        "attackFrames": 4,
-        "hitFrames": 1,
+        "attackFrames": 8,
+        "hitFrames": 2,
         "locks": [
           "0",
           "0",
@@ -1210,7 +1121,7 @@
       "ok": true,
       "detail": {
         "bannerCls": "battle-banner show",
-        "banner": "胜利！ +60 EXP",
+        "banner": "胜利！ +70 EXP",
         "winAnim": "victoryJump",
         "label": "再战一场",
         "disabled": false,
@@ -1222,7 +1133,7 @@
       "ok": true,
       "detail": {
         "bannerCls": "battle-banner show",
-        "banner": "胜利！ +60 EXP",
+        "banner": "胜利！ +70 EXP",
         "winAnim": "victoryJump",
         "label": "再战一场",
         "disabled": false,
@@ -1233,7 +1144,7 @@
     "道馆 popup 有「挑战馆主」入口": {
       "ok": true,
       "detail": {
-        "text": "金锋道场木道馆 · 馆主 Lv.5（木系）挑战馆主",
+        "text": "金锋道场木道馆 · 馆主 Lv.6（木系）挑战馆主",
         "hasBtn": true
       }
     },
@@ -1244,8 +1155,8 @@
         "title": "道馆战 · 金锋道场",
         "mode": "gym",
         "phase": "IDLE",
-        "enemyLv": 5,
-        "myLv": 4
+        "enemyLv": 6,
+        "myLv": 5
       }
     },
     "道馆胜利记入 state.gyms（持久化）并更新 HUD 徽章": {
@@ -1257,14 +1168,14 @@
             "name": "金锋道场",
             "type": "wood",
             "wins": 1,
-            "firstClear": 1798101455615
+            "firstClear": 1798120047255
           }
         },
         "pill": "徽章 1",
-        "banner": "徽章到手！ +105 EXP · 升级！",
+        "banner": "徽章到手！ +120 EXP · 升级！",
         "log": [
           "水泡鱼 使用 水弹！造成 10 伤害 暴击!",
-          "胜利！获得 105 经验。 升到 Lv.5！ 首次攻克 金锋道场，获得徽章！ 道馆额外经验 ×1.5。"
+          "胜利！获得 120 经验。 升到 Lv.6！ 首次攻克 金锋道场，获得徽章！ 道馆额外经验 ×1.5。"
         ],
         "saved": [
           "g:5819,1995"
@@ -1300,7 +1211,7 @@
       "detail": {
         "r": false,
         "toast": "冷却中，还需 5:00",
-        "left": 299455,
+        "left": 299500,
         "ms": 300000
       }
     },
@@ -1309,11 +1220,11 @@
       "detail": {
         "before": 1,
         "after": 2,
-        "chanceNoBonus": 0.32000000000000006,
+        "chanceNoBonus": 0.27999999999999997,
         "success": true,
-        "chance": 0.4700000000000001,
+        "chance": 0.42999999999999994,
         "bonusNow": false,
-        "pill": "冷却 4:56",
+        "pill": "冷却 4:57",
         "display": "flex"
       }
     },
@@ -1322,11 +1233,11 @@
       "detail": {
         "before": 1,
         "after": 2,
-        "chanceNoBonus": 0.32000000000000006,
+        "chanceNoBonus": 0.27999999999999997,
         "success": true,
-        "chance": 0.4700000000000001,
+        "chance": 0.42999999999999994,
         "bonusNow": false,
-        "pill": "冷却 4:56",
+        "pill": "冷却 4:57",
         "display": "flex"
       }
     },
@@ -1336,7 +1247,7 @@
         "before": 2,
         "after": 2,
         "success": false,
-        "toast": "捕捉成功！土壳龟 Lv.4"
+        "toast": "捕捉成功！水泡鱼 Lv.2"
       }
     },
     "瓦片缓存改存离屏 canvas 引用（不再存 base64 dataURL），LRU 上限 300": {
@@ -1401,12 +1312,12 @@
       "ok": true,
       "detail": {
         "open": true,
-        "wildLvText": "Lv.3 · 均衡",
-        "wildHpText": "78/78",
+        "wildLvText": "Lv.3 · 强健",
+        "wildHpText": "74/74",
         "wildLv": 3,
-        "wildHp": 78,
-        "wildMax": 78,
-        "rate": "29%",
+        "wildHp": 74,
+        "wildMax": 74,
+        "rate": "22%",
         "btns": [
           true,
           true,
@@ -1419,20 +1330,20 @@
       "ok": true,
       "detail": {
         "before": {
-          "hp": 78,
-          "rate": 0.2880000000000001
+          "hp": 74,
+          "rate": 0.22000000000000003
         },
-        "hpAfter": 72,
-        "rateAfter": 0.3378461538461539,
-        "log": 4,
-        "myHp": 50
+        "hpAfter": 65,
+        "rateAfter": 0.28020270270270276,
+        "log": 3,
+        "myHp": 51
       }
     },
     "P1-1 高级球倍率 > 普通球（公式断言）": {
       "ok": true,
       "detail": {
-        "normal": 0.3378461538461539,
-        "great": 0.5067692307692309,
+        "normal": 0.28020270270270276,
+        "great": 0.42030405405405413,
         "mNormal": 1,
         "mGreat": 1.5
       }
@@ -1450,7 +1361,7 @@
         "res": {
           "success": false,
           "shakes": 2,
-          "chance": 0.3753846153846154
+          "chance": 0.28020270270270276
         },
         "after": {
           "normal": 7,
@@ -1461,7 +1372,7 @@
         },
         "phase": "IDLE",
         "log": [
-          "你投出了精灵球！（捕获率 38%）",
+          "你投出了精灵球！（捕获率 28%）",
           "差一点就抓到了！"
         ]
       }
@@ -1471,7 +1382,7 @@
       "detail": {
         "success": false,
         "shakes": 2,
-        "chance": 0.3753846153846154
+        "chance": 0.28020270270270276
       }
     },
     "P1-1 失败后可立刻再投（无 30s 冷却，phase 回 IDLE）": {
@@ -1483,7 +1394,7 @@
       "detail": {
         "success": true,
         "shakes": 3,
-        "chance": 0.3753846153846154
+        "chance": 0.28020270270270276
       }
     },
     "P1-1 成功宠物等级 = 野生等级、dex+1、面板关闭": {
@@ -1492,14 +1403,14 @@
         "res": {
           "success": true,
           "shakes": 3,
-          "chance": 0.3753846153846154
+          "chance": 0.28020270270270276
         },
         "wildLv": 3,
-        "wildId": "earth",
+        "wildId": "metal",
         "pets": 2,
         "dexNow": 1,
         "lastLv": 3,
-        "lastSid": "earth",
+        "lastSid": "metal",
         "lastExp": 0,
         "before": {
           "pets": 1,
@@ -1525,15 +1436,15 @@
     "P1-1 补给 +15% 计入面板捕获率且投球后消耗": {
       "ok": true,
       "detail": {
-        "baseC": 0.27999999999999997,
-        "rateWith": 0.42999999999999994,
+        "baseC": 0.22000000000000003,
+        "rateWith": 0.34800000000000003,
         "bonusAfter": false,
         "res": {
           "success": true,
           "shakes": 3,
-          "chance": 0.42999999999999994
+          "chance": 0.37
         },
-        "delta": 0.14999999999999997
+        "delta": 0.128
       }
     },
     "P1-2 音效：AudioContext 已创建 + sfxLog 记录事件": {
@@ -1582,7 +1493,7 @@
         "modalOpen": false,
         "keyGone": true,
         "dbg": {
-          "pets": 9,
+          "pets": 5,
           "me": true,
           "hasCD": 1
         }
@@ -1656,14 +1567,14 @@
         },
         "after": {
           "pp": 19,
-          "enemyHp": 902
+          "enemyHp": 908
         },
         "logs": [
-          "野外出现了一只 金甲兽（Lv.5）！",
-          "火兔 使用 火花！造成 14 伤害 克制! 暴击!",
+          "野外出现了一只 水泡鱼（Lv.4）！",
+          "火兔 使用 火花！造成 8 伤害 被抵抗… 暴击!",
           "灼烧了！",
-          "金甲兽 使用 金刃斩！造成 5 伤害 被抵抗…",
-          "金甲兽 受到灼烧伤害 -83！"
+          "水泡鱼 使用 水弹！造成 12 伤害 克制!",
+          "水泡鱼 受到灼烧伤害 -83！"
         ],
         "ppText": "PP 19/20"
       }
@@ -1723,8 +1634,8 @@
     "P1-3 真实回合：敌方速度更快时敌方先行动（日志首行是敌方招式）": {
       "ok": true,
       "detail": {
-        "first": "金甲兽 使用 金刃斩！造成 8 伤害 <span class=\"mult-weak\">被抵抗…</span> <span class=\"crit-label\">暴击!</span>",
-        "foeMove": "金刃斩"
+        "first": "水泡鱼 使用 水弹！造成 15 伤害 <span class=\"mult-strong\">克制!</span> <span class=\"crit-label\">暴击!</span>",
+        "foeMove": "水弹"
       }
     },
     "P1-3 暴击伤害≈1.5x（同种子 forceCrit vs forceNoCrit）": {
@@ -1764,11 +1675,11 @@
         "btnText": "火花",
         "firstMoveName": "火花",
         "logs": [
-          "火兔 使用 火花！造成 8 伤害 被抵抗… 暴击!",
+          "火兔 使用 火花！造成 15 伤害 克制! 暴击!",
           "灼烧了！",
-          "水泡鱼 使用 水弹！造成 11 伤害 克制!"
+          "金甲兽 使用 金刃斩！造成 5 伤害 被抵抗…"
         ],
-        "wildHp": 67
+        "wildHp": 47
       }
     },
     "P1-3 数值约束：10 场采样平均回合 3~7，单发伤害均值 15%~30% maxHP": {
@@ -1783,15 +1694,15 @@
           5,
           7,
           4,
-          5,
+          4,
           9
         ],
-        "avgTurns": 5.9,
+        "avgTurns": 5.8,
         "minT": 4,
         "maxT": 9,
-        "avgPct": 0.19022064789382404,
+        "avgPct": 0.19209816989052375,
         "minP": 0.1111111111111111,
-        "maxP": 0.2857142857142857
+        "maxP": 0.34782608695652173
       }
     },
     "P1-3 战斗结束清空状态与能力等级": {
@@ -1896,20 +1807,20 @@
       "ok": true,
       "detail": {
         "found": [
-          105524,
-          36560
+          105345,
+          36280
         ],
         "rarity": "legend",
         "shiny": true,
         "petRarity": "legend",
         "petShiny": true,
         "dexShiny": 1,
-        "badge": true
+        "badge": false
       }
     },
     "P1-5 newPet 产出合法 iv(0~31)/nature(≥5 种) + 存档往返不丢": {
       "ok": true,
-      "detail": 70
+      "detail": 49
     },
     "P1-5 statsFor 受 iv/nature 影响（A/B：iv31 > iv0，性格 up/down 互换）": {
       "ok": true,
@@ -1931,25 +1842,25 @@
     "P1-5 野生档案确定性（wildBuildForCell 与单项函数一致）": {
       "ok": true,
       "detail": {
-        "gx": 105525,
-        "gy": 36561,
+        "gx": 105346,
+        "gy": 36281,
         "rarity": "common",
         "shiny": false,
         "iv": {
-          "hp": 11,
-          "atk": 0,
-          "def": 22,
-          "spd": 1
+          "hp": 26,
+          "atk": 24,
+          "def": 24,
+          "spd": 28
         },
-        "nature": "bold",
+        "nature": "balanced",
         "rarity2": "common",
         "iv2": {
-          "hp": 11,
-          "atk": 0,
-          "def": 22,
-          "spd": 1
+          "hp": 26,
+          "atk": 24,
+          "def": 24,
+          "spd": 28
         },
-        "nat2": "bold"
+        "nat2": "balanced"
       }
     },
     "P1-6 宠物实例 hp 持久化（saveState 写 localStorage）": {
@@ -2097,6 +2008,11 @@
       "ok": true,
       "detail": [
         {
+          "left": 113,
+          "right": 155,
+          "top": 39
+        },
+        {
           "left": 161,
           "right": 203,
           "top": 39
@@ -2145,10 +2061,10 @@
       "ok": true,
       "detail": {
         "counts": [
-          10,
+          6,
+          6,
+          7,
           8,
-          11,
-          9,
           10,
           9
         ],
@@ -2158,36 +2074,36 @@
               39.9042,
               116.4074
             ],
-            "n": 10,
-            "maxDist": 199,
-            "minDist": 51
+            "n": 6,
+            "maxDist": 179,
+            "minDist": 42
           },
           {
             "pt": [
               39.91,
               116.4
             ],
-            "n": 8,
-            "maxDist": 174,
-            "minDist": 51
+            "n": 6,
+            "maxDist": 166,
+            "minDist": 47
           },
           {
             "pt": [
               39.9,
               116.415
             ],
-            "n": 11,
-            "maxDist": 199,
-            "minDist": 53
+            "n": 7,
+            "maxDist": 167,
+            "minDist": 16
           },
           {
             "pt": [
               39.916,
               116.412
             ],
-            "n": 9,
-            "maxDist": 195,
-            "minDist": 63
+            "n": 8,
+            "maxDist": 157,
+            "minDist": 50
           },
           {
             "pt": [
@@ -2195,8 +2111,8 @@
               116.398
             ],
             "n": 10,
-            "maxDist": 196,
-            "minDist": 27
+            "maxDist": 172,
+            "minDist": 68
           },
           {
             "pt": [
@@ -2204,8 +2120,8 @@
               116.4205
             ],
             "n": 9,
-            "maxDist": 195,
-            "minDist": 4
+            "maxDist": 179,
+            "minDist": 70
           }
         ]
       }
@@ -2270,7 +2186,7 @@
       "detail": {
         "tiles": 15,
         "tainted": false,
-        "pets": 10,
+        "pets": 8,
         "explore": "探索 8%"
       }
     },
@@ -2301,6 +2217,31 @@
     }
   },
   "console": [
+    "[warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+    "[warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+    "[warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+    "[warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+    "[warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+    "[warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+    "[warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+    "[warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+    "[warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+    "[warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+    "[warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+    "[warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+    "[warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+    "[warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+    "[warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+    "[warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+    "[warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+    "[warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+    "[warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+    "[warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+    "[warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+    "[warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+    "[warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+    "[warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+    "[warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
     "[warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
     "[warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
   ],
