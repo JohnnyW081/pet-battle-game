@@ -11,10 +11,10 @@
 
 | 项 | 状态（均为实测） |
 |---|---|
-| 本地代码 | `index.html` **4,329 行 / 300,390 字节**，sha256 `12a357d9b34dd5c491f2cea2789b7a31b97cc76e479b72056bafbd65c57decd0`，`backdrop-filter`=0 |
-| Git | 代码 `19939de` + 文档 `PROGRESS`；已 push，与 `origin/main` 同步；工作区干净 |
-| 线上 | 代码 `19939de`；`Content-Length` **300,390**、sha256 与本地一致（含 `STYLE_PILOT`）；北京 `verify_poc.py` 175 项 / 合肥 `verify_hefei_style.py` 16 项通过 |
-| 最新验收 | `art/_ref/verify_poc.py` **175 项通过 / 0 失败**（北京）；`art/_ref/verify_hefei_style.py` **16/16**（合肥，z14 中位 115.1ms ≤130ms）；`art/species-db-verify.py` **14/14**；`art/verify.py` 39 项 / `art/frames-verify.py` 24 项；console error 0、pageErrors 0 |
+| 本地代码 | `index.html` **4,809 行 / 574,318 字节**（v6 地图修复：全图暖色 SNES + 随机散点 + 全国地图），sha256 `653166218316bfc5aca646df757cf64d7b070375d030ebd39f476c8f0c36df7c`，`backdrop-filter`=0 |
+| Git | 代码 `ae66521`（v6 地图修复）+ 文档 `PROGRESS`；已 push，与 `origin/main` 同步；工作区干净 |
+| 线上 | 代码 `ae66521`；`Content-Length` **574,318**、sha256 与本地一致（含 `STYLE_PILOT` + `CHINA_MAP_DATA`）；线上实测：10 瓦片全 __snes、全国按钮+面板 34 省+5 城标记、地名标注层、10 只随机散点野生宠、console error 0 |
+| 最新验收 | `verify_poc.py` **172/172**；`verify_hefei_style.py` **15/15**；`verify_allstyle.py` **14/14**；`art/species-db-verify.py` **14/14**；`art/verify.py` 39 项 / `art/frames-verify.py` 24 项；console error 0 |
 
 版本含：五行 5 只精灵（锚点 + 45 帧动画）· 真实矢量自绘像素地图（OpenFreeMap）· 5 城区域白名单（北上广深 + 合肥）· 捕捉流程 / 音效 / 招式 / 稀有度闪光 / 个体值性格 / HP 持久化 / 时间地形权重 · 道馆 / 补给站闭环 · 精灵数据库 + 个体 ID `PET-xxx-xxxxxx` · 竖屏顶满 · 缩放 12~18 · 刷宠保底 ≥5 只。
 
