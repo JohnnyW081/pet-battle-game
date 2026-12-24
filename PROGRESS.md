@@ -1,6 +1,6 @@
 # 项目进度 · 像素宠物 LBS 抓宠游戏
 
-> 更新：2026-12-23（与 `PROJECT-MAP.md` 对齐）
+> 更新：2026-12-24（合肥试点上线）
 > 线上：https://johnnyw081.github.io/pet-battle-game/ ｜ 仓库：https://github.com/JohnnyW081/pet-battle-game
 
 ---
@@ -11,10 +11,10 @@
 
 | 项 | 状态（均为实测） |
 |---|---|
-| 本地代码 | `index.html` **3,798 行 / 263,232 字节**，sha256 `fa96b57fde0aac8615638ce8f798c92f11f10bedb79169c008df011c6beb74b8`，`backdrop-filter`=0 |
-| Git | HEAD = `a3953b2`（docs: DEPLOY-VEC 完工报告），已 push，与 `origin/main` 同步；工作区干净（本轮提交 docs 后） |
-| 线上 | 代码 `acb7ea7` + 文档 `a3953b2`；`Content-Length` 263,232、sha256 与本地一致；线上移动视口无头验证 21 项 / 0 失败 |
-| 最新验收 | `art/_ref/verify_poc.py` **175 项通过 / 0 失败**；`art/species-db-verify.py` **14/14**；`art/verify.py` 39 项 / `art/frames-verify.py` 24 项；console error 0、pageErrors 0 |
+| 本地代码 | `index.html` **4,329 行 / 300,390 字节**，sha256 `12a357d9b34dd5c491f2cea2789b7a31b97cc76e479b72056bafbd65c57decd0`，`backdrop-filter`=0 |
+| Git | 代码 `19939de` + 文档 `PROGRESS`；已 push，与 `origin/main` 同步；工作区干净 |
+| 线上 | 代码 `19939de`；`Content-Length` **300,390**、sha256 与本地一致（含 `STYLE_PILOT`）；北京 `verify_poc.py` 175 项 / 合肥 `verify_hefei_style.py` 16 项通过 |
+| 最新验收 | `art/_ref/verify_poc.py` **175 项通过 / 0 失败**（北京）；`art/_ref/verify_hefei_style.py` **16/16**（合肥，z14 中位 115.1ms ≤130ms）；`art/species-db-verify.py` **14/14**；`art/verify.py` 39 项 / `art/frames-verify.py` 24 项；console error 0、pageErrors 0 |
 
 版本含：五行 5 只精灵（锚点 + 45 帧动画）· 真实矢量自绘像素地图（OpenFreeMap）· 5 城区域白名单（北上广深 + 合肥）· 捕捉流程 / 音效 / 招式 / 稀有度闪光 / 个体值性格 / HP 持久化 / 时间地形权重 · 道馆 / 补给站闭环 · 精灵数据库 + 个体 ID `PET-xxx-xxxxxx` · 竖屏顶满 · 缩放 12~18 · 刷宠保底 ≥5 只。
 
@@ -161,3 +161,5 @@ python art\verify.py; python art\frames-verify.py
 | 2026-12-23 | **上线矢量地图版**：commit `acb7ea7`（89 文件 / +7213 −747）push 到 `origin/main`，GitHub Pages 生效；线上 = 本地最新版（sha256 零差异）。内含本轮三批：矢量自绘像素地图（OpenFreeMap + 内嵌 MVT 解码）+ 5 城白名单（北京/上海/广州/深圳/合肥）+ 地图宠物 32px + 精灵数据库（物种/个体 ID）+ 规范 v1.2.0 | `curl -I` 200 / `Content-Length` **263,232** / sha256 与本地**完全一致** `fa96b57f…` / `backdrop-filter`=0 / 含 `SPECIES_DB`(4)+`OpenFreeMap`(3)+`decodeVecTile`(3)+`regionAt`(3)+`nextPetUid`(3)；线上**移动视口**（390×844 + is_mobile + has_touch）无头验证 **21 项通过 / 0 失败**（console error 0、pageError 0），含 区域 HUD=北京且无「未开放」、矢量瓦片 15 张全绘制（degraded 0 / renders 27 / fails 0）、16 色盘 262,144 px **越界 0**、attribution 三源齐、竖屏顶满 844==844、200m 内宠 **10 只**（最远 199m）、marker **32px + iconAnchor [16,30]**、idle 20 元素全变化、遭遇 No.003 水泡鱼 28%、攻击 4 帧+受击、投球 1 次成功（0.902 · 摇 3 下）、我的宠物 `No.004 · ID PET-004-MSMNOD` 格式全合规、图鉴 No.001~No.005、`setZoom(12)` 可用且越界 0 | commit **`acb7ea7a23bca1b63f3347617ec8bbc4b7ffa905`**；直连 2 次 `schannel` 握手失败，relay v2（自动选可连通 IP）第 1 次成功，relay 已杀进程并删文件；未测项（非白名单城市线上验证/真机 GPS 触屏/OpenFreeMap 长期限流/音效/长时运行/iOS·微信内置/道馆）见 `art/DEPLOY-VEC-DONE.md` |
 
 | 2026-12-23 | **文档对齐**：PROGRESS.md 顶部快照从 12-21 旧状态（2032 行 / 68 项 / HEAD 20d884a / 线上 POC）重写为现状（3798 行 / 263,232 B / 175 项 / 线上 acb7ea7）；补齐 PROJECT-MAP.md、PI-ROSTER.md、art/HANDOFF-*.md、art/SESSION-CONTEXT.md | 与实测一致（行数/字节/sha256/验收数）；未改代码 | commit `5ea6a32`（amend 后哈希可能变化） |
+| 2026-12-24 | **合肥试点 · 暖色 SNES 地图**（本地未提交）：`CONFIG.STYLE_PILOT={city:'hefei',renderer:'snes'}` 仅合肥命中走 §3.5 暖色渲染器（图集 base64 内嵌 9,260B / 20 tile key + 9 prop key：草地变体、双帧水纹+岸线、四级道路、伪崖壁 3 行、z≥14 props≤80 确定性哈希、暖色降级底、深褐灵域缝），其余 4 城旧暗色路径未动；`index.html` 4,329 行 / 263,232→**300,390 字节**（+37KB）；新增 `art/_ref/verify_hefei_style.py` | `verify_poc.py` **175/175 通过**（北京）；`verify_hefei_style.py` **16/16 通过**：暖色盘 57 色、盘外色 0、画面平均明度 160.1、z12 props 0 / z14 2 / z16 4、同瓦片两次渲染逐像素一致、伪崖壁块 z14=6、**合肥 z14 单瓦片纯绘制中位 114.5ms**（≤130ms 目标，独立复跑 121.9ms）、北京仍 16 色旧渲染、console error 0；截图 `art/style-proposal/hefei-mobile.png`/`hefei-z14.png`/`hefei-z17.png` | **未 commit / 未 push**；备份 `index.html.bak-hefei-style`（263,232B）；构建脚本 `art/style-proposal/_embed_tileset.py` + `_apply_hefei.py`；已知未完成项（像素比例 2× 非 4×、崖壁缺 2px 投影且 z17 城区为 0、props 候选 8×8 块非 4×4）详见 `art/HEFEI-PILOT-DONE.md` |
+| 2026-12-24 | **上线合肥试点版**：commit `19939de`（34 文件 / +6301 −48，连同 `e41e9a3` 文档提交）push 到 `origin/main`，GitHub Pages 生效；线上 = 本地最新版（sha256 零差异）。24 张验收截图 `git restore` 回 HEAD，验收过程产物写入 `.gitignore` 本地保留 | `curl` 200 / `Content-Length` **300,390** / sha256 与本地**完全一致** `12a357d9…` / 含 `STYLE_PILOT`；本地独立验收 175/175 + 16/16；8099 残留 http.server 2 个已清理 | commit **`19939de62319152ad838ac7c18d83af73e828326`**；备份 `index.html.bak-hefei-style`；详见 `art/HEFEI-PILOT-DONE.md` |
