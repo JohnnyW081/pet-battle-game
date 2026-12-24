@@ -1,0 +1,171 @@
+{
+ "url": "http://127.0.0.1:8099/index.html",
+ "checks": {
+  "合肥视口瓦片全部走暖色 SNES 渲染器": {
+   "ok": true,
+   "detail": {
+    "snes": 10,
+    "total": 10,
+    "vec": 10
+   }
+  },
+  "暖色盘就位（≥40 色，运行期从图集提取）": {
+   "ok": true,
+   "detail": {
+    "palCount": 57,
+    "sample": [
+     "#174a5a",
+     "#21697c",
+     "#2e4618",
+     "#2e879a",
+     "#35421f",
+     "#3e4a6e",
+     "#45abb8",
+     "#4a4030"
+    ]
+   }
+  },
+  "暖色盘外颜色为 0（画面像素全部来自图集）": {
+   "ok": true,
+   "detail": 0
+  },
+  "画面确实是暖色（平均明度 ≥ 100，B 通道显著低于 R/G）": {
+   "ok": true,
+   "detail": {
+    "r": 172.5,
+    "g": 166.2,
+    "b": 96,
+    "lum": 160.1
+   }
+  },
+  "视口内 props 存在": {
+   "ok": true,
+   "detail": {
+    "propsTotal": 78
+   }
+  },
+  "z12 不放 props（性能 + 画面密度）": {
+   "ok": true,
+   "detail": {
+    "water": 0,
+    "green": 7,
+    "block": 1,
+    "building": 1,
+    "roads": 55,
+    "props": 0,
+    "wallBlocks": 1,
+    "blocks": 64
+   }
+  },
+  "z14 props ≤ 80（简报硬上限）": {
+   "ok": true,
+   "detail": {
+    "water": 1,
+    "green": 29,
+    "block": 6,
+    "building": 6,
+    "roads": 22,
+    "props": 2,
+    "wallBlocks": 6,
+    "blocks": 64
+   }
+  },
+  "z16 props 存在（树/灌木/花落地）": {
+   "ok": true,
+   "detail": {
+    "water": 0,
+    "green": 22,
+    "block": 18,
+    "building": 7,
+    "roads": 17,
+    "props": 4,
+    "wallBlocks": 7,
+    "blocks": 64
+   }
+  },
+  "同一瓦片两次渲染逐像素一致（确定性，无 Math.random）": {
+   "ok": true,
+   "detail": {
+    "z14": true,
+    "z16": true
+   }
+  },
+  "伪崖壁已生成（台地底边岩层块 > 0）": {
+   "ok": true,
+   "detail": {
+    "z14": 6,
+    "z17": 0
+   }
+  },
+  "合肥 z14 单瓦片纯绘制中位数 ≤ 130ms（简报目标）": {
+   "ok": true,
+   "detail": {
+    "med": 115.1,
+    "min": 110.3,
+    "max": 228.4,
+    "all": [
+     110.3,
+     113,
+     114.5,
+     115.1,
+     122.5,
+     135.1,
+     228.4
+    ]
+   }
+  },
+  "北京不走暖色渲染器（无 __snes 瓦片）": {
+   "ok": true,
+   "detail": {
+    "palSize": 16,
+    "tiles": 12,
+    "snes": 0,
+    "vec": 12,
+    "sampled": 112356,
+    "offPalette": 0
+   }
+  },
+  "北京仍是旧 16 色矢量盘": {
+   "ok": true,
+   "detail": 16
+  },
+  "北京画面 0 越界色（旧渲染器不受影响）": {
+   "ok": true,
+   "detail": {
+    "palSize": 16,
+    "tiles": 12,
+    "snes": 0,
+    "vec": 12,
+    "sampled": 112356,
+    "offPalette": 0
+   }
+  },
+  "console error 0": {
+   "ok": true,
+   "detail": []
+  },
+  "pageError 0": {
+   "ok": true,
+   "detail": []
+  }
+ },
+ "console": [
+  "[warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+ ],
+ "pageErrors": [],
+ "perf": {
+  "med": 115.1,
+  "min": 110.3,
+  "max": 228.4,
+  "all": [
+   110.3,
+   113,
+   114.5,
+   115.1,
+   122.5,
+   135.1,
+   228.4
+  ]
+ },
+ "failures": []
+}

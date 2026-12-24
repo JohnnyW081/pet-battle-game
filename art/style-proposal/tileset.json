@@ -1,0 +1,392 @@
+{
+ "tileSize": 16,
+ "columns": 8,
+ "rows": 3,
+ "tiles": {
+  "GRASS_A": {
+   "x": 0,
+   "y": 0
+  },
+  "GRASS_B": {
+   "x": 1,
+   "y": 0
+  },
+  "GRASS_C": {
+   "x": 2,
+   "y": 0
+  },
+  "GRASS_D": {
+   "x": 3,
+   "y": 0
+  },
+  "WATER_A": {
+   "x": 4,
+   "y": 0
+  },
+  "WATER_B": {
+   "x": 5,
+   "y": 0
+  },
+  "SHORE_DEEP": {
+   "x": 6,
+   "y": 0
+  },
+  "SHORE_SAND": {
+   "x": 7,
+   "y": 0
+  },
+  "ROAD_DIRT": {
+   "x": 0,
+   "y": 1
+  },
+  "ROAD_STONE": {
+   "x": 1,
+   "y": 1
+  },
+  "ROAD_SMALL": {
+   "x": 2,
+   "y": 1
+  },
+  "PATH_DIRT": {
+   "x": 3,
+   "y": 1
+  },
+  "WALL_TOP": {
+   "x": 4,
+   "y": 1
+  },
+  "WALL_ROW_A": {
+   "x": 5,
+   "y": 1
+  },
+  "WALL_ROW_B": {
+   "x": 6,
+   "y": 1
+  },
+  "WALL_EDGE": {
+   "x": 7,
+   "y": 1
+  },
+  "WOOD_FLOOR": {
+   "x": 0,
+   "y": 2
+  },
+  "FARM": {
+   "x": 1,
+   "y": 2
+  },
+  "PAVE": {
+   "x": 2,
+   "y": 2
+  },
+  "BARE": {
+   "x": 3,
+   "y": 2
+  }
+ },
+ "anims": {
+  "WATER": [
+   "WATER_A",
+   "WATER_B"
+  ]
+ },
+ "classes": {
+  "GRASS_A": "grass",
+  "GRASS_B": "grass",
+  "GRASS_C": "grass",
+  "GRASS_D": "grass",
+  "WATER_A": "water",
+  "WATER_B": "water",
+  "SHORE_DEEP": "water",
+  "SHORE_SAND": "sand",
+  "ROAD_DIRT": "sand",
+  "ROAD_STONE": "stone",
+  "ROAD_SMALL": "sand",
+  "PATH_DIRT": "sand",
+  "WALL_TOP": "wall",
+  "WALL_ROW_A": "wall",
+  "WALL_ROW_B": "wall",
+  "WALL_EDGE": "wall",
+  "WOOD_FLOOR": "wood",
+  "FARM": "farm",
+  "PAVE": "stone",
+  "BARE": "sand"
+ },
+ "palettes": {
+  "grass": {
+   "base": "#DCDF5C",
+   "l": "#C6D046",
+   "m": "#A8C03C",
+   "d": "#88A536",
+   "xd": "#62802C",
+   "f_cream": "#FFF6C8",
+   "f_yellow": "#F7D050",
+   "f_orange": "#EE8C3C",
+   "stem": "#4C7A24"
+  },
+  "water": {
+   "dp": "#174A5A",
+   "d": "#21697C",
+   "m": "#2E879A",
+   "l": "#45ABB8",
+   "hi": "#9ADDDE"
+  },
+  "sand": {
+   "hi": "#E4C886",
+   "l": "#CDAB6C",
+   "m": "#B08C52",
+   "d": "#8A6C3C"
+  },
+  "stone": {
+   "hi": "#DCD2BB",
+   "l": "#B8AD92",
+   "m": "#948870",
+   "d": "#6F6450",
+   "xd": "#4A4033"
+  },
+  "wall": {
+   "hi": "#D9CEB6",
+   "l": "#B7AB8C",
+   "m": "#95886A",
+   "d": "#6F6449",
+   "xd": "#4A4030",
+   "moss": "#35421F"
+  },
+  "wood": {
+   "hi": "#C89A5E",
+   "l": "#A8763F",
+   "m": "#7E5530",
+   "d": "#5C3A1F"
+  },
+  "farm": {
+   "hi": "#C8A85C",
+   "l": "#9C7A42",
+   "m": "#7A5C2E",
+   "crop": "#6E9E38",
+   "crop_d": "#4C7A24"
+  },
+  "foliage": {
+   "g_hi": "#ECE362",
+   "g_l": "#C8D145",
+   "g_m": "#96B238",
+   "g_d": "#557C2A",
+   "g_o": "#2E4618",
+   "a_hi": "#F7B044",
+   "a_l": "#E0882E",
+   "a_m": "#B4601E",
+   "a_d": "#743C14",
+   "a_o": "#46240C",
+   "trunk": "#7E5530",
+   "trunk_d": "#5C3A1F"
+  },
+  "rock": {
+   "hi": "#C9BFA8",
+   "l": "#A89C82",
+   "m": "#857A62",
+   "d": "#5E5540"
+  },
+  "flower": {
+   "cream": "#FFF6C8",
+   "yellow": "#F7D050",
+   "orange": "#EE8C3C",
+   "pink": "#E86A7A",
+   "stem": "#4C7A24"
+  },
+  "house": {
+   "roof": "#C96F4A",
+   "roof_d": "#9C4E30",
+   "wall": "#F0E4C8",
+   "wall_d": "#CBB894",
+   "wood": "#6B4A2E",
+   "win": "#3E4A6E",
+   "win_l": "#FFF6D8",
+   "base": "#8A6C3C"
+  }
+ },
+ "propsClasses": {
+  "TREE_GREEN": "foliage",
+  "TREE_AUTUMN": "foliage",
+  "TREE_MIX": "foliage",
+  "TREE_SMALL": "foliage",
+  "BUSH": "foliage",
+  "ROCK": "rock",
+  "FLOWER": "flower",
+  "HOUSE_S": "house",
+  "HOUSE_L": "house"
+ },
+ "propsPalettes": {
+  "grass": {
+   "base": "#DCDF5C",
+   "l": "#C6D046",
+   "m": "#A8C03C",
+   "d": "#88A536",
+   "xd": "#62802C",
+   "f_cream": "#FFF6C8",
+   "f_yellow": "#F7D050",
+   "f_orange": "#EE8C3C",
+   "stem": "#4C7A24"
+  },
+  "water": {
+   "dp": "#174A5A",
+   "d": "#21697C",
+   "m": "#2E879A",
+   "l": "#45ABB8",
+   "hi": "#9ADDDE"
+  },
+  "sand": {
+   "hi": "#E4C886",
+   "l": "#CDAB6C",
+   "m": "#B08C52",
+   "d": "#8A6C3C"
+  },
+  "stone": {
+   "hi": "#DCD2BB",
+   "l": "#B8AD92",
+   "m": "#948870",
+   "d": "#6F6450",
+   "xd": "#4A4033"
+  },
+  "wall": {
+   "hi": "#D9CEB6",
+   "l": "#B7AB8C",
+   "m": "#95886A",
+   "d": "#6F6449",
+   "xd": "#4A4030",
+   "moss": "#35421F"
+  },
+  "wood": {
+   "hi": "#C89A5E",
+   "l": "#A8763F",
+   "m": "#7E5530",
+   "d": "#5C3A1F"
+  },
+  "farm": {
+   "hi": "#C8A85C",
+   "l": "#9C7A42",
+   "m": "#7A5C2E",
+   "crop": "#6E9E38",
+   "crop_d": "#4C7A24"
+  },
+  "foliage": {
+   "g_hi": "#ECE362",
+   "g_l": "#C8D145",
+   "g_m": "#96B238",
+   "g_d": "#557C2A",
+   "g_o": "#2E4618",
+   "a_hi": "#F7B044",
+   "a_l": "#E0882E",
+   "a_m": "#B4601E",
+   "a_d": "#743C14",
+   "a_o": "#46240C",
+   "trunk": "#7E5530",
+   "trunk_d": "#5C3A1F"
+  },
+  "rock": {
+   "hi": "#C9BFA8",
+   "l": "#A89C82",
+   "m": "#857A62",
+   "d": "#5E5540"
+  },
+  "flower": {
+   "cream": "#FFF6C8",
+   "yellow": "#F7D050",
+   "orange": "#EE8C3C",
+   "pink": "#E86A7A",
+   "stem": "#4C7A24"
+  },
+  "house": {
+   "roof": "#C96F4A",
+   "roof_d": "#9C4E30",
+   "wall": "#F0E4C8",
+   "wall_d": "#CBB894",
+   "wood": "#6B4A2E",
+   "win": "#3E4A6E",
+   "win_l": "#FFF6D8",
+   "base": "#8A6C3C"
+  }
+ },
+ "seamless": {
+  "GRASS_A": {
+   "h": true,
+   "v": true
+  },
+  "GRASS_B": {
+   "h": true,
+   "v": true
+  },
+  "GRASS_C": {
+   "h": true,
+   "v": true
+  },
+  "GRASS_D": {
+   "h": true,
+   "v": true
+  },
+  "WATER_A": {
+   "h": true,
+   "v": true
+  },
+  "WATER_B": {
+   "h": true,
+   "v": true
+  },
+  "SHORE_DEEP": {
+   "h": true,
+   "v": false
+  },
+  "SHORE_SAND": {
+   "h": true,
+   "v": false
+  },
+  "ROAD_DIRT": {
+   "h": true,
+   "v": true
+  },
+  "ROAD_STONE": {
+   "h": true,
+   "v": true
+  },
+  "ROAD_SMALL": {
+   "h": true,
+   "v": true
+  },
+  "PATH_DIRT": {
+   "h": true,
+   "v": true
+  },
+  "WALL_TOP": {
+   "h": true,
+   "v": true
+  },
+  "WALL_ROW_A": {
+   "h": true,
+   "v": true
+  },
+  "WALL_ROW_B": {
+   "h": true,
+   "v": true
+  },
+  "WALL_EDGE": {
+   "h": true,
+   "v": false
+  },
+  "WOOD_FLOOR": {
+   "h": true,
+   "v": true
+  },
+  "FARM": {
+   "h": true,
+   "v": true
+  },
+  "PAVE": {
+   "h": true,
+   "v": true
+  },
+  "BARE": {
+   "h": true,
+   "v": true
+  }
+ },
+ "scale": 4,
+ "note": "合肥试点最小暖色 tileset；16×16 逻辑 → 4× = 64px 画在 256px 瓦片（沿用 PIXEL_BLOCK:4）"
+}

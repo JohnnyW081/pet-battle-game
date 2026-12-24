@@ -9,3 +9,28 @@
 ⚠️ 遗留3：SPD 实测结论建议改规范：alpha 分档（角色 0/255、特效允许半透明）、瓦片/UI 允许纯黑描边、每类资产独立小调色板——未落规范文件。
 注意：改动前先备份（`sprites.json.bak-frames` 已存）；校验跑 `python art/verify.py` + `python art/frames-verify.py`；PowerShell/GBK 输出会乱码，用 `PYTHONIOENCODING=utf-8`。
 下一步优先级：1) 同步 index.html SPRITE_DATA → 2) 接入多帧动画 → 3) 按 SPD 结论修订 pixel-art-skill.md 第 1/2 节。
+
+---
+
+## 合肥试点（HEFEI-PILOT · 暖色 SNES 风最小图集）
+
+**状态：已交付 + 已自检通过（2026-12-24，ART 侧完工；MAP 接入另由 MAPworker 负责）**
+
+产出（全部在 `art/style-proposal/`，未动 `index.html`、未 commit/push）：
+
+| 文件 | 状态 |
+|---|---|
+| `tileset.png` | ✅ 128×48 RGBA（8 列 × 3 行，每 tile 16×16，alpha 仅 0/255） |
+| `tileset.json` | ✅ tileSize 16 / scale 4 / 20 个 tile / anims `WATER=[WATER_A,WATER_B]` + classes/palettes/seamless |
+| `props.png` | ✅ 96×96 RGBA 透明底 |
+| `props.json` | ✅ 9 个 prop（顶层只放 prop 条目，元数据在 tileset.json 的 `propsClasses`/`propsPalettes`） |
+| `gen_tileset.py` | ✅ 幂等生成（实测重跑四个产物 md5 全一致） |
+| `tileset-verify.py` | ✅ 自检脚本 |
+
+- KEY 齐全：必需 20 tile（GRASS_A~D / WATER_A,B / SHORE_DEEP,SAND / ROAD_DIRT,STONE,SMALL / PATH_DIRT / WALL_TOP,ROW_A,ROW_B,EDGE / WOOD_FLOOR / FARM / PAVE / BARE）+ 必需 6 prop（TREE_GREEN/AUTUMN/MIX / BUSH / ROCK / FLOWER）**全部无缺**；可选加分 3 个（TREE_SMALL / HOUSE_S / HOUSE_L）也已提供。
+- 自检结果：`python art/style-proposal/tileset-verify.py` → **14/14 OK**（json 结构 / KEY 齐全 / 16×16 且在界内 / alpha∈{0,255} / 无纯黑 / 每类 ≤16 色 / 无缝平铺 / prop anchor 合法 / props.json 顶层纯净）。色数：farm=5 grass=9 sand=11 stone=4 wall=6 water=5 wood=4；props：flower=3 foliage=11 house=8 rock=4。
+- 契约修复：早期 `props.json` 顶层混了 `classes`/`palettes` → MAP 的 `_embed_tileset.py` EXIT=1；已迁到 `tileset.json`，verify 加第 14 项专治。修复后 `_embed_tileset.py` EXIT=0（20 tile / 9 prop / 9,260 字节 base64）。
+- 文档：`art/style-proposal/STYLE-PROPOSAL.md` 已加 §10「合肥试点最小图集」（文件清单 / KEY 列表 / 色盘 / 接入要点 / 自检结果）。
+- 独立复核（本次 ART 会话，除脚本外自己又核了一遍）：PNG 实际尺寸与列行数匹配、tile 无越界、props 全部在图像界内且字段完整、alpha 集合 = {0,255}、重跑 `gen_tileset.py` 后四个文件与重跑前 **逐字节相同**。
+- 本轮未做（等 MAP 试点跑通再定）：地表过渡 tile（47-tile blob）、崖壁转角/四方向、更多房屋/道路变体、夜间/雨天调色。
+- MAP 侧参考：`art/style-proposal/_selftest/hefei-verify.log` 记录 16/16 PASS（含 z14 中位 114.5ms ≤ 130ms、props z12=0 / z14≤80、两次渲染逐像素一致、北京仍走旧渲染）——该结果由 MAPworker 产出，ART 未重跑 Playwright。

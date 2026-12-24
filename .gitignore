@@ -1,3 +1,14 @@
 # 改动备份 / 临时产物
 index.html.bak-*
 __pycache__/
+
+# 风格提案过程产物（本地保留，不入库）
+art/style-proposal/_selftest/
+art/style-proposal/_apply.log
+art/style-proposal/_apply_hefei.py
+art/style-proposal/_embed_out.js
+art/style-proposal/_embed_report.txt
+art/style-proposal/_probe_render.json
+art/style-proposal/_probe_render.py
+art/style-proposal/_probe_tile.py
+art/style-proposal/_snes_section.js

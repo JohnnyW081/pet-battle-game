@@ -576,6 +576,11 @@ if (!window.L) {
       { id: 'hefei',     name: '合肥', lat: 31.8206, lng: 117.2272, radiusKm: 35 }
     ],
 
+    /* ---------- 视觉风格试点（art/HEFEI-PILOT-BRIEF.md）----------
+       只让 city 命中的区域走暖色 SNES 渲染器（§3.5）；其它城市完全走旧暗色路径。
+       renderer: '' 即整体回退旧风格（一个字符就能关掉试点）。 */
+    STYLE_PILOT: { city: 'hefei', name: '合肥', renderer: 'snes' },
+
     STORAGE_KEY: 'pixel_pet_state_v3',
     OLD_DEX_KEY: 'pixel_pet_dex_v1',
     OLD_STATE_KEY: 'pixel_pet_state_v2',
@@ -1275,24 +1280,29 @@ if (!window.L) {
       const ctx = tile.getContext('2d');
       ctx.imageSmoothingEnabled = false;
       tile.__vec = true;
-      const key = coords.z + '/' + coords.x + '/' + coords.y;
+      const snes = snesTileOn(coords);
+      const key = (snes ? 'snes:' : 'vec:') + coords.z + '/' + coords.x + '/' + coords.y;
       const cached = VEC.tileCache.get(key);
       if (cached) {
         /* done() 必须异步：Leaflet 在 createTile 返回后才注册 tile */
         VEC.tileCache.delete(key); VEC.tileCache.set(key, cached);
+        if (cached.__snes) tile.__snes = true;
         setTimeout(function () { ctx.drawImage(cached, 0, 0); done(null, tile); }, 0);
         return tile;
       }
-      paintDegradedTile(ctx, coords);        // 先给降级底，不白屏
+      if (snes) paintSnesDegraded(ctx, coords);   // 先给降级底，不白屏
+      else paintDegradedTile(ctx, coords);
       const dz = Math.min(coords.z, CONFIG.TILE.maxDataZoom);
       const scale = Math.pow(2, coords.z - dz);
       const dx = Math.floor(coords.x / scale), dy = Math.floor(coords.y / scale);
       const t0 = Date.now();
+      const drawTile = function (useSnes) {
       loadVecTile(dz, dx, dy).then(function (layers) {
         let out = null;
         if (layers) {
           try {
-            out = renderVecTile(layers, coords, dz, dx, dy);
+            out = useSnes ? renderSnesTile(layers, coords, dz, dx, dy)
+                          : renderVecTile(layers, coords, dz, dx, dy);
           } catch (e) {
             console.info('[vec] 绘制失败：' + (e && e.message));
           }
@@ -1300,6 +1310,7 @@ if (!window.L) {
         if (out) {
           vecCachePut(VEC.tileCache, key, out, VEC_TILE_CACHE_MAX);
           ctx.drawImage(out, 0, 0);
+          if (out.__snes) { tile.__snes = true; tile.__stats = out.__stats; }
           VEC.stats.renders++;
         } else {
           VEC.stats.degraded++;
@@ -1310,9 +1321,522 @@ if (!window.L) {
         VEC.stats.degraded++;
         done(null, tile);
       });
+      };
+      if (snes) snesLoadImages().then(function (ok) { drawTile(!!ok); });
+      else drawTile(false);
       return tile;
     }
   });
+
+/* ===== 暖色 SNES 图集（合肥试点）· 由 art/style-proposal/_embed_tileset.py 生成，勿手改 ===== */
+const SNES_TILESET_PNG = 'data:image/png;base64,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';
+const SNES_TILESET_META = {"tileSize":16,"columns":8,"rows":3,"tiles":{"GRASS_A":{"x":0,"y":0},"GRASS_B":{"x":1,"y":0},"GRASS_C":{"x":2,"y":0},"GRASS_D":{"x":3,"y":0},"WATER_A":{"x":4,"y":0},"WATER_B":{"x":5,"y":0},"SHORE_DEEP":{"x":6,"y":0},"SHORE_SAND":{"x":7,"y":0},"ROAD_DIRT":{"x":0,"y":1},"ROAD_STONE":{"x":1,"y":1},"ROAD_SMALL":{"x":2,"y":1},"PATH_DIRT":{"x":3,"y":1},"WALL_TOP":{"x":4,"y":1},"WALL_ROW_A":{"x":5,"y":1},"WALL_ROW_B":{"x":6,"y":1},"WALL_EDGE":{"x":7,"y":1},"WOOD_FLOOR":{"x":0,"y":2},"FARM":{"x":1,"y":2},"PAVE":{"x":2,"y":2},"BARE":{"x":3,"y":2}},"anims":{"WATER":["WATER_A","WATER_B"]},"classes":{"GRASS_A":"grass","GRASS_B":"grass","GRASS_C":"grass","GRASS_D":"grass","WATER_A":"water","WATER_B":"water","SHORE_DEEP":"water","SHORE_SAND":"sand","ROAD_DIRT":"sand","ROAD_STONE":"stone","ROAD_SMALL":"sand","PATH_DIRT":"sand","WALL_TOP":"wall","WALL_ROW_A":"wall","WALL_ROW_B":"wall","WALL_EDGE":"wall","WOOD_FLOOR":"wood","FARM":"farm","PAVE":"stone","BARE":"sand"},"palettes":{"grass":{"base":"#DCDF5C","l":"#C6D046","m":"#A8C03C","d":"#88A536","xd":"#62802C","f_cream":"#FFF6C8","f_yellow":"#F7D050","f_orange":"#EE8C3C","stem":"#4C7A24"},"water":{"dp":"#174A5A","d":"#21697C","m":"#2E879A","l":"#45ABB8","hi":"#9ADDDE"},"sand":{"hi":"#E4C886","l":"#CDAB6C","m":"#B08C52","d":"#8A6C3C"},"stone":{"hi":"#DCD2BB","l":"#B8AD92","m":"#948870","d":"#6F6450","xd":"#4A4033"},"wall":{"hi":"#D9CEB6","l":"#B7AB8C","m":"#95886A","d":"#6F6449","xd":"#4A4030","moss":"#35421F"},"wood":{"hi":"#C89A5E","l":"#A8763F","m":"#7E5530","d":"#5C3A1F"},"farm":{"hi":"#C8A85C","l":"#9C7A42","m":"#7A5C2E","crop":"#6E9E38","crop_d":"#4C7A24"},"foliage":{"g_hi":"#ECE362","g_l":"#C8D145","g_m":"#96B238","g_d":"#557C2A","g_o":"#2E4618","a_hi":"#F7B044","a_l":"#E0882E","a_m":"#B4601E","a_d":"#743C14","a_o":"#46240C","trunk":"#7E5530","trunk_d":"#5C3A1F"},"rock":{"hi":"#C9BFA8","l":"#A89C82","m":"#857A62","d":"#5E5540"},"flower":{"cream":"#FFF6C8","yellow":"#F7D050","orange":"#EE8C3C","pink":"#E86A7A","stem":"#4C7A24"},"house":{"roof":"#C96F4A","roof_d":"#9C4E30","wall":"#F0E4C8","wall_d":"#CBB894","wood":"#6B4A2E","win":"#3E4A6E","win_l":"#FFF6D8","base":"#8A6C3C"}},"propsClasses":{"TREE_GREEN":"foliage","TREE_AUTUMN":"foliage","TREE_MIX":"foliage","TREE_SMALL":"foliage","BUSH":"foliage","ROCK":"rock","FLOWER":"flower","HOUSE_S":"house","HOUSE_L":"house"},"propsPalettes":{"grass":{"base":"#DCDF5C","l":"#C6D046","m":"#A8C03C","d":"#88A536","xd":"#62802C","f_cream":"#FFF6C8","f_yellow":"#F7D050","f_orange":"#EE8C3C","stem":"#4C7A24"},"water":{"dp":"#174A5A","d":"#21697C","m":"#2E879A","l":"#45ABB8","hi":"#9ADDDE"},"sand":{"hi":"#E4C886","l":"#CDAB6C","m":"#B08C52","d":"#8A6C3C"},"stone":{"hi":"#DCD2BB","l":"#B8AD92","m":"#948870","d":"#6F6450","xd":"#4A4033"},"wall":{"hi":"#D9CEB6","l":"#B7AB8C","m":"#95886A","d":"#6F6449","xd":"#4A4030","moss":"#35421F"},"wood":{"hi":"#C89A5E","l":"#A8763F","m":"#7E5530","d":"#5C3A1F"},"farm":{"hi":"#C8A85C","l":"#9C7A42","m":"#7A5C2E","crop":"#6E9E38","crop_d":"#4C7A24"},"foliage":{"g_hi":"#ECE362","g_l":"#C8D145","g_m":"#96B238","g_d":"#557C2A","g_o":"#2E4618","a_hi":"#F7B044","a_l":"#E0882E","a_m":"#B4601E","a_d":"#743C14","a_o":"#46240C","trunk":"#7E5530","trunk_d":"#5C3A1F"},"rock":{"hi":"#C9BFA8","l":"#A89C82","m":"#857A62","d":"#5E5540"},"flower":{"cream":"#FFF6C8","yellow":"#F7D050","orange":"#EE8C3C","pink":"#E86A7A","stem":"#4C7A24"},"house":{"roof":"#C96F4A","roof_d":"#9C4E30","wall":"#F0E4C8","wall_d":"#CBB894","wood":"#6B4A2E","win":"#3E4A6E","win_l":"#FFF6D8","base":"#8A6C3C"}},"seamless":{"GRASS_A":{"h":true,"v":true},"GRASS_B":{"h":true,"v":true},"GRASS_C":{"h":true,"v":true},"GRASS_D":{"h":true,"v":true},"WATER_A":{"h":true,"v":true},"WATER_B":{"h":true,"v":true},"SHORE_DEEP":{"h":true,"v":false},"SHORE_SAND":{"h":true,"v":false},"ROAD_DIRT":{"h":true,"v":true},"ROAD_STONE":{"h":true,"v":true},"ROAD_SMALL":{"h":true,"v":true},"PATH_DIRT":{"h":true,"v":true},"WALL_TOP":{"h":true,"v":true},"WALL_ROW_A":{"h":true,"v":true},"WALL_ROW_B":{"h":true,"v":true},"WALL_EDGE":{"h":true,"v":false},"WOOD_FLOOR":{"h":true,"v":true},"FARM":{"h":true,"v":true},"PAVE":{"h":true,"v":true},"BARE":{"h":true,"v":true}},"scale":4,"note":"合肥试点最小暖色 tileset；16×16 逻辑 → 4× = 64px 画在 256px 瓦片（沿用 PIXEL_BLOCK:4）"};
+const SNES_PROPS_PNG = 'data:image/png;base64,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';
+const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40]},"TREE_AUTUMN":{"x":31,"y":0,"w":30,"h":40,"anchor":[15,40]},"TREE_MIX":{"x":62,"y":0,"w":30,"h":40,"anchor":[15,40]},"TREE_SMALL":{"x":0,"y":41,"w":20,"h":26,"anchor":[10,26]},"BUSH":{"x":21,"y":41,"w":20,"h":16,"anchor":[10,16]},"ROCK":{"x":42,"y":41,"w":14,"h":12,"anchor":[7,12]},"FLOWER":{"x":57,"y":41,"w":10,"h":10,"anchor":[5,10]},"HOUSE_S":{"x":68,"y":41,"w":24,"h":20,"anchor":[12,20]},"HOUSE_L":{"x":0,"y":68,"w":32,"h":28,"anchor":[16,28]}};
+
+  /* ======================================================================
+     3.5 暖色 SNES 渲染器（合肥试点 · CONFIG.STYLE_PILOT）
+         —— 只有试点城市走这条路径；其余城市继续走 §3.2 暗色渲染器（旧逻辑未改）
+         —— 管线：art 像素 tile-id 网格 → 8×8 块归属 → 查表 drawImage（不再逐像素限色）
+         —— 数据/解码/LRU/fetch 重试/降级/Leaflet 层完全复用 §3.3~§3.4
+         —— 图集与元数据由 art/style-proposal/_embed_tileset.py 生成，勿手改
+     ====================================================================== */
+  const SNES_TILE = 16;                       // 图集单块 art 像素
+  const SNES_SCALE = 2;                       // 1 art 像素 = 2 屏幕像素（256 = 128 × 2）
+  const SNES_N = 256 / SNES_SCALE;            // 128：每张地图瓦片的 art 像素数
+  const SNES_BLOCKS = SNES_N / SNES_TILE;     // 8：每张地图瓦片 8×8 个 art tile
+  const SNES_MAX_PROPS = 80;                  // 每瓦片 prop 上限（简报硬约束）
+
+  const SNES_IDS = ['GRASS_A', 'GRASS_B', 'GRASS_C', 'GRASS_D', 'WOOD_FLOOR', 'FARM', 'PAVE', 'BARE',
+                    'WATER_A', 'WATER_B', 'SHORE_DEEP', 'SHORE_SAND',
+                    'ROAD_DIRT', 'ROAD_STONE', 'ROAD_SMALL', 'PATH_DIRT',
+                    'WALL_TOP', 'WALL_ROW_A', 'WALL_ROW_B', 'WALL_EDGE'];
+  const SNES_ID = {};
+  SNES_IDS.forEach(function (k, i) { SNES_ID[k] = i; });
+  /* 块归属权重 = 占比 × 1000 + prio（高者胜）——道路/水优先于草地，桥自然压水 */
+  const SNES_PRIO = SNES_IDS.map(function () { return 0; });
+  (function () {
+    const P = {
+      GRASS_A: 20, GRASS_B: 20, GRASS_C: 20, GRASS_D: 20, WOOD_FLOOR: 40, FARM: 38,
+      PAVE: 60, BARE: 55, WATER_A: 90, WATER_B: 90, SHORE_DEEP: 89, SHORE_SAND: 88,
+      ROAD_DIRT: 80, ROAD_STONE: 79, ROAD_SMALL: 78, PATH_DIRT: 75,
+      WALL_TOP: 10, WALL_ROW_A: 10, WALL_ROW_B: 10, WALL_EDGE: 10
+    };
+    for (const k in P) SNES_PRIO[SNES_ID[k]] = P[k];
+  })();
+  /* 台地（可长树 / 可画崖）的地表 */
+  const SNES_GREEN = SNES_IDS.map(function () { return false; });
+  ['GRASS_A', 'GRASS_B', 'GRASS_C', 'GRASS_D', 'WOOD_FLOOR', 'FARM'].forEach(function (k) {
+    SNES_GREEN[SNES_ID[k]] = true;
+  });
+  const SNES_PAVE_USE = {
+    commercial: 1, retail: 1, industrial: 1, railway: 1, cemetery: 1,
+    school: 1, university: 1, hospital: 1, pitch: 1, stadium: 1, parking: 1, garage: 1,
+    military: 1, bus_station: 1, college: 1, kindergarten: 1, construction: 1
+  };
+  /* residential 不铺铺装：整片住宅区铺满灰石会变成「全屏石板」，改成草地院落 +
+     房屋 prop（参考图的村镇质感）。pilot 风格化取舍，记录在 HEFEI-PILOT-DONE.md */
+  const SNES_MEADOW_USE = { residential: 1 };
+
+  /* 透明 tile 的垫底层（WALL_EDGE 实测 160/256 像素 alpha=0，是叠在岩纹上的深缝） */
+  const SNES_UNDER = {};
+  SNES_UNDER[SNES_ID.WALL_EDGE] = SNES_ID.WALL_ROW_A;
+
+  const SNES = {
+    img: null, propsImg: null, tileset: null, props: null,
+    pal: null, palList: null, loading: null, ready: false,
+    maskCv: null, artCv: null,
+    stats: { tiles: 0, props: 0, wallBlocks: 0, ms: 0, fails: 0 }
+  };
+
+  function snesLoadImages() {
+    if (SNES.loading) return SNES.loading;
+    SNES.tileset = SNES_TILESET_META;
+    SNES.props = SNES_PROPS_META;
+    const load = function (src) {
+      return new Promise(function (res, rej) {
+        const im = new Image();
+        im.onload = function () { res(im); };
+        im.onerror = function () { rej(new Error('snes image load failed')); };
+        im.src = src;
+      });
+    };
+    SNES.loading = Promise.all([load(SNES_TILESET_PNG), load(SNES_PROPS_PNG)]).then(function (arr) {
+      SNES.img = arr[0];
+      SNES.propsImg = arr[1];
+      snesBuildPalette();
+      SNES.ready = true;
+      return true;
+    }).catch(function (e) {
+      SNES.stats.fails++;
+      console.info('[snes] 图集加载失败：' + (e && e.message));
+      return false;
+    });
+    return SNES.loading;
+  }
+
+  /* 暖色盘 = 图集 + props 图集里真实出现过的颜色（保证画面 0 越界色） */
+  function snesBuildPalette() {
+    const pal = {};
+    const add = function (img) {
+      const cv = document.createElement('canvas');
+      cv.width = img.width; cv.height = img.height;
+      const c = cv.getContext('2d');
+      c.drawImage(img, 0, 0);
+      const d = c.getImageData(0, 0, cv.width, cv.height).data;
+      for (let i = 0; i < d.length; i += 4) {
+        if (d[i + 3] === 0) continue;
+        const h = '#' + ('0' + d[i].toString(16)).slice(-2) +
+          ('0' + d[i + 1].toString(16)).slice(-2) + ('0' + d[i + 2].toString(16)).slice(-2);
+        pal[h] = 1;
+      }
+    };
+    add(SNES.img);
+    add(SNES.propsImg);
+    const list = Object.keys(pal).sort();
+    SNES.palList = list;
+    SNES.pal = {};
+    list.forEach(function (h, i) {
+      SNES.pal['C' + (i < 10 ? '0' + i : i)] = h;
+    });
+  }
+
+  function snesMaskCanvas() {
+    if (!SNES.maskCv) {
+      const cv = document.createElement('canvas');
+      cv.width = SNES_N; cv.height = SNES_N;
+      SNES.maskCv = cv;
+    }
+    return SNES.maskCv;
+  }
+
+  /* 把一组要素（多边形 t=3 / 折线 t=2）栅格化成 N×N 的 0/1 掩码
+     canvas 抗锯齿 → 按 alpha>127 二值化，边缘误差 ≤ 半 art 像素（像素画可接受） */
+  function snesCellMask(mc, k, offX, offY, feats, pred, strokeW) {
+    const c = mc.getContext('2d');
+    const N = SNES_N;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.globalCompositeOperation = 'source-over';
+    c.clearRect(0, 0, N, N);
+    c.fillStyle = '#fff';
+    c.strokeStyle = '#fff';
+    c.lineJoin = 'round';
+    c.lineCap = 'round';
+    c.lineWidth = strokeW || 1;
+    let has = false;
+    c.beginPath();
+    for (let i = 0; i < feats.length; i++) {
+      const f = feats[i];
+      if (strokeW ? f.t !== 2 : f.t !== 3) continue;
+      if (pred && !pred(f.p, f)) continue;
+      for (let ri = 0; ri < f.g.length; ri++) {
+        const ring = f.g[ri];
+        if (ring.length < 2) continue;
+        c.moveTo(ring[0][0] * k - offX, ring[0][1] * k - offY);
+        for (let pi = 1; pi < ring.length; pi++) c.lineTo(ring[pi][0] * k - offX, ring[pi][1] * k - offY);
+        if (!strokeW) c.closePath();
+        has = true;
+      }
+    }
+    if (!has) return null;
+    if (strokeW) c.stroke(); else c.fill();
+    const d = c.getImageData(0, 0, N, N).data;
+    const out = new Uint8Array(N * N);
+    let n = 0;
+    for (let i = 0, p = 3; i < out.length; i++, p += 4) if (d[p] > 127) { out[i] = 1; n++; }
+    return n ? out : null;
+  }
+
+  /* 该瓦片是否属于试点城市（用瓦片中心点判，边界瓦片按整块归属） */
+  function snesTileOn(coords) {
+    const pilot = CONFIG.STYLE_PILOT;
+    if (!pilot || !pilot.renderer) return false;
+    const n = Math.pow(2, coords.z);
+    const lng = (coords.x + 0.5) / n * 360 - 180;
+    const lat = Math.atan(Math.sinh(Math.PI * (1 - 2 * (coords.y + 0.5) / n))) * 180 / Math.PI;
+    const r = regionAt({ lat: lat, lng: lng });
+    return !!r && r.id === pilot.city;
+  }
+
+  /* 视口中心是否在试点城市（灵域黑缝等「整屏」效果用） */
+  function snesViewOn() {
+    const pilot = CONFIG.STYLE_PILOT;
+    if (!pilot || !pilot.renderer || !map) return false;
+    const c = map.getCenter();
+    const r = regionAt({ lat: c.lat, lng: c.lng });
+    return !!r && r.id === pilot.city;
+  }
+
+  /* 暖色降级底（数据拿不到时铺底，不白屏、不报错） */
+  function paintSnesDegraded(ctx, coords) {
+    const S = SNES_SCALE;
+    ctx.fillStyle = '#c6d046';                  // GRASS_C 底色
+    ctx.fillRect(0, 0, 256, 256);
+    ctx.fillStyle = '#62802c';                  // 草簇暗点
+    const n = 256 / S;
+    for (let y = 0; y < n; y += 8) {
+      for (let x = 0; x < n; x += 8) {
+        if ((((x >> 3) + (y >> 3) + (coords.x & 1) + (coords.y & 1)) & 1)) {
+          ctx.fillRect(x * S, y * S, S, S);
+        }
+      }
+    }
+  }
+
+  /* props 摆放：8×8 候选位 + 占用位图 + 确定性哈希（禁 Math.random）
+     —— 房屋优先（building 层 footprint 中心，z≥15），再按块放树/灌木/花/石
+     —— prop 一律夹在瓦片内：Leaflet 每张瓦片是独立 canvas，越界会被硬裁（树被切半） */
+  function snesProps(coords, blocks, NB, TS, layers, bK, bOffX, bOffY) {
+    const out = [];
+    if (coords.z < 14) return out;              // z12~13 不放（性能 + 画面太密）
+    const occ = new Uint8Array(NB * NB);
+    const bigOnly = coords.z <= 15;             // z14~15 只放树/房
+    const putAt = function (key, px, py) {
+      if (out.length >= SNES_MAX_PROPS) return;
+      const d = SNES.props && SNES.props[key];
+      if (!d) return;
+      let x0 = px - d.anchor[0];
+      let y0 = py - d.anchor[1];
+      if (x0 < 0) x0 = 0;
+      else if (x0 + d.w > SNES_N) x0 = SNES_N - d.w;
+      if (y0 < 0) y0 = 0;
+      else if (y0 + d.h > SNES_N) y0 = SNES_N - d.h;
+      const b0x = Math.floor(x0 / TS), b1x = Math.floor((x0 + d.w - 1) / TS);
+      const b0y = Math.floor(y0 / TS), b1y = Math.floor((y0 + d.h - 1) / TS);
+      for (let yy = b0y; yy <= b1y; yy++) {
+        for (let xx = b0x; xx <= b1x; xx++) {
+          if (xx < 0 || yy < 0 || xx >= NB || yy >= NB) continue;
+          if (occ[yy * NB + xx]) return;        // 与已放 prop 重叠 → 放弃
+        }
+      }
+      for (let yy = b0y; yy <= b1y; yy++) {
+        for (let xx = b0x; xx <= b1x; xx++) {
+          if (xx < 0 || yy < 0 || xx >= NB || yy >= NB) continue;
+          occ[yy * NB + xx] = 1;
+        }
+      }
+      out.push({ key: key, x: x0, y: y0, sort: y0 + d.h });
+    };
+    const put = function (key, bx, by) {
+      putAt(key, bx * TS + (TS >> 1), by * TS + TS);
+    };
+    /* 1 房屋：building 层 footprint 中心 */
+    const bF = (layers.building && coords.z >= 15) ? layers.building.feats : null;
+    if (bF) {
+      let houses = 0;
+      for (let i = 0; i < bF.length && houses < 8; i++) {
+        const f = bF[i];
+        if (f.t !== 3) continue;
+        const w = (f.bb[2] - f.bb[0]) * bK, h = (f.bb[3] - f.bb[1]) * bK;
+        if (w < 8 || h < 8 || w > 40 || h > 40) continue;     // 太小/整片街区都不画
+        const cx = (f.bb[0] + f.bb[2]) / 2 * bK - bOffX;
+        const cy = (f.bb[1] + f.bb[3]) / 2 * bK - bOffY;
+        if (cx < 0 || cy < 0 || cx >= SNES_N || cy >= SNES_N) continue;
+        const before = out.length;
+        putAt((w >= 18 || h >= 18) ? 'HOUSE_L' : 'HOUSE_S', cx, cy);
+        if (out.length > before) houses++;
+      }
+    }
+    /* 2 植被/杂物：按块类型 + 确定性哈希 */
+    for (let by = 0; by < NB; by++) {
+      for (let bx = 0; bx < NB; bx++) {
+        const id = blocks[by * NB + bx];
+        const gx = coords.x * NB + bx;
+        const gy = coords.y * NB + by;
+        const r = rand01(gx, gy, 99173) * 100;
+        if (id === SNES_ID.WOOD_FLOOR) {
+          if (r < 80) put(r < 46 ? 'TREE_GREEN' : r < 64 ? 'TREE_AUTUMN' : 'TREE_MIX', bx, by);
+        } else if (SNES_GREEN[id]) {
+          if (r < 10) put('TREE_SMALL', bx, by);
+          else if (!bigOnly && r < 21) put('BUSH', bx, by);
+          else if (!bigOnly && r < 32) put('FLOWER', bx, by);
+          else if (!bigOnly && r < 35) put('ROCK', bx, by);
+        } else if (id === SNES_ID.PAVE) {
+          if (coords.z >= 15 && r < 8) put(r < 3 ? 'HOUSE_L' : 'HOUSE_S', bx, by);
+        } else if (id === SNES_ID.BARE) {
+          if (!bigOnly && r < 9) put('ROCK', bx, by);
+        }
+      }
+    }
+    out.sort(function (a, b) { return a.sort - b.sort; });   // 下方 prop 盖上方 → 前后遮挡
+    return out;
+  }
+
+  function renderSnesTile(layers, coords, dz, dx, dy) {
+    const t0 = Date.now();
+    const N = SNES_N, TS = SNES_TILE, NB = SNES_BLOCKS;
+    const scale = Math.pow(2, coords.z - dz);
+    const offX = (coords.x - dx * scale) * N;
+    const offY = (coords.y - dy * scale) * N;
+    const grid = new Uint8Array(N * N);
+    grid.fill(SNES_ID.GRASS_C);                 // 兜底 = 草地（不是深蓝底）
+    const green = new Uint8Array(N * N);        // 台地掩码
+    const mc = snesMaskCanvas();
+    const featsOf = function (name) { return layers[name] ? layers[name].feats : null; };
+    const kOf = function (name) { return layers[name] ? N * scale / layers[name].extent : 0; };
+    const paint = function (mask, id) {
+      if (!mask) return 0;
+      let n = 0;
+      for (let i = 0; i < N * N; i++) if (mask[i]) { grid[i] = id; n++; }
+      return n;
+    };
+    const orMask = function (dst, src) {
+      if (!src) return;
+      for (let i = 0; i < N * N; i++) if (src[i]) dst[i] = 1;
+    };
+
+    /* 1 地表：landcover（草/林/田）+ landuse（铺装/裸地）；park 层不画（实测是文保/历史区） */
+    const lcF = featsOf('landcover');
+    if (lcF) {
+      const k = kOf('landcover');
+      const mGrass = snesCellMask(mc, k, offX, offY, lcF, function (p) {
+        return String(p.class || '') === 'grass';
+      }, 0);
+      paint(mGrass, SNES_ID.GRASS_C); orMask(green, mGrass);
+      const mWood = snesCellMask(mc, k, offX, offY, lcF, function (p) {
+        return String(p.class || '') === 'wood';
+      }, 0);
+      paint(mWood, SNES_ID.WOOD_FLOOR); orMask(green, mWood);
+      const mFarm = snesCellMask(mc, k, offX, offY, lcF, function (p) {
+        return String(p.class || '') === 'farmland';
+      }, 0);
+      paint(mFarm, SNES_ID.FARM); orMask(green, mFarm);
+    }
+    const luF = featsOf('landuse');
+    if (luF) {
+      const k = kOf('landuse');
+      const mPave = snesCellMask(mc, k, offX, offY, luF, function (p) {
+        return !!SNES_PAVE_USE[String(p.class || '')];
+      }, 0);
+      paint(mPave, SNES_ID.PAVE); orMask(green, mPave);
+      const mMeadow = snesCellMask(mc, k, offX, offY, luF, function (p) {
+        return !!SNES_MEADOW_USE[String(p.class || '')];
+      }, 0);
+      paint(mMeadow, SNES_ID.GRASS_C); orMask(green, mMeadow);
+      const mBare = snesCellMask(mc, k, offX, offY, luF, function (p) {
+        const c = String(p.class || '');
+        return c === 'quarry' || c === 'construction';
+      }, 0);
+      paint(mBare, SNES_ID.BARE);
+    }
+
+    /* 2 水面：双帧交错 → 静态水纹 */
+    let water = null;
+    const waF = featsOf('water');
+    if (waF) {
+      water = snesCellMask(mc, kOf('water'), offX, offY, waF, null, 0);
+      if (water) {
+        for (let y = 0; y < N; y++) {
+          for (let x = 0; x < N; x++) {
+            const i = y * N + x;
+            if (water[i]) grid[i] = (((x >> 2) + (y >> 2)) & 1) ? SNES_ID.WATER_B : SNES_ID.WATER_A;
+          }
+        }
+      }
+    }
+    /* 3 岸线：水内边 SHORE_DEEP / 岸上 SHORE_SAND（表现「水面低于陆地」） */
+    if (water) {
+      const isW = function (x, y) {
+        return (x < 0 || y < 0 || x >= N || y >= N) ? 1 : water[y * N + x];
+      };
+      for (let y = 0; y < N; y++) {
+        for (let x = 0; x < N; x++) {
+          const i = y * N + x;
+          const nl = isW(x - 1, y), nr = isW(x + 1, y), nu = isW(x, y - 1), nd = isW(x, y + 1);
+          if (water[i]) {
+            if (!(nl && nr && nu && nd)) grid[i] = SNES_ID.SHORE_DEEP;
+          } else if (nl || nr || nu || nd) {
+            grid[i] = SNES_ID.SHORE_SAND;
+          }
+        }
+      }
+    }
+    /* 4 河道线（river/stream；drain 不画，避免城市里冒出排水沟水面） */
+    const wwF = featsOf('waterway');
+    if (wwF) {
+      const m = snesCellMask(mc, kOf('waterway'), offX, offY, wwF, function (p) {
+        const c = String(p.class || '');
+        return c === 'river' || c === 'stream';
+      }, Math.max(2, 1.2 * vecZoomFactor(coords.z) * (N / 64)));
+      paint(m, SNES_ID.WATER_A);
+    }
+    /* 5 道路：分级 → 4 种路面 */
+    const trF = featsOf('transportation');
+    if (trF) {
+      const k = kOf('transportation');
+      const minorOn = coords.z >= 14;
+      const order = [
+        ['path', SNES_ID.PATH_DIRT], ['track', SNES_ID.PATH_DIRT], ['rail', SNES_ID.PATH_DIRT],
+        ['service', SNES_ID.ROAD_SMALL], ['minor', SNES_ID.ROAD_SMALL],
+        ['tertiary', SNES_ID.ROAD_STONE], ['secondary', SNES_ID.ROAD_STONE],
+        ['primary', SNES_ID.ROAD_DIRT], ['trunk', SNES_ID.ROAD_DIRT], ['motorway', SNES_ID.ROAD_DIRT]
+      ];
+      for (let i = 0; i < order.length; i++) {
+        const cls = order[i][0];
+        if (!minorOn && (cls === 'path' || cls === 'track' || cls === 'rail' || cls === 'service')) continue;
+        const m = snesCellMask(mc, k, offX, offY, trF, function (p) {
+          return String((p && p.class) || '') === cls;
+        }, Math.max(2, vecRoadWidth(coords.z, cls) * (N / 64)));
+        paint(m, order[i][1]);
+      }
+    }
+
+    /* 6 块归属（8×8）：占比 × 1000 + 优先级 */
+    const blocks = new Uint8Array(NB * NB);
+    for (let by = 0; by < NB; by++) {
+      for (let bx = 0; bx < NB; bx++) {
+        const cnt = {};
+        for (let y = by * TS; y < by * TS + TS; y++) {
+          for (let x = bx * TS; x < bx * TS + TS; x++) {
+            const id = grid[y * N + x];
+            cnt[id] = (cnt[id] || 0) + 1;
+          }
+        }
+        let best = SNES_ID.GRASS_A, bs = -1;
+        for (const ks in cnt) {
+          const id = +ks;
+          const sc = cnt[ks] * 1000 + SNES_PRIO[id];
+          if (sc > bs) { bs = sc; best = id; }
+        }
+        blocks[by * NB + bx] = best;
+      }
+    }
+    /* 6.1 草地变体：以 GRASS_C（底色 #c6d046 最接近参考图）为主，少量 A/B/D 打散纹理 */
+    for (let by = 0; by < NB; by++) {
+      for (let bx = 0; bx < NB; bx++) {
+        const i = by * NB + bx;
+        if (blocks[i] !== SNES_ID.GRASS_C) continue;
+        const r = hash32(coords.x * NB + bx, coords.y * NB + by, 7717) % 100;
+        if (r < 12) blocks[i] = SNES_ID.GRASS_A;
+        else if (r < 24) blocks[i] = SNES_ID.GRASS_B;
+        else if (r < 32) blocks[i] = SNES_ID.GRASS_D;
+      }
+    }
+    /* 6.2 伪崖壁：台地块底边下方 3 行（顶面 → 岩纹 A/B → 深缝），不覆盖水/路/铺装 */
+    let wallBlocks = 0;
+    const canWall = function (id) { return SNES_GREEN[id] || id === SNES_ID.BARE; };
+    for (let by = 0; by < NB; by++) {
+      for (let bx = 0; bx < NB; bx++) {
+        const i = by * NB + bx;
+        if (!SNES_GREEN[blocks[i]]) continue;
+        const below = by + 1 < NB ? blocks[i + NB] : -1;
+        if (below >= 0 && SNES_GREEN[below]) continue;       // 台地内部，不是边
+        const put = function (row, id) {
+          if (row >= NB) return;
+          const j = row * NB + bx;
+          if (!canWall(blocks[j])) return;
+          blocks[j] = id;
+          wallBlocks++;
+        };
+        put(by + 1, SNES_ID.WALL_TOP);
+        put(by + 2, (bx & 1) ? SNES_ID.WALL_ROW_A : SNES_ID.WALL_ROW_B);
+        put(by + 3, SNES_ID.WALL_EDGE);
+      }
+    }
+    /* 7 props */
+    const props = snesProps(coords, blocks, NB, TS, layers,
+                            layers.building ? N * scale / layers.building.extent : 1, offX, offY);
+
+    /* 8 绘制：art canvas（1:1 art 像素）→ 最近邻放大到 256 */
+    if (!SNES.artCv) {
+      const cv = document.createElement('canvas');
+      cv.width = N; cv.height = N;
+      SNES.artCv = cv;
+    }
+    const art = SNES.artCv;
+    const ac = art.getContext('2d');
+    ac.setTransform(1, 0, 0, 1, 0, 0);
+    ac.imageSmoothingEnabled = false;
+    ac.clearRect(0, 0, N, N);
+    ac.fillStyle = '#c6d046';                  // 垫底色（防止任何透明像素露出黑底）
+    ac.fillRect(0, 0, N, N);
+    const T = SNES.tileset ? SNES.tileset.tiles : {};
+    for (let by = 0; by < NB; by++) {
+      for (let bx = 0; bx < NB; bx++) {
+        const id = blocks[by * NB + bx];
+        const u = SNES_UNDER[id];
+        if (u !== undefined) {
+          const tu = T[SNES_IDS[u]];
+          if (tu) ac.drawImage(SNES.img, tu.x * TS, tu.y * TS, TS, TS, bx * TS, by * TS, TS, TS);
+        }
+        const t = T[SNES_IDS[id]];
+        if (!t) continue;
+        ac.drawImage(SNES.img, t.x * TS, t.y * TS, TS, TS, bx * TS, by * TS, TS, TS);
+      }
+    }
+    for (let i = 0; i < props.length; i++) {
+      const pr = props[i];
+      const d = SNES.props[pr.key];
+      ac.drawImage(SNES.propsImg, d.x, d.y, d.w, d.h, pr.x, pr.y, d.w, d.h);
+    }
+    const out = document.createElement('canvas');
+    out.width = 256; out.height = 256;
+    const o = out.getContext('2d');
+    o.imageSmoothingEnabled = false;
+    o.drawImage(art, 0, 0, 256, 256);
+
+    let cw = 0, cg = 0, cp = 0, cr = 0, cb = 0;
+    for (let i = 0; i < blocks.length; i++) {
+      const id = blocks[i];
+      if (id === SNES_ID.WATER_A || id === SNES_ID.WATER_B ||
+          id === SNES_ID.SHORE_DEEP || id === SNES_ID.SHORE_SAND) cw++;
+      else if (SNES_GREEN[id]) cg++;
+      else if (id === SNES_ID.PAVE) cp++;
+      else if (id === SNES_ID.ROAD_DIRT || id === SNES_ID.ROAD_STONE ||
+               id === SNES_ID.ROAD_SMALL || id === SNES_ID.PATH_DIRT) cr++;
+      else if (id >= SNES_ID.WALL_TOP) cb++;
+    }
+    out.__vec = true;                 // 与旧渲染器同标记：verify 的 __vec 覆盖断言继续成立
+    out.__snes = true;
+    out.__stats = { water: cw, green: cg, block: cp, building: cb, roads: cr,
+                    props: props.length, wallBlocks: wallBlocks, blocks: blocks.length };
+    SNES.stats.tiles++;
+    SNES.stats.props += props.length;
+    SNES.stats.wallBlocks += wallBlocks;
+    SNES.stats.ms += Date.now() - t0;
+    return out;
+  }
+
 
   /* ======================================================================
      4. 坐标系：矢量数据是 WGS-84（EPSG:3857），与浏览器 GPS 同系
@@ -2020,7 +2544,8 @@ if (!window.L) {
       /* 黑缝：只在相邻格属性不同的那条边画 2px（不再每格四边描框） */
       const SEAM = 2;
       ctx.globalAlpha = CONFIG.DOMAIN_SEAM_ALPHA;
-      ctx.fillStyle = '#000000';
+      /* 试点城市（暖色风）用深褐缝；其它城市保持纯黑缝 */
+      ctx.fillStyle = snesViewOn() ? '#3a2a18' : '#000000';
       for (const c of domainCells) {
         if (domainElementOf(c.gx + 1, c.gy).id !== c.el.id) ctx.fillRect(c.x + c.w - SEAM, c.y, SEAM, c.h);
         if (domainElementOf(c.gx, c.gy + 1).id !== c.el.id) ctx.fillRect(c.x, c.y + c.h - SEAM, c.w, SEAM);
@@ -3733,6 +4258,12 @@ if (!window.L) {
       CONFIG: CONFIG, state: state, map: () => map,
       /* 矢量自绘地图（MVT 解码 + 像素渲染）*/
       VEC: VEC, VEC_PAL: VEC_PAL, PAL: VEC_RGB, VEC_PAL_LIST: VEC_PAL_LIST,
+      SNES: SNES, SNES_IDS: SNES_IDS, SNES_ID: SNES_ID,
+      SNES_ART: { TILE: SNES_TILE, N: SNES_N, SCALE: SNES_SCALE,
+                  BLOCKS: SNES_BLOCKS, MAX_PROPS: SNES_MAX_PROPS },
+      SNES_PAL: () => SNES.pal, SNES_PAL_LIST: () => SNES.palList,
+      renderSnesTile: renderSnesTile, snesTileOn: snesTileOn,
+      snesLoadImages: snesLoadImages, snesViewOn: snesViewOn,
       decodeVecTile: decodeVecTile, renderVecTile: renderVecTile, loadVecTile: loadVecTile,
       vecSnap: vecSnap, paintDegradedTile: paintDegradedTile, vecTileUrl: vecTileUrl,
       tileCache: () => VEC.tileCache, dataCache: () => VEC.dataCache, TILE_CACHE_MAX: VEC_TILE_CACHE_MAX,
