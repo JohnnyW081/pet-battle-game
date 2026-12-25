@@ -1,0 +1,16 @@
+﻿[PASS] schemaVersion == 1 涓?updatedAt 鍚堟硶  -> {"schemaVersion": 1, "updatedAt": "2026-12-23"}
+[PASS] 鐗╃鎭板ソ 5 鍙? -> {"n": 5}
+[PASS] speciesId 鍞竴  -> ["metal", "wood", "water", "fire", "earth"]
+[PASS] dexNo 鍞竴涓斾负 1..5 杩炵画  -> [1, 2, 3, 4, 5]
+[PASS] code 鍞竴涓斾笌 dexNo 瀵归綈锛圢o.001..锛? -> ["No.001", "No.002", "No.003", "No.004", "No.005"]
+[PASS] 姣忓彧 palette 鎭板ソ 5 鑹蹭笖閮芥槸鍚堟硶 #RRGGBB  -> {"bad": []}
+[PASS] baseStats 鍥涢」鍧囦负姝ｆ暣鏁? -> {"bad": []}
+[PASS] spd 鍦?5 鍙箣闂翠簰寮? -> [8, 11, 10, 14, 5]
+[PASS] 姣忓彧 3 涓簰寮傛嫑寮忎笖閮藉湪鎷涘紡琛ㄩ噷锛?5 涓嫑寮?id锛? -> {"bad": [], "tableSize": 15}
+[PASS] 涓?art/sprites.json 鐨?id / name / palette / anchor 涓€鑷? -> {"diff": []}
+[PASS] 涓?art/frames.json 鐨勭墿绉嶉泦鍚堜竴鑷? -> {"frames": ["earth", "fire", "metal", "water", "wood"], "db": ["earth", "fire", "metal", "water", "wood"]}
+[PASS] 涓?art/frames.json 鐨?anchor 涓€鑷? -> {"diff": []}
+[PASS] index.html 鍐呰仈 SPECIES_DB 涓?species-db.json 娣辩浉绛? -> {"inlineBytes": 1911, "inlineSpecies": 5}
+[PASS] 婧愮爜鍚?PET-<dexNo>-<base36> 涓綋 ID 瑙勫垯
+
+=== SPECIES DB VERIFY: 14/14 PASS ===

@@ -1,0 +1,42 @@
+﻿鏍￠獙鏂囦欢: D:\Agent\pet-battle-game\art\sprites.json
+[OK] JSON 瑙ｆ瀽鎴愬姛
+[OK] 椤跺眰涓烘暟缁勶紝鍏?5 涓璞?
+[OK] id 榻愬叏涓旈『搴忔纭? metal, wood, water, fire, earth
+[OK] metal: 缃戞牸 32 琛?脳 32 瀛楃
+[OK] metal: 瀛楃浠呭惈 . 1 2 3 4 5
+[OK] metal: palette 5 鑹蹭笖鍧囦负鍚堟硶 #RRGGBB
+[OK] metal: 5 鑹插叏閮ㄨ浣跨敤 (1:156 2:234 3:40 4:10 5:31)
+[OK] metal: 鍥涘懆鐣欒竟 鈮?px, bbox=(6, 2, 26, 30)
+[OK] metal: 閿氱偣瀵归綈 搴曢儴灞呬腑 bottom=30 cx=16.0
+[OK] metal: anchor 瀛楁 = [16, 30]
+[OK] wood: 缃戞牸 32 琛?脳 32 瀛楃
+[OK] wood: 瀛楃浠呭惈 . 1 2 3 4 5
+[OK] wood: palette 5 鑹蹭笖鍧囦负鍚堟硶 #RRGGBB
+[OK] wood: 5 鑹插叏閮ㄨ浣跨敤 (1:205 2:219 3:64 4:10 5:7)
+[OK] wood: 鍥涘懆鐣欒竟 鈮?px, bbox=(4, 2, 28, 30)
+[OK] wood: 閿氱偣瀵归綈 搴曢儴灞呬腑 bottom=30 cx=16.0
+[OK] wood: anchor 瀛楁 = [16, 30]
+[OK] water: 缃戞牸 32 琛?脳 32 瀛楃
+[OK] water: 瀛楃浠呭惈 . 1 2 3 4 5
+[OK] water: palette 5 鑹蹭笖鍧囦负鍚堟硶 #RRGGBB
+[OK] water: 5 鑹插叏閮ㄨ浣跨敤 (1:144 2:179 3:55 4:10 5:49)
+[OK] water: 鍥涘懆鐣欒竟 鈮?px, bbox=(4, 4, 28, 30)
+[OK] water: 閿氱偣瀵归綈 搴曢儴灞呬腑 bottom=30 cx=16.0
+[OK] water: anchor 瀛楁 = [16, 30]
+[OK] fire: 缃戞牸 32 琛?脳 32 瀛楃
+[OK] fire: 瀛楃浠呭惈 . 1 2 3 4 5
+[OK] fire: palette 5 鑹蹭笖鍧囦负鍚堟硶 #RRGGBB
+[OK] fire: 5 鑹插叏閮ㄨ浣跨敤 (1:176 2:219 3:63 4:10 5:27)
+[OK] fire: 鍥涘懆鐣欒竟 鈮?px, bbox=(5, 2, 28, 30)
+[OK] fire: 閿氱偣瀵归綈 搴曢儴灞呬腑 bottom=30 cx=16.5
+[OK] fire: anchor 瀛楁 = [16, 30]
+[OK] earth: 缃戞牸 32 琛?脳 32 瀛楃
+[OK] earth: 瀛楃浠呭惈 . 1 2 3 4 5
+[OK] earth: palette 5 鑹蹭笖鍧囦负鍚堟硶 #RRGGBB
+[OK] earth: 5 鑹插叏閮ㄨ浣跨敤 (1:150 2:188 3:32 4:5 5:4)
+[OK] earth: 鍥涘懆鐣欒竟 鈮?px, bbox=(2, 12, 30, 30)
+[OK] earth: 閿氱偣瀵归綈 搴曢儴灞呬腑 bottom=30 cx=16.0
+[OK] earth: anchor 瀛楁 = [16, 30]
+[OK] 5 鍙富浣撹壊浜掍笉鐩稿悓: metal=#94a3b8, wood=#4ade80, water=#38bdf8, fire=#f97316, earth=#b07d3f
+----------------------------------------------------
+缁撴灉: 鍏ㄩ儴鏍￠獙閫氳繃锛?/5 鍙簿鐏碉級

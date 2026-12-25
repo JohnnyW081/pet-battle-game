@@ -352,6 +352,19 @@
   /* 200m 捕捉圈的呼吸脉冲：独立 DOM 层 + CSS 动画，overlay 不做逐帧重绘
      v1.2.0 §1.1：特效层 alpha 只用固定档（0.5 → 0.25 → 0） */
   .pulse-ring { position:absolute; left:0; top:0; pointer-events:none; }
+
+  /* 低缩放 LOD（z<12 全国概览）：宠物/POI/脉冲圈隐藏，5 城高亮层显示 */
+  .low-zoom .marker-pet, .low-zoom .marker-poi, .low-zoom .pulse-ring { display:none !important; }
+  .low-zoom #explorePill { display:none; }
+  .lowzoom-dot { background:none; border:none; pointer-events:none; }
+  .lowzoom-region-label { background:none; border:none; pointer-events:none; }
+  .lowzoom-region-label span {
+    position:absolute; left:0; top:0; transform:translate(-50%, -150%);
+    white-space:nowrap; font-family:"FusionPixel",ui-monospace,monospace; font-size:11px; line-height:1;
+    color:#fff3c4; background:rgba(20,15,7,.82); padding:2px 4px 1px;
+    border:1px solid #1c1408; box-shadow:inset 0 0 0 1px #ffd36b;
+    text-shadow:1px 1px 0 #05070f;
+  }
   .pulse-ring > i {
     position:absolute; inset:0; border-radius:50%;
     border:1.5px solid rgba(96,165,250,.5);
@@ -564,7 +577,13 @@ if (!window.L) {
     COORD: { gcj02: false },  // 矢量底图是 WGS-84，与 GPS 同系：不转换
     PIXEL_BLOCK: 4,           // 256 瓦片 → 64×64 逻辑像素 → 4×4 像素块
     TILE_CACHE_MAX: 300,      // 渲染好的瓦片 LRU 上限（256×256 canvas ≈ 256KB → 峰值 ~75MB）
-    ZOOM_MIN: 12, ZOOM_MAX: 18,     // z12 可缩看范围，z18 极限放大（数据 overzoom）
+    ZOOM_MIN: 3, ZOOM_MAX: 18,      // z3 全国概览（低缩放 LOD）→ z12 详细地图 → z18 极限放大（数据 overzoom）
+    /* ---------- 低缩放 LOD（全国缩放）----------
+       z < LOD_MAX_ZOOM 走轻量路径：瓦片只画 水系/大绿地/主干次干路，不画建筑/小路/props；
+       覆盖层跳过迷雾/灵域/200m 圈；宠物/POI 隐藏；5 城高亮显示（z>=LOW_ZOOM_LABEL_MIN 带城市名）。
+       z >= LOD_MAX_ZOOM 保持原行为（验收 172 项不变）。 */
+    LOD_MAX_ZOOM: 12,
+    LOW_ZOOM_LABEL_MIN: 6,     // 5 城名字在 z>=6 才显示（z3~5 只画光圈与金点，避免名字叠在一起）
 
     /* POI 小调色板（§2：图标类允许独立盘 ≤16 色；'#' 为 1px 纯黑外框） */
     POI_PALETTES: {
@@ -637,6 +656,7 @@ if (!window.L) {
     ATTACK_FPS: 8,
     HIT_HOLD_MS: 120,
     ACTION_STEP_MS: 660,      // 一次行动（attack→hit）播完再进下一步，避免动画被下一步覆盖
+    BATTLE_EXIT_DELAY_MS: 1300, // 战斗结算（胜/负/退出）后自动关闭战斗面板的延时（先让结果横幅/ toast 露出）
     SPRITE_DISPLAY: 32,       // 地图宠物显示尺寸（64→32 缩小一半）；只允许整数倍 32 / 64 / 96
 
     /* ---------- P1-1 捕捉流程改版 ---------- */
@@ -1660,6 +1680,7 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
 
   function renderSnesTile(layers, coords, dz, dx, dy) {
     const t0 = Date.now();
+    const low = coords.z < CONFIG.LOD_MAX_ZOOM;   // 低缩放 LOD：全国概览只画 水系/大绿地/主干次干路
     const N = SNES_N, TS = SNES_TILE, NB = SNES_BLOCKS;
     const scale = Math.pow(2, coords.z - dz);
     const offX = (coords.x - dx * scale) * N;
@@ -1675,9 +1696,9 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
       return n;
     };
 
-    /* 1 用地：铺装/裸地（真实 landuse 边界）；residential 留作草地院落 */
+    /* 1 用地：铺装/裸地（真实 landuse 边界）；residential 留作草地院落（低缩放 LOD 跳过） */
     const luF = featsOf('landuse');
-    if (luF) {
+    if (!low && luF) {
       const k = kOf('landuse');
       paint(snesCellMask(mc, k, offX, offY, luF, function (p) {
         return !!SNES_PAVE_USE[String(p.class || '')];
@@ -1732,9 +1753,9 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
       }
       for (let i = 0; i < marks.length; i++) cls[marks[i][0]] = marks[i][1];
     }
-    /* 5 真实建筑轮廓（z14 数据里也含小楼；过大的合并街区跳过） */
+    /* 5 真实建筑轮廓（z14 数据里也含小楼；过大的合并街区跳过；低缩放 LOD 不画建筑） */
     const bF = featsOf('building');
-    if (bF) {
+    if (!low && bF) {
       const k = kOf('building');
       const bldMask = snesCellMask(mc, k, offX, offY, bF, function (p, f) {
         const w = (f.bb[2] - f.bb[0]) * k, h = (f.bb[3] - f.bb[1]) * k;
@@ -1747,6 +1768,7 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
     if (trF) {
       const k = kOf('transportation');
       const minorOn = coords.z >= 14;
+      const lowRoad = { motorway: 1, trunk: 1, primary: 1, secondary: 1 };
       const order = [
         ['path', C_PATH], ['track', C_PATH], ['rail', C_PATH],
         ['service', C_RD_SMALL], ['minor', C_RD_SMALL],
@@ -1755,6 +1777,7 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
       ];
       for (let i = 0; i < order.length; i++) {
         const kls = order[i][0];
+        if (low && !lowRoad[kls]) continue;        // LOD：只留主干/次干
         if (!minorOn && (kls === 'path' || kls === 'track' || kls === 'rail' || kls === 'service')) continue;
         const w = Math.max(3.2, vecRoadWidth(coords.z, kls) * (N / 64));
         const m = snesCellMask(mc, k, offX, offY, trF, function (p) {
@@ -1763,8 +1786,8 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
         paint(m, order[i][1]);
       }
     }
-    /* 7 props */
-    const props = snesProps(coords, cls, NB, TS);
+    /* 7 props（低缩放 LOD 不摆） */
+    const props = low ? [] : snesProps(coords, cls, NB, TS);
 
     /* 8 逐像素纹理采样：图集 tile（16×16 无缝）→ 128 art 像素 ImageData */
     const T = SNES.tilePx || {};
@@ -1840,7 +1863,7 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
     out.__vec = true;
     out.__snes = true;
     out.__stats = { water: cw, green: cg, block: cp, building: cb, roads: cr,
-                    props: props.length, wallBlocks: 0, blocks: cls.length };
+                    props: props.length, wallBlocks: 0, blocks: cls.length, lod: low ? 1 : 0 };
     SNES.stats.tiles++;
     SNES.stats.props += props.length;
     SNES.stats.ms += Date.now() - t0;
@@ -1879,6 +1902,8 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
   const visitedSet = new Set();
   let geolocationWatchId = null;
   let battle = null;
+  let battleTokenSeq = 0;          // 每次开战/退出自增：让上一场残留的 nextStep 定时器失效
+  let battleCloseTimer = null;     // 结算后自动关闭战斗面板的定时器
   const throttleStats = { applied: 0, refreshed: 0, skipped: 0 };
   let lastRefreshAt = 0;
 
@@ -2720,6 +2745,10 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
     const nw = map.containerPointToLatLng(L.point(-PAD, -PAD));
     const se = map.containerPointToLatLng(L.point(size.x + PAD, size.y + PAD));
 
+    /* 低缩放 LOD（z<12 全国概览）：跳过灵域/逐格迷雾/200m 圈（否则格点循环在 z3 会有千万级迭代）；
+       5 城高亮由 lowZoomBase 图层单独显示。z>=12 走下面原逻辑，行为不变。 */
+    if (z < CONFIG.LOD_MAX_ZOOM) { syncPulseRing(0); return; }
+
     /* --- 11.1 五行灵域交界（v1.2.0 §2.3：不再整块 0.08 填充，主题色改由底图瓦片表达）
        只画：交界 2px 黑缝（固定 0.75 档）+ 缝内侧 1px 主题色阶梯边（固定 0.25 档） --- */
     const dg = CONFIG.DOMAIN_GRID_DEG;
@@ -2856,6 +2885,43 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
     }
   }
 
+  /* ======================================================================
+     11.6 低缩放 LOD（z < CONFIG.LOD_MAX_ZOOM）：全国概览只留 5 城高亮 + 隐藏交互层
+         瓦片 LOD 见 renderSnesTile；迷雾/灵域/200m 圈见 drawOverlay；宠物/POI 由 .low-zoom 隐藏
+     ====================================================================== */
+  const lowZoomBase = L.layerGroup();
+  const lowZoomLabels = L.layerGroup();
+  let lowZoomMarksBuilt = false;
+  function ensureLowZoomMarks() {
+    if (lowZoomMarksBuilt) return;
+    lowZoomMarksBuilt = true;
+    for (const r of CONFIG.REGIONS) {
+      const c = L.latLng(r.lat, r.lng);
+      L.circle(c, { radius: r.radiusKm * 1000, color: '#ffd36b', weight: 1.5, opacity: 0.9,
+                    fillColor: '#ffd36b', fillOpacity: 0.12, interactive: false }).addTo(lowZoomBase);
+      L.circleMarker(c, { radius: 4, color: '#1c1408', weight: 2, fillColor: '#ffd36b',
+                          fillOpacity: 1, interactive: false }).addTo(lowZoomBase);
+      L.marker(c, { interactive: false, keyboard: false,
+        icon: L.divIcon({ className: 'lowzoom-region-label', html: '<span>' + r.name + '</span>',
+                          iconSize: [0, 0] }) }).addTo(lowZoomLabels);
+    }
+  }
+  function isLowZoom() { return !!map && map.getZoom() < CONFIG.LOD_MAX_ZOOM; }
+  function updateLowZoomLod() {
+    if (!map) return;
+    ensureLowZoomMarks();
+    const z = map.getZoom();
+    const low = z < CONFIG.LOD_MAX_ZOOM;
+    const showLabels = low && z >= CONFIG.LOW_ZOOM_LABEL_MIN;
+    document.body.classList.toggle('low-zoom', low);
+    map.getContainer().classList.toggle('low-zoom', low);
+    if (low && !map.hasLayer(lowZoomBase)) lowZoomBase.addTo(map);
+    else if (!low && map.hasLayer(lowZoomBase)) map.removeLayer(lowZoomBase);
+    if (showLabels && !map.hasLayer(lowZoomLabels)) lowZoomLabels.addTo(map);
+    else if (!showLabels && map.hasLayer(lowZoomLabels)) map.removeLayer(lowZoomLabels);
+    scheduleDraw();
+  }
+
   let lastExplore = -1;
   function updateExploreHud(pct) {
     if (pct === lastExplore) return;
@@ -2936,6 +3002,8 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
   }
 
   function refreshPets() {
+    /* 低缩放 LOD：隐藏宠物（.low-zoom CSS），不补刷新；z>=12 回来时 moveend 再刷 */
+    if (map && map.getZoom() < CONFIG.LOD_MAX_ZOOM) { renderNearbyList(); return; }
     if (!meLatLng || !curRegion) {
       for (const [, info] of petMarkers) map.removeLayer(info.marker);
       petMarkers.clear();
@@ -3959,6 +4027,7 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
     const myMoves = makeMoveSet(me.sid);
     const enemyMoves = makeMoveSet(enemySp.id);
     battle = {
+      token: ++battleTokenSeq,
       phase: 'IDLE',
       mode: mode,
       gymKey: cfg.gymKey || null,
@@ -3991,6 +4060,7 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
     });
     _encSink = null;
     _fxHosts = { my: 'myFighter', enemy: 'enemyFighter' };
+    if (battleCloseTimer) { clearTimeout(battleCloseTimer); battleCloseTimer = null; }
     document.getElementById('battleModal').classList.add('open');
     renderMoveButtons();
     renderBattle(mode === 'gym'
@@ -4207,6 +4277,7 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
     if (battle.phase !== 'IDLE') return;
     const myMove = battle.myMoves[idx];
     if (!myMove || myMove.curPp <= 0) { toast('这个招式没有 PP 了', 'warn'); return; }
+    const token = battle.token;
     battle.phase = 'ACTING';
     syncBattleButtons();
 
@@ -4224,7 +4295,7 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
     let win = false;
     let step = 0;
     function nextStep() {
-      if (!battle || battle.phase !== 'ACTING') return;
+      if (!battle || battle.token !== token || battle.phase !== 'ACTING') return;
       if (step === 0) {
         const actorSide = order[0];
         const attacker = actorSide === 'my' ? myU : foeU;
@@ -4310,7 +4381,8 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
       const myF = document.getElementById('myFighter');
       myF.classList.remove('win'); void myF.offsetWidth; myF.classList.add('win');
       document.getElementById('enemyFighter').classList.remove('win');
-      toast(battle.mode === 'gym' ? '攻克道馆！' : '战斗胜利！', 'ok');
+      toast((battle.mode === 'gym' ? '攻克道馆！' : '战斗胜利！') + ' +' + expGain + ' EXP' +
+            (res.leveled ? ' · 升级！' : ''), 'ok');
       saveState();
       updateBadges();
     } else {
@@ -4334,6 +4406,31 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
     if (battle.enemy) { battle.enemy.status = null; battle.enemy.stages = { atk: 0, def: 0 }; }
     _battleLogSink = null;
     syncBattleButtons();
+    /* 胜负已分：先让结果横幅 + 结算 toast 露出，随后自动退出战斗画面回到地图 */
+    if (battleCloseTimer) clearTimeout(battleCloseTimer);
+    const closeToken = battle.token;
+    battleCloseTimer = setTimeout(function () {
+      battleCloseTimer = null;
+      if (battle && battle.token === closeToken && battle.phase === 'ENDED') {
+        document.getElementById('battleModal').classList.remove('open');
+      }
+    }, CONFIG.BATTLE_EXIT_DELAY_MS);
+  }
+
+  /* 战斗中手动点「退出」：终止本场（不再有后台回合继续结算），关闭面板回到地图 */
+  function quitBattle() {
+    if (battleCloseTimer) { clearTimeout(battleCloseTimer); battleCloseTimer = null; }
+    if (battle && battle.phase !== 'ENDED') {
+      battle.phase = 'ENDED';
+      battle.win = false;
+      battle.forfeited = true;
+      battleTokenSeq++;             // 让本场残留的 nextStep 定时器全部失效
+      _battleLogSink = null;
+      if (battle.my) saveState();
+      toast('已退出战斗', 'warn');
+      syncBattleButtons();
+    }
+    document.getElementById('battleModal').classList.remove('open');
   }
 
   /* ======================================================================
@@ -4463,6 +4560,8 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
     /* 城外：不刷补给站/道馆（clearPoi 已清空旧 marker） */
     if (!curRegion) return;
     if (!map) return;
+    /* 低缩放 LOD：不刷 POI（缩回 z>=12 时 moveend 会重新生成） */
+    if (map.getZoom() < CONFIG.LOD_MAX_ZOOM) return;
     const b = map.getBounds().pad(0.08);
     /* 补给站 */
     const sg = CONFIG.STOP_GRID_DEG;
@@ -4626,13 +4725,14 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
     map.setMaxZoom(CONFIG.ZOOM_MAX);
     map.on('move zoom viewreset', scheduleDraw);
     map.on('zoomend moveend', () => { setTimeout(function () { drawMapLabels(); }, 120); });
+    map.on('zoomend', updateLowZoomLod);
     /* 瓦片解码/绘制完成后补画了标注（首屏 moveend 早于数据到达，单靠 moveend 会画空） */
     let labelDebounce = null;
     map.on('tiledrawn', () => {
       if (labelDebounce) return;
       labelDebounce = setTimeout(function () { labelDebounce = null; drawMapLabels(); }, 150);
     });
-    map.on('moveend', () => { refreshPets(); refreshPoi(); });
+    map.on('moveend', () => { updateLowZoomLod(); refreshPets(); refreshPoi(); });
     map.on('resize', () => { scheduleDraw(); });
 
     /* 真机竖屏：地址栏收起/展开、旋屏、软键盘 → 重新量容器并重铺地图与 overlay */
@@ -4649,6 +4749,7 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
     }
 
     ensureOverlay();
+    updateLowZoomLod();
 
     document.getElementById('btnDex').addEventListener('click', () => {
       renderDex(); document.getElementById('dexModal').classList.add('open');
@@ -4681,9 +4782,7 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
     /* ---- P1-2 静音开关 ---- */
     document.getElementById('btnSound').addEventListener('click', toggleSound);
     updateSoundBtn();
-    document.getElementById('btnCloseBattle').addEventListener('click', () => {
-      document.getElementById('battleModal').classList.remove('open');
-    });
+    document.getElementById('btnCloseBattle').addEventListener('click', quitBattle);
     /* 攻击/换对手都走状态机：结算中（ACTING）重复点击直接忽略 */
     /* 招式按钮由 renderMoveButtons 生成；换对手仍走状态机 */
     document.getElementById('btnNewEnemy').addEventListener('click', () => {
@@ -4751,6 +4850,11 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
       tryCatch: tryCatch, haversine: haversine, redraw: scheduleDraw,
       rand01: rand01, hash32: hash32,
       applyPosition: applyPosition, throttleStats: () => throttleStats,
+      /* 全国缩放 / 低缩放 LOD */
+      drawOverlay: drawOverlay, drawMapLabels: drawMapLabels,
+      LOD: { LIMIT: CONFIG.LOD_MAX_ZOOM, LABEL_MIN: CONFIG.LOW_ZOOM_LABEL_MIN,
+             isLow: isLowZoom, update: updateLowZoomLod,
+             base: () => lowZoomBase, labels: () => lowZoomLabels },
       /* 开放区域白名单（北京/上海/广州/深圳/合肥） */
       regionAt: regionAt, REGIONS: CONFIG.REGIONS, regionNames: regionNames,
       regionClosedMsg: regionClosedMsg, regionClosedBanner: regionClosedBanner,
@@ -4797,7 +4901,7 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
       applyStatusMove: applyStatusMove, endTurnStatus: endTurnStatus, paraSkip: paraSkip,
       makeMoveSet: makeMoveSet, firstAttackMove: firstAttackMove,
       doMove: doMove, syncBattleButtons: syncBattleButtons,
-      finishBattle: finishBattle, renderMoveButtons: renderMoveButtons
+      finishBattle: finishBattle, quitBattle: quitBattle, renderMoveButtons: renderMoveButtons
     };
   }
 

@@ -1,0 +1,95 @@
+﻿{
+ "z6": {
+  "tx": 51,
+  "ty": 25,
+  "times": [
+   220.2,
+   165.7,
+   153.7
+  ],
+  "stats": {
+   "water": 563,
+   "green": 5327,
+   "block": 0,
+   "building": 0,
+   "roads": 10494,
+   "props": 0,
+   "wallBlocks": 0,
+   "blocks": 16384,
+   "lod": 1
+  }
+ },
+ "z8": {
+  "tx": 210,
+  "ty": 97,
+  "times": [
+   151.5,
+   158.2,
+   144.8
+  ],
+  "stats": {
+   "water": 560,
+   "green": 5628,
+   "block": 0,
+   "building": 0,
+   "roads": 10196,
+   "props": 0,
+   "wallBlocks": 0,
+   "blocks": 16384,
+   "lod": 1
+  }
+ },
+ "z11": {
+  "tx": 1686,
+  "ty": 776,
+  "times": [
+   122.1,
+   97.7,
+   110.3
+  ],
+  "stats": {
+   "water": 1176,
+   "green": 6863,
+   "block": 0,
+   "building": 0,
+   "roads": 8345,
+   "props": 0,
+   "wallBlocks": 0,
+   "blocks": 16384,
+   "lod": 1
+  }
+ },
+ "z10_sh": {
+  "tx": 857,
+  "ty": 418,
+  "times": [
+   311.8,
+   245.8,
+   227.5
+  ],
+  "stats": {
+   "water": 1248,
+   "green": 1194,
+   "block": 0,
+   "building": 0,
+   "roads": 13942,
+   "props": 0,
+   "wallBlocks": 0,
+   "blocks": 16384,
+   "lod": 1
+  }
+ },
+ "overlay_z6": [
+  1.8,
+  0.3,
+  0.2,
+  0.6,
+  0.1
+ ],
+ "overlay_z12": [
+  66.2,
+  94,
+  55.4
+ ]
+}
+LOGS ['[warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently']

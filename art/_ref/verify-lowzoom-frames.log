@@ -1,0 +1,27 @@
+﻿鏍￠獙鏂囦欢: D:\Agent\pet-battle-game\art\frames.json
+[OK] JSON 瑙ｆ瀽鎴愬姛
+[OK] 椤跺眰鍚?5 涓?id: metal, wood, water, fire, earth
+[OK] metal: anchor=[16, 30]
+[OK] metal: 甯ф暟 idle=4 attack=4 hit=1
+[OK] metal: palette 涓庤鑼?5 鑹蹭竴鑷?
+[OK] metal: 9 甯х綉鏍?鍩虹嚎/璋冭壊鐩樻鏌ュ畬鎴?
+[OK] wood: anchor=[16, 30]
+[OK] wood: 甯ф暟 idle=4 attack=4 hit=1
+[OK] wood: palette 涓庤鑼?5 鑹蹭竴鑷?
+[OK] wood: 9 甯х綉鏍?鍩虹嚎/璋冭壊鐩樻鏌ュ畬鎴?
+[OK] water: anchor=[16, 30]
+[OK] water: 甯ф暟 idle=4 attack=4 hit=1
+[OK] water: palette 涓庤鑼?5 鑹蹭竴鑷?
+[OK] water: 9 甯х綉鏍?鍩虹嚎/璋冭壊鐩樻鏌ュ畬鎴?
+[OK] fire: anchor=[16, 30]
+[OK] fire: 甯ф暟 idle=4 attack=4 hit=1
+[OK] fire: palette 涓庤鑼?5 鑹蹭竴鑷?
+[OK] fire: 9 甯х綉鏍?鍩虹嚎/璋冭壊鐩樻鏌ュ畬鎴?
+[OK] earth: anchor=[16, 30]
+[OK] earth: 甯ф暟 idle=4 attack=4 hit=1
+[OK] earth: palette 涓庤鑼?5 鑹蹭竴鑷?
+[OK] earth: 9 甯х綉鏍?鍩虹嚎/璋冭壊鐩樻鏌ュ畬鎴?
+[OK] 鍙鐜? build_frames.py 閲嶇畻缁撴灉涓?frames.json 瀹屽叏涓€鑷?
+[OK] preview-frames.html 瀛樺湪涓斿唴鑱?frames 鏁版嵁 + image-rendering: pixelated
+----------------------------------------------------
+缁撴灉: 鍏ㄩ儴鏍￠獙閫氳繃锛? 鍙?脳 idle/attack/hit锛?

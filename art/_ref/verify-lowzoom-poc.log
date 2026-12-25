@@ -1,0 +1,220 @@
+﻿[PASS] leaflet 宸插姞杞? -> object
+[PASS] 鐡︾墖棰滆壊鍏ㄩ儴钀藉湪鏆栬壊 SNES 璋冭壊鏉垮唴锛? 瓒婄晫锛寁6 鍏ㄥ浘缁熶竴锛? -> {'off': 0, 'sampled': 140445, 'palSize': 57}
+[PASS] 搴曞浘鐢辩煝閲忚嚜缁樺眰娓叉煋锛坃_vec 鍏ㄨ鐩?+ v6 鍚屾椂甯?__snes锛? -> {'tiles': 15, 'vec': 15, 'snes': 15}
+[PASS] 鏆栬壊 SNES 璋冭壊鏉垮氨浣嶏紙57 鑹诧紝鍏ㄥ浘缁熶竴锛? -> 57
+[PASS] 鍍忕礌鐡︾墖鏁伴噺 > 0  -> 15
+[PASS] OpenFreeMap 鐭㈤噺鐡︾墖鎷夊彇鎴愬姛锛坒etch>0 涓斿け璐?0锛屾棤闄嶇骇锛? -> {'fetches': 5, 'fails': 0, 'renders': 30, 'degraded': 0, 'snesN': 15, 'tilesN': 15, 'water': 438, 'green': 140639, 'roads': 45937, 'building': 0, 'props': 89}
+[PASS] 涓夌 zoom 閮藉嚭鍥撅紙z12 鍚屽眰 / z15銆亃17 鐢?z14 鏁版嵁 overzoom锛? -> {'12': {'dz': 12, 'px': 65536}, '15': {'dz': 14, 'px': 65536}, '17': {'dz': 14, 'px': 65536}}
+[PASS] overzoom 姝ｇ‘锛歾>14 鏄剧ず鐡︾墖鍏ㄩ儴鐢?z14 鏁版嵁娓叉煋  -> {'dz': {'12': 12, '15': 14, '17': 14}, 'dataKeys': ['14/13490/6208', '14/13489/6207', '14/13490/6207', '12/3372/1552', '14/13489/6208'], 'maxDataZoom': 14}
+[PASS] 鐢婚潰瀹為敜锛氱豢鍦板儚绱犲瓨鍦紙SNES stats green > 0锛屾潵鑷湡瀹?landcover/landuse锛? -> {'green': 140639, 'tiles': 15}
+[PASS] 鐢婚潰瀹為敜锛氶亾璺儚绱犲瓨鍦紙SNES stats roads > 0锛屾潵鑷湡瀹?transportation锛? -> {'roads': 45937}
+[PASS] 鐢婚潰瀹為敜锛氭按浣?缁垮湴/閬撹矾鍍忕礌鍚堣 > 0 涓旂摝鐗囧叏涓?SNES  -> {'water': 438, 'snesN': 15, 'tilesN': 15}
+[PASS] 鐢婚潰瀹為敜锛氬煄甯傚缓绛戣疆寤撳儚绱犲瓨鍦紙SNES stats building 鈮?0锛泎17 鍩庡尯 > 0 鐢?verify_hefei_style 楠岃瘉锛? -> {'building': 0}
+[PASS] 鐢婚潰瀹為敜锛歱rops 宸茬敓鎴愶紙SNES stats props > 0锛? -> {'props': 89}
+[PASS] 鐭㈤噺娓叉煋鍙鐜帮紙鍚屼竴鐡︾墖涓ゆ娓叉煋閫愬儚绱犱竴鑷达級  -> True
+[PASS] 鐭㈤噺灞?璋冭壊鏉垮鍑哄埌浣嶏紙__mapPoc 鍙獙鏀讹級  -> ok
+[PASS] POI 鍥炬爣鎸?16脳16 瀛楃缃戞牸缁樺埗锛堣瀹藉叏绛夛級  -> {'stop': [16, 16], 'gym': [16, 16]}
+[PASS] POI 鍥炬爣 16脳16 鈫?2脳 鏄剧ず 32脳32 + 搴曢儴灞呬腑閿氱偣 [16,32]  -> {'stop': [32, 32], 'gym': [32, 32], 'marker': {'iconSize': [32, 32], 'iconAnchor': [16, 32]}}
+[PASS] POI 鍥炬爣鍚?1px 绾粦澶栨锛堥粦鍍忕礌鍗犳瘮 8%~45%锛? -> {'stop': 0.277, 'gym': 0.373}
+[PASS] POI 鍥炬爣棰滆壊 鈮?6 鑹诧紙鍚粦澶栨锛? -> {'stop': [4, 6], 'gym': [6, 6]}
+[PASS] 鍥惧眰 z-order锛氬簳鍥?< overlay(鐏靛煙/杩烽浘/200m鍦? < marker(POI/瀹犵墿) < popup  -> {'tile': 200, 'overlay': 400, 'shadow': 500, 'marker': 600, 'popup': 1200}
+[PASS] overlay 缁樺埗椤哄簭锛氱伒鍩熶氦鐣?鈫?鏍囩 鈫?杩烽浘 鈫?200m 鍦堬紙婧愮爜鍒嗚妭鏈夊簭锛? -> [470307, 472335, 473106, 475389]
+[PASS] 鐭㈤噺娓叉煋/POI 瀵煎嚭鍒颁綅锛坃_mapPoc 鍙獙鏀讹級  -> ok
+[PASS] 瑕嗙洊灞?canvas 鏈夊唴瀹? -> {'w': 910, 'h': 1380, 'opaquePx': 1173666, 'colors': 500}
+[PASS] 鍥鹃壌涓?5 鍙紙閲戞湪姘寸伀鍦燂級  -> 0/5
+[PASS] 绮剧伒琛ㄥ氨鏄?5 鍙簲琛? -> ['閲戠敳鍏?metal', '鏈ㄨ娊鐏?wood', '姘存场楸?water', '鐏厰/fire', '鍦熷３榫?earth']
+[PASS] 鐏靛煙 HUD 宸叉樉绀? -> 姘寸伒鍩?
+[PASS] 鎺㈢储搴﹀凡鐐逛寒锛?0%锛? -> 鎺㈢储 8% visited=2
+[PASS] 瀹犵墿鎸夌伒鍩熷姞鏉冨埛鍑? -> [{'name': '閲戠敳鍏?, 'type': 'metal', 'dist': 114}, {'name': '姘存场楸?, 'type': 'water', 'dist': 6}, {'name': '閲戠敳鍏?, 'type': 'metal', 'dist': 140}, {'name': '鍦熷３榫?, 'type': 'earth', 'dist': 98}, {'name': '閲戠敳鍏?, 'type': 'metal', 'dist': 140}, {'name': '閲戠敳鍏?, 'type': 'metal', 'dist': 122}, {'name': '姘存场楸?, 'type': 'water', 'dist': 167}, {'name': '鍦熷３榫?, 'type': 'earth', 'dist': 163}, {'name': '鍦熷３榫?, 'type': 'earth', 'dist': 160}]
+[PASS] 瀹犵墿鍏ㄥ湪鐜╁ 200m 鍐? -> 167
+[PASS] 閬撻/琛ョ粰绔欏凡鐢熸垚  -> 4
+[PASS] 缂╂斁闄愬埗 3~18锛坺3 鍏ㄥ浗姒傝 + z18 鏋侀檺鏀惧ぇ锛屼綆缂╂斁 LOD 瑙?verify_lowzoom锛? -> [3, 18]
+[PASS] 浜旇鐩稿厠琛ㄦ纭? -> {'metal': ['wood'], 'wood': ['earth'], 'earth': ['water'], 'water': ['fire'], 'fire': ['metal']}
+[PASS] WGS-84 鐩村嚭锛欸PS 鍧愭爣鍒板湴鍥鹃浂鍋忕Щ锛堢煝閲忓簳鍥句笌 GPS 鍚岀郴锛屼笉鍐嶇籂鍋忥級  -> 0.0000m
+[PASS] 婧愮爜宸茬Щ闄?GCJ-02 绾犲亸锛堢煝閲忓簳鍥?WGS-84 鐩村嚭锛? CONFIG.COORD.gcj02=false  -> {'gcjFn': False}
+[PASS] CONFIG.REGIONS锛? 鍩庨綈鍏紙鍖椾含/涓婃捣/骞垮窞/娣卞湷/鍚堣偉锛? 鍗婂緞 >0 + 鍧愭爣鍚堟硶  -> {'names': ['鍖椾含', '涓婃捣', '骞垮窞', '娣卞湷', '鍚堣偉'], 'radii': [45, 45, 40, 35, 35], 'ids': ['beijing', 'shanghai', 'guangzhou', 'shenzhen', 'hefei']}
+[PASS] regionAt锛? 涓腑蹇冨悇鍛戒腑鑷韩 + 涓績澶?10km 浠嶅懡涓? -> {'centers': {'beijing': 'beijing', 'shanghai': 'shanghai', 'guangzhou': 'guangzhou', 'shenzhen': 'shenzhen', 'hefei': 'hefei'}, 'tenKm': {'beijing': 'beijing', 'shanghai': 'shanghai', 'guangzhou': 'guangzhou', 'shenzhen': 'shenzhen', 'hefei': 'hefei'}}
+[PASS] regionAt锛氬尯鍩熷锛圼35,110] / 涓滀含 / 鍗椾含 / 娴锋磱锛夎繑鍥?null  -> {'chinaInland': None, 'tokyo': None, 'nanjing': None, 'ocean': None, 'badInput': None}
+[PASS] 鍩庡锛?00m 鍐呭疇鐗?0 鍙?+ POI 0 涓紙涓嶅埛涓嶆樉锛? -> {'cur': None, 'pets': 0, 'poi': 0}
+[PASS] 鍩庡锛氱偣鎶撹鎷掞紙tryCatch=false锛変笖 toast 鍚€屼粎寮€鏀俱€? -> {'rejected': False, 'toast': '褰撳墠鐗堟湰浠呭紑鏀撅細鍖椾含 / 涓婃捣 / 骞垮窞 / 娣卞湷 / 鍚堣偉'}
+[PASS] 鍩庡锛欻UD 鏄剧ず銆屾湭寮€鏀俱€? banner 鎻愮ず 5 鍩?+ 闄勮繎鍒楄〃璇存槑  -> {'pill': '鏈紑鏀?, 'banner': '褰撳墠鐗堟湰浠呭紑鏀?鍖椾含 路 涓婃捣 路 骞垮窞 路 娣卞湷 路 鍚堣偉锛堝綋鍓嶄綅缃殏鏈紑鏀撅紝鍦板浘鍙祻瑙堜絾涓嶈兘鎶撳疇锛?, 'summary': '褰撳墠鍖哄煙鏈紑鏀?, 'list': '褰撳墠鍖哄煙鏈紑鏀撅紙浠呭紑鏀?鍖椾含 / 涓婃捣 / 骞垮窞 / 娣卞湷 / 鍚堣偉锛?}
+[PASS] 鍩庡唴锛堝寳浜?demo锛夛細鎭㈠鍒峰疇 鈮? 鍙笖 鈮?00m銆丳OI 閲嶆柊鐢熸垚  -> {'pets': 9, 'poi': 4, 'maxDist': 178}
+[PASS] 鍩庡唴锛欻UD 鍖哄煙鍚嶆樉绀恒€屽寳浜€嶄笖 banner 宸叉敹璧? -> {'pill': '鍖椾含', 'banner': False}
+[PASS] 鐏靛煙涓嶅啀鏁村潡 0.08 濉厖锛坅lpha鈮?0 鍍忕礌 <0.5%锛屼粎鍍忕礌瀛楁姉閿娇娈嬬暀锛? -> {'weakFillPx': 197, 'total': 156905, 'ratio': 0.00126}
+[PASS] 鐏靛煙浜ょ晫 2px 榛戠紳瀛樺湪锛堝浐瀹?0.75 妗?alpha鈮?92锛? -> {'seamPx': 1624, 'total': 156905}
+[PASS] 鐏靛煙浜ょ晫闃舵杈?1px 灞炴€ц壊瀛樺湪锛堝浐瀹?0.25 妗?alpha鈮?4锛? -> {'accent': {'metal': 0, 'wood': 212, 'water': 0, 'fire': 0, 'earth': 0}}
+[PASS] 鐏靛煙缂濋殭/闃舵杈瑰厠鍒讹紙鍚堣 < 鏁村睆 25%锛屼笉鎶富浣擄級  -> {'seam': 1624, 'accent': 212, 'total': 156905}
+[PASS] 杩烽浘=鏁村紶鏆楀箷锛堝崟涓€ alpha 鍗犱富瀵硷級+ 宸叉帰绱㈠尯闀傜┖锛屼笖 alpha 钀藉浐瀹氭。 0.5/0.75  -> {'total': 627900, 'holes': 40989, 'mode': 128, 'modeShare': 0.808, 'distinctAlpha': 223}
+[PASS] 200m 鍛煎惛鑴夊啿鏄嫭绔?CSS 鍔ㄧ敾灞傦紙涓嶉€愬抚閲嶇粯 overlay锛? -> {'display': 'block', 'size': '437px', 'anim': 'ringPulse', 'dur': '2.8s'}
+[PASS] 200m 鍦堝唴濉厖鐢ㄥ浐瀹?0.25 妗ｏ紙alpha鈮?4锛屼笉鍐嶅嚭鐜?0.055 杩欑被闅忔剰鍊硷級  -> {'alpha(0.25)': 64}
+[PASS] 鐭㈤噺娓叉煋鏃犻殢鏈哄櫔澹帮紙z12/15/17 涓夊紶鍥捐秺鐣屽儚绱?0 涓斿彲澶嶇幇锛? -> {'other': 0, 'deterministic': True}
+screenshot -> art/mobile-fix-zoomout.png (z12 缂╁皬鐪嬭寖鍥?
+[PASS] z12 / z15 / z18 鏋侀檺缂╂斁閮芥湁鍍忕礌鍖栫摝鐗囷紙鍏?SNES 娓叉煋锛? 瓒婄晫鑹诧級  -> {12: {'snes': 15, 'bad': 0, 'total': 109230}, 15: {'snes': 15, 'bad': 0, 'total': 109230}, 18: {'snes': 15, 'bad': 0, 'total': 109230}}
+[PASS] 缃戠粶澶辫触鍏滃簳锛歠etch 澶辫触鏃堕〉闈笉宕┿€佺摝鐗囦粛鏈夐檷绾у簳鍥? -> {'before': {'fails': 0, 'degraded': 0}, 'after': {'fails': 30, 'degraded': 30}, 'tiles': 15, 'nonEmpty': 15, 'paletteOk': 15}
+[PASS] 缃戠粶澶辫触鍏滃簳锛氶檷绾у簳鍥句篃鍦ㄧ煝閲忚皟鑹叉澘鍐咃紙涓嶅嚭鐜版潅鑹?鍗婇€忔槑锛? -> {'before': {'fails': 0, 'degraded': 0}, 'after': {'fails': 30, 'degraded': 30}, 'tiles': 15, 'nonEmpty': 15, 'paletteOk': 15}
+[PASS] z12 瑙嗛噹鍐呭寮犵摝鐗囩敾闈㈠悇涓嶇浉鍚岋紙閬撹矾/姘?缁垮垎甯冧笉鍚岋紝闈炲鍒剁矘璐达級  -> {'snes': 15}
+[PASS] 鐡︾墖缂撳瓨鍛戒腑鍚庝粛鍙锛坴isibility 涓嶄负 hidden锛? -> {'n': 15, 'loaded': 15, 'hidden': 0, 'cache': 15}
+screenshot -> art/ui-polish.png
+[PASS] 鐐瑰疇鐗╄兘鎹曟崏鎴愬姛骞跺叆搴擄紙閬亣 鈫?鎶曠悆 鈫?鎽?3 涓嬶級  -> {'before': {'dex': 0, 'pets': 0}, 'encOpen': True, 'wildLv': 2, 'res': {'success': True, 'shakes': 3, 'chance': 0.24}, 'after': {'dex': 1, 'pets': 1}, 'lastLv': 2, 'toast': '鎹曟崏鎴愬姛锛佺伀鍏?Lv.2', 'dexText': '1/5', 'petBadge': '1'}
+[PASS] 鎹曟崏鍚庡浘閴?瀹犵墿瑙掓爣鏇存柊  -> {'before': {'dex': 0, 'pets': 0}, 'encOpen': True, 'wildLv': 2, 'res': {'success': True, 'shakes': 3, 'chance': 0.24}, 'after': {'dex': 1, 'pets': 1}, 'lastLv': 2, 'toast': '鎹曟崏鎴愬姛锛佺伀鍏?Lv.2', 'dexText': '1/5', 'petBadge': '1'}
+[PASS] 瀵规垬闈㈡澘鍙紑銆佸弻鏂圭簿鐏靛凡灏变綅  -> {'modalOpen': True, 'title': '瀵规垬 路 鎵?AI', 'myName': '鐏厰鐏?, 'enemyName': '閲戠敳鍏介噾'}
+[PASS] 鏀诲嚮 鈫?鍥炲悎缁撶畻鍐欒繘鎴樻枟鏃ュ織  -> {'logLines': 3, 'log': ['閲庡鍑虹幇浜嗕竴鍙?閲戠敳鍏斤紙Lv.1锛夛紒', '鐏厰 浣跨敤 鐏姳锛侀€犳垚 11 浼ゅ 鍏嬪埗!', '閲戠敳鍏?浣跨敤 閲戝垉鏂╋紒閫犳垚 5 浼ゅ 琚姷鎶椻€?], 'myHp': '52/57', 'enemyHp': '37/48'}
+[PASS] 鎴樻枟鍙甯哥粨鏉熷苟缁欏嚭缁撴灉鎸夐挳  -> 鍐嶆垬涓€鍦?
+screenshot -> art/p1-moves-log.png
+[PASS] 鍥鹃壌鍒楀嚭 5 鍙笖鏈?1 鍙凡瑙ｉ攣  -> {'count': 5, 'unlocked': 1, 'names': ['???', '???', '???', '鐏厰鐏?, '???']}
+[PASS] 鎷栧姩鍦板浘鍚庡疇鐗╀粛鍦ㄧ帺瀹?200m 鍐咃紙淇帀鎷栧浘鎶撴€級  -> {'n': 8, 'max': 178}
+[PASS] 瓒呭嚭鎹曟崏鑼冨洿缁?澶繙浜?鎻愮ず  -> 澶繙浜嗭紝璧拌繎鐐癸紙杩樺樊 85m锛?
+[PASS] 閬撻/琛ョ粰绔欏彲鐐瑰嚭鍚嶇О+绫诲瀷  -> {'text': '鐞ョ弨琛ョ粰绔欒ˉ缁欑珯 路 棰嗗彇鍚?5 鍒嗛挓鍐呬笉鍙啀棰嗘瘡娆″彲棰嗭細绮剧伒鐞?x2 + 鍏ㄩ槦 HP 鍥炴弧 + 涓嬫鎹曟崏 +15%棰嗗彇琛ョ粰', 'n': 4, 'icon': 'data:image/png;base64,iVBORw0K'}
+[PASS] 鍍忕礌 HUD锛欻UD/鎸夐挳/寮圭獥宸叉棤 backdrop-filter 姣涚幓鐠? -> ['none', 'none', 'none', 'none', 'none', 'none']
+[PASS] 鍍忕礌 HUD锛氬叏閮ㄧ洿瑙?+ clip-path 鍒囪 + 鍙屽眰鎻忚竟闃村奖  -> {'radius': ['0px', '0px', '0px', '0px', '0px', '0px'], 'clip': 'polygon(3px 0px, calc(100% - 3px) 0px, 1'}
+[PASS] 鍍忕礌瀛椾綋鍐呭祵骞跺凡鍔犺浇锛團usion Pixel 12px Monospaced SC / OFL-1.1锛? -> FusionPixel, "Courier New", ui-monospace, monospace
+[PASS] 鍔ㄦ晥鍏抽敭甯ч綈澶囷紙闂櫧/闇囧姩/椋樺瓧/鑳滃埄/楂樹寒鐜?鑴夊啿锛? -> []
+[PASS] 闄勮繎鍗＄墖鏈夊厠鍒跺皬鏍囦笖涓庝簲琛岀浉鍏嬭〃涓€鑷? -> [{'ctr': '骞?, 'expected': '骞?, 'tier': 'dist mid', 'dist': 85, 'text': '涓?路 85m'}, {'ctr': '骞?, 'expected': '骞?, 'tier': 'dist far', 'dist': 132, 'text': '杩?路 132m'}, {'ctr': '鍏?, 'expected': '鍏?, 'tier': 'dist far', 'dist': 142, 'text': '杩?路 142m'}, {'ctr': '骞?, 'expected': '骞?, 'tier': 'dist far', 'dist': 154, 'text': '杩?路 154m'}]
+[PASS] 闄勮繎鍗＄墖璺濈鍒嗗眰锛?50m 杩?/ 50鈥?20m 涓?/ >120m 杩滐級  -> [{'ctr': '骞?, 'expected': '骞?, 'tier': 'dist mid', 'dist': 85, 'text': '涓?路 85m'}, {'ctr': '骞?, 'expected': '骞?, 'tier': 'dist far', 'dist': 132, 'text': '杩?路 132m'}, {'ctr': '鍏?, 'expected': '鍏?, 'tier': 'dist far', 'dist': 142, 'text': '杩?路 142m'}, {'ctr': '骞?, 'expected': '骞?, 'tier': 'dist far', 'dist': 154, 'text': '杩?路 154m'}]
+[PASS] 鐐瑰崱鐗囧眳涓瀹犵墿骞剁粰 marker 鐭殏楂樹寒鐜? -> {'sel': True, 'hl': True, 'anim': 'hlRing'}
+[PASS] SPRITE_DATA 涓?art/sprites.json 娣辩浉绛夛紙閿氱偣閲嶅悓姝ユ垚鍔燂級  -> {'ids': ['metal', 'wood', 'water', 'fire', 'earth'], 'anchors': [[16, 30], [16, 30], [16, 30], [16, 30], [16, 30]]}
+[PASS] FRAMES_DATA 涓?art/frames.json 娣辩浉绛? -> {'ids': ['earth', 'fire', 'metal', 'water', 'wood'], 'frames': 45}
+[PASS] 鎵€鏈夊疇鐗╃簿鐏垫樉绀哄昂瀵?鈭?{32,64,96}锛堝崱鐗?32 / 鍦板浘 32 / 鎴戠殑瀹犵墿 64 / 瀵规垬 64 / 鍥鹃壌 64锛? -> {'cards': [32, 32, 32, 32, 32, 32, 32, 32], 'markers': [32, 32, 32, 32, 32, 32, 32, 32], 'rows': [64], 'dex': [64, 64, 64, 64, 64], 'fighters': [64, 64, 64, 64]}
+[PASS] 鐜╁瀹氫綅鐐?48px锛?.5脳 鏀惧ぇ锛宨conSize/iconAnchor 鍚屾锛? -> {'size': [48], 'icon': {'iconUrl': 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAA40lEQVR4AeyUywnCUBBFn/bhUrAay9GWXLu3AwtwHatwpQhZZsgMl5u8wAkMgZf5ZM4J2bfidTi/vs4ovk4rL1Ad4M5nATfhuf4YmCPkfh4aiP40l+uxOSOaG4EIF4gKejtngbWNYAADIgE+IRGgXI4BGaHYAAMiQLkcAzJCsUHBgDjJVM4CJrDpthhIozIlYsAENt0WA2lUpkQMmMCm22IgjcqUiAET2HTbsoHb49OckX7zMbG8wFjXzY0F1laBgW4NvO+n3VQMz6HNhpAzNfN/FoHiE4rILHWOgaVIR3M2b+AHAAD//5BkpsUAAAAGSURBVAMAU9b2kSMwZ0kAAAAASUVORK5CYII=', 'iconSize': [48, 48], 'iconAnchor': [24, 24], 'className': 'marker-me'}}
+[PASS] 鍦板浘瀹犵墿 marker 32px锛堢缉灏忎竴鍗婏級+ 搴曡竟灞呬腑閿氱偣 [w/2, h*30/32] = [16,30]  -> {'iconSize': [32, 32], 'iconAnchor': [16, 30], 'PET_DISPLAY': 32, 'PET_ANCHOR': [16, 30]}
+[PASS] 闂厜甯т笌鏅€氬抚 URL 涓嶅悓锛堝悓澶栬寮傝壊璋冭壊鐩橈紝缂撳瓨甯?#shiny锛? -> {'shinyDiff': True, 'shinyCacheKeys': 1}
+[PASS] idle 甯ц疆鎾敓鏁堬紙闅?300ms 閲囨牱 src 鍙樺寲锛? -> {'n': 22, 'changed': 18, 'idleFrames': 4}
+screenshot -> art/ui-frames-map.png (鍦板浘 64px 瀹犵墿 marker)
+screenshot -> art/ui-frames-idle.png (鎴戠殑瀹犵墿 64px idle 甯?
+[PASS] marker 搴曡竟灞呬腑閿氱偣瀹氫綅鍑嗙‘锛堜腑蹇?x / 閿氱偣 y 璇樊 鈮?px锛? -> {'dx': 0, 'dby': 2, 'w': 32, 'h': 32, 'anim': 'none'}
+[PASS] SPECIES_DB 鍐呰仈涓?art/species-db.json 娣辩浉绛? -> {'inline': 5, 'json': 5}
+[PASS] 鐗╃搴?5 鍙?/ dexNo 杩炵画鍞竴 / code 涓?dexNo 瀵归綈  -> {'dexNo': [1, 2, 3, 4, 5], 'code': ['No.001', 'No.002', 'No.003', 'No.004', 'No.005']}
+[PASS] CONFIG.SPECIES 鐢?SPECIES_DB 娲剧敓锛堝悕绉?鎹曟崏鐜?绉嶆棌鍊?鎷涘紡/璋冭壊鐩?閿氱偣閫愬瓧娈典竴鑷达級  -> {'n': 5, 'first': {'id': 'metal', 'dexNo': 1, 'code': 'No.001', 'name': '閲戠敳鍏?, 'chance': 0.55, 'stats': {'hp': 48, 'atk': 13, 'def': 14, 'spd': 8}, 'moves': ['m_metal_1', 'm_metal_2', 'm_metal_3'], 'palette': {'1': '#1f2937', '2': '#94a3b8', '3': '#e2e8f0', '4': '#ffffff', '5': '#fbbf24'}, 'anchor': [16, 30]}}
+[PASS] DB 閲?15 涓嫑寮?id 鍏ㄩ儴瀛樺湪浜庨〉闈㈡嫑寮忚〃  -> {'tableSize': 15, 'bad': []}
+[PASS] newPet 涓綋 ID 褰㈠ PET-\d{3}-[0-9A-Z]{6} 涓旇繛鎶?20 鍙簰涓嶉噸澶? -> {'sample': ['PET-004-2PM3CK', 'PET-004-9OMSW4', 'PET-004-E4FP6X', 'PET-004-OLI28L'], 'n': 20, 'uniq': 20, 'bad': [], 'prefixes': ['PET-004']}
+[PASS] 涓綋 ID 瀛樻。寰€杩斾笉鍙橈紙saveState 鈫?loadState 鍚?uid 閫愪竴鐩哥瓑锛? -> {'before': ['PET-004-GY24CG', 'PET-002-22Z0CN'], 'after': ['PET-004-GY24CG', 'PET-002-22Z0CN'], 'kept': 1, 'newOnes': 2}
+[PASS] 鏃у瓨妗ｆ棫鏍煎紡 uid 淇濈暀杩佺Щ姝ｅ父锛堟柊瀹犳柊鏍煎紡鍏卞瓨锛? -> {'kept': 1, 'newOnes': 2}
+[PASS] 銆屾垜鐨勫疇鐗┿€嶉潰鏉挎樉绀?No.xxx 路 ID PET-xxx-xxxxxx  -> {'rows': 1, 'pid': ['No.004 路 ID PET-004-000000']}
+[PASS] 鍥鹃壌鏄剧ず No.001~No.005 缂栧彿  -> {'dex': ['No.001', 'No.002', 'No.003', 'No.004', 'No.005'], 'codes': ['No.001', 'No.002', 'No.003', 'No.004', 'No.005']}
+screenshot -> art/db-map-small.png (鍦板浘 32px 瀹犵墿 marker)
+screenshot -> art/db-pets-id.png (鎴戠殑瀹犵墿闈㈡澘 No./ID)
+screenshot -> art/db-dex-no.png (鍥鹃壌缂栧彿)
+[PASS] 鍙楀嚮鍚屾椂瑙﹀彂锛氫激瀹抽瀛?+ 瀹瑰櫒闇囧姩 + 绮剧伒闂櫧  -> {'n': 1, 'hostAnim': 'hitShake', 'imgAnim': 'hitFlash', 'observedHit': True, 'cls': ['dmg-float'], 'text': ['-6']}
+[PASS] 椋樺瓧鎸夊厠鍒剁潃鑹诧紙鏅€?/ 鍏嬪埗 strong / 琚姷鎶?weak 涓夋。绫诲悕锛? -> ['dmg-float']
+[PASS] 鏀诲嚮鍑烘墜鎾?attack 甯с€佸彈鍑绘柟鍑虹幇 hit 鍓奖甯э紙缁撶畻閫昏緫涓嶅彉锛? -> {'log': [{'kind': 'hit', 'sid': 'metal', 'shiny': False}, {'kind': 'attack', 'sid': 'metal', 'shiny': False}, {'kind': 'hit', 'sid': 'fire', 'shiny': False}, {'kind': 'attack', 'sid': 'fire', 'shiny': False}], 'attackFrames': 8, 'hitFrames': 2, 'locks': ['0', '0', '1', '0']}
+screenshot -> art/ui-battle.png (鍙楀嚮鐬棿锛氶瀛?闂櫧/闇囧姩)
+screenshot -> art/ui-frames-attack.png / art/ui-frames-hit.png (瀹氭牸 attack_2 / hit_0)
+[PASS] 鑳滃埄灏忔紨鍑猴細妯箙 + 绮剧伒璺充竴涓嬶紙victoryJump锛? -> {'bannerCls': 'battle-banner show', 'banner': '鑳滃埄锛?+40 EXP', 'winAnim': 'victoryJump', 'label': '鍐嶆垬涓€鍦?, 'disabled': False, 'phase': 'ENDED', 'movesDisabled': True}
+[PASS] 鎴樻枟鎸夐挳鐢辩姸鎬佹満缁熶竴绠＄悊锛圗NDED 鍚庢墠缁欓噸寮€鏂囨锛? -> {'bannerCls': 'battle-banner show', 'banner': '鑳滃埄锛?+40 EXP', 'winAnim': 'victoryJump', 'label': '鍐嶆垬涓€鍦?, 'disabled': False, 'phase': 'ENDED', 'movesDisabled': True}
+screenshot -> art/ui-battle-win.png (鑳滃埄妯箙)
+[PASS] 閬撻 popup 鏈夈€屾寫鎴橀涓汇€嶅叆鍙? -> {'text': '閲戦攱閬撳満鏈ㄩ亾棣?路 棣嗕富 Lv.3锛堟湪绯伙級鎸戞垬棣嗕富', 'hasBtn': True}
+[PASS] 鐐广€屾寫鎴橀涓汇€嶈繘鍏ラ亾棣嗘垬锛堥涓荤瓑绾?= 鍑烘垬瀹?+1锛? -> {'open': True, 'title': '閬撻鎴?路 閲戦攱閬撳満', 'mode': 'gym', 'phase': 'IDLE', 'enemyLv': 3, 'myLv': 2}
+[PASS] 閬撻鑳滃埄璁板叆 state.gyms锛堟寔涔呭寲锛夊苟鏇存柊 HUD 寰界珷  -> {'has': True, 'gyms': {'g:5819,1995': {'name': '閲戦攱閬撳満', 'type': 'wood', 'wins': 1, 'firstClear': 1798156643958}}, 'pill': '寰界珷 1', 'banner': '寰界珷鍒版墜锛?+75 EXP 路 鍗囩骇锛?, 'log': ['鐏肩儳浜嗭紒', '鑳滃埄锛佽幏寰?75 缁忛獙銆?鍗囧埌 Lv.3锛?棣栨鏀诲厠 閲戦攱閬撳満锛岃幏寰楀窘绔狅紒 閬撻棰濆缁忛獙 脳1.5銆?], 'saved': ['g:5819,1995']}
+[PASS] 琛ョ粰绔欍€岄鍙栬ˉ缁欍€嶁啋 鎹曟崏 +15% 灏忔爣 + 鍐欏叆 localStorage  -> {'display': 'flex', 'text': '琛ョ粰 +15%', 'catchBonus': True, 'savedBonus': True, 'savedStops': 1, 'pop': '娴佽悿琛ョ粰绔欒ˉ缁欑珯 路 棰嗗彇鍚?5 鍒嗛挓鍐呬笉鍙啀棰嗘瘡娆″彲棰嗭細绮剧伒鐞?x2 + 鍏ㄩ槦 HP 鍥炴弧 + 涓嬫鎹曟崏 +15%鍐峰嵈涓?5:00', 'hasBtn': False}
+[PASS] 棰嗗彇鍚?popup 鍙樺喎鍗村墿浣欍€佹寜閽秷澶? -> {'display': 'flex', 'text': '琛ョ粰 +15%', 'catchBonus': True, 'savedBonus': True, 'savedStops': 1, 'pop': '娴佽悿琛ョ粰绔欒ˉ缁欑珯 路 棰嗗彇鍚?5 鍒嗛挓鍐呬笉鍙啀棰嗘瘡娆″彲棰嗭細绮剧伒鐞?x2 + 鍏ㄩ槦 HP 鍥炴弧 + 涓嬫鎹曟崏 +15%鍐峰嵈涓?5:00', 'hasBtn': False}
+[PASS] 鍐峰嵈鏈熷唴閲嶅棰嗗彇琚嫆骞舵彁绀哄墿浣欐椂闂? -> {'r': False, 'toast': '鍐峰嵈涓紝杩橀渶 5:00', 'left': 299453, 'ms': 300000}
+screenshot -> art/ui-poi.png
+[PASS] 鍔犳垚鎻愬崌瀹為檯鎴愬姛鐜囷細闅忔満鏁拌惤鍦?chance+0.10 浠嶆崟鎹夋垚鍔燂紝涓旂敤涓€娆″嵆娓? -> {'before': 1, 'after': 2, 'chanceNoBonus': 0.32000000000000006, 'success': True, 'chance': 0.4700000000000001, 'bonusNow': False, 'pill': '鍐峰嵈 4:56', 'display': 'flex'}
+[PASS] 鍔犳垚鐢ㄦ帀鍚?HUD 杞喎鍗村墿浣欙紙涓嶅啀鏄剧ず +15%锛? -> {'before': 1, 'after': 2, 'chanceNoBonus': 0.32000000000000006, 'success': True, 'chance': 0.4700000000000001, 'bonusNow': False, 'pill': '鍐峰嵈 4:56', 'display': 'flex'}
+[PASS] 鏃犲姞鎴愭椂鍚屼竴闅忔満鏁扮‘瀹炴崟鎹夊け璐ワ紙A/B 鍙嶈瘉 +15% 鐢熸晥锛? -> {'before': 2, 'after': 2, 'success': False, 'toast': '鎹曟崏鎴愬姛锛佸湡澹抽緹 Lv.1'}
+[PASS] 鐡︾墖缂撳瓨鏀瑰瓨绂诲睆 canvas 寮曠敤锛堜笉鍐嶅瓨 base64 dataURL锛夛紝LRU 涓婇檺 300  -> {'n': 55, 'types': ['object'], 'allCanvas': True, 'hasString': False, 'max': 300}
+[PASS] 瀹氫綅鑺傛祦锛氫綅绉?<15m 涓旇窛涓婃 <3s 鏃惰烦杩囧埛瀹?POI/閲嶇粯  -> {'s0': {'r': 4, 's': 0}, 's1': {'r': 4, 's': 1}, 's2': {'r': 5, 's': 1}}
+[PASS] 瀹氫綅鑺傛祦锛氫綅绉?>15m 鏃剁珛鍗抽噸绠? -> {'s0': {'r': 4, 's': 0}, 's1': {'r': 4, 's': 1}, 's2': {'r': 5, 's': 1}}
+[PASS] 鎶€鏈€猴細overlay 涓嶅啀甯?willReadFrequently锛堝彧鐢讳笉璇伙級  -> ok
+[PASS] 鎶€鏈€猴細鐡︾墖缂撳瓨涓嶅啀 toDataURL锛屾浠ｇ爜 EVOLVE_LEVEL/evolveTo 宸插垹  -> ok
+[PASS] 鎶€鏈€猴細鎴樻枟鐢?phase 鐘舵€佹満锛圛DLE/ACTING/ENDED锛夋浛浠?setTimeout 閾?+ onclick 鏀瑰啓  -> ok
+[PASS] P1-1 鐐瑰疇杩涘叆閬亣闈㈡澘锛堥噹鐢?Lv / HP 鏄剧ず銆? 涓寜閽綈澶囷級  -> {'open': True, 'wildLvText': 'Lv.1 路 娌夌ǔ', 'wildHpText': '55/55', 'wildLv': 1, 'wildHp': 55, 'wildMax': 55, 'rate': '32%', 'btns': [True, True, True, True]}
+screenshot -> art/p1-encounter.png
+[PASS] P1-1 鏀诲嚮鎵ｉ噹鐢?HP + 鎹曡幏鐜囦笂鍗囷紙婊¤ < 娈嬭锛孉/B 鏁板€兼柇瑷€锛? -> {'before': {'hp': 55, 'rate': 0.32000000000000006}, 'hpAfter': 49, 'rateAfter': 0.3985454545454546, 'log': 3, 'myHp': 50}
+[PASS] P1-1 楂樼骇鐞冨€嶇巼 > 鏅€氱悆锛堝叕寮忔柇瑷€锛? -> {'normal': 0.3985454545454546, 'great': 0.5978181818181819, 'mNormal': 1, 'mGreat': 1.5}
+[PASS] P1-1 鎶曠悆鎵ｇ悆鏁板苟鎸佷箙鍖栵紙localStorage 鍚屾锛? -> {'before': {'normal': 8, 'saved': {'normal': 8, 'great': 2}}, 'res': {'success': False, 'shakes': 2, 'chance': 0.3985454545454546}, 'after': {'normal': 7, 'saved': {'normal': 7, 'great': 2}}, 'phase': 'IDLE', 'log': ['浣犳姇鍑轰簡绮剧伒鐞冿紒锛堟崟鑾风巼 40%锛?, '宸竴鐐瑰氨鎶撳埌浜嗭紒']}
+[PASS] P1-1 澶辫触鎽?0~2 涓?+ 銆屽樊涓€鐐广€嶆棩蹇楋紙娉ㄥ叆闅忔満鏁帮級  -> {'success': False, 'shakes': 2, 'chance': 0.3985454545454546}
+[PASS] P1-1 澶辫触鍚庡彲绔嬪埢鍐嶆姇锛堟棤 30s 鍐峰嵈锛宲hase 鍥?IDLE锛? -> IDLE
+[PASS] P1-1 鎽囩悆鎴愬姛 3 涓? -> {'success': True, 'shakes': 3, 'chance': 0.3985454545454546}
+[PASS] P1-1 鎴愬姛瀹犵墿绛夌骇 = 閲庣敓绛夌骇銆乨ex+1銆侀潰鏉垮叧闂? -> {'res': {'success': True, 'shakes': 3, 'chance': 0.3985454545454546}, 'wildLv': 1, 'wildId': 'earth', 'pets': 2, 'dexNow': 1, 'lastLv': 1, 'lastSid': 'earth', 'lastExp': 0, 'before': {'pets': 1, 'dex': 0}, 'modalOpen': False, 'markerGone': False}
+screenshot -> art/p1-shake.png
+screenshot -> art/p1-catch-win.png
+[PASS] P1-1 琛ョ粰绔欓鐞冿紙+2 鏅€氱悆骞舵寔涔呭寲锛宲opup 鏂囨鍚屾锛? -> {'before': {'normal': 1}, 'after': 3, 'saved': 3, 'bonus': True, 'reward': 2, 'pop': '<b>鐞ョ弨琛ョ粰绔?/b><br>琛ョ粰绔?路 棰嗗彇鍚?5 鍒嗛挓鍐呬笉鍙啀棰?br>姣忔鍙锛氱簿鐏电悆 x2 + 鍏ㄩ槦 HP 鍥炴弧 + 涓嬫鎹曟崏 +15%<br><span class="pop-cool">鍐峰嵈涓?5:00</span>'}
+screenshot -> art/p1-stop-balls.png
+[PASS] P1-1 琛ョ粰 +15% 璁″叆闈㈡澘鎹曡幏鐜囦笖鎶曠悆鍚庢秷鑰? -> {'baseC': 0.22000000000000003, 'rateWith': 0.32600000000000007, 'bonusAfter': False, 'res': {'success': True, 'shakes': 3, 'chance': 0.37}, 'delta': 0.10600000000000004}
+[PASS] P1-2 闊虫晥锛欰udioContext 宸插垱寤?+ sfxLog 璁板綍浜嬩欢  -> {'logBefore': 0, 'muted': False, 'saved1': False, 'playedWhileMuted': False, 'logGrewWhileMuted': 1, 'unmuted': True, 'saved2': True, 'audioState': 'running', 'log': ['hit', 'shake', 'win'], 'btn': '闊虫晥'}
+[PASS] P1-2 闈欓煶寮€鍏筹細闈欓煶鏃朵笉鍙戝０ + 鐘舵€佹寔涔呭寲  -> {'logBefore': 0, 'muted': False, 'saved1': False, 'playedWhileMuted': False, 'logGrewWhileMuted': 1, 'unmuted': True, 'saved2': True, 'audioState': 'running', 'log': ['hit', 'shake', 'win'], 'btn': '闊虫晥'}
+[PASS] P1-1 閫冭窇缁撴潫閬亣锛堥潰鏉垮叧闂€侀噹鐢熺Щ闄わ級  -> {'opened': True, 'after': False, 'modalOpen': False, 'keyGone': True, 'dbg': {'pets': 7, 'me': True, 'hasCD': 1}}
+[PASS] P1-1 鐞冩暟涓?0 鏃舵姇鐞冩寜閽鐢?+ 鎻愮ず銆屾病鏈夌簿鐏电悆浜嗐€? -> {'disabled': True, 'text': '绮剧伒鐞?(x0)', 'greatDisabled': True, 'toast': '娌℃湁绮剧伒鐞冧簡'}
+screenshot -> art/ui-desktop.png
+[PASS] P1-3 5 鍙疇鍚?3 鎷涳紙2 鏀诲嚮 + 1 鍙樺寲锛屽瓧娈靛悎娉曪紝灞炴€?鑷韩浜旇锛? -> {'metal': 3, 'wood': 3, 'water': 3, 'fire': 3, 'earth': 3}
+[PASS] P1-3 浜旇閫熷害绉嶆棌鍊硷紙鐏?鏈?姘?閲?鍦燂級  -> {'metal': 8, 'wood': 11, 'water': 10, 'fire': 14, 'earth': 5}
+[PASS] P1-3 瀵规垬寮圭獥 2x2 鎷涘紡鎸夐挳缃戞牸锛? 鏍?+ 鍚嶇О + PP + 鍙敤鎬侊級  -> {'cells': 4, 'names': ['鐏姳', '鐏劙鍠峰皠', '钃勭伀', None], 'pps': ['PP 20/20', 'PP 15/15', 'PP 10/10', None], 'disabled': [False, False, False, None], 'cols': 2, 'myMoves': ['鐏姳/20', '鐏劙鍠峰皠/15', '钃勭伀/10']}
+screenshot -> art/p1-moves.png
+[PASS] P1-3 閫夋敾鍑绘嫑锛氫激瀹?+ 鏃ュ織鍚嫑寮忓悕 + PP-1  -> {'before': {'pp': 20, 'enemyHp': 999}, 'after': {'pp': 19, 'enemyHp': 908}, 'logs': ['閲庡鍑虹幇浜嗕竴鍙?鍦熷３榫燂紙Lv.6锛夛紒', '鐏厰 浣跨敤 鐏姳锛侀€犳垚 8 浼ゅ 鏆村嚮!', '鐏肩儳浜嗭紒', '鍦熷３榫?浣跨敤 钀界煶锛侀€犳垚 7 浼ゅ', '鍦熷３榫?鍙楀埌鐏肩儳浼ゅ -83锛?], 'ppText': 'PP 19/20'}
+[PASS] P1-3 PP 鑰楀敖鍚庢寜閽鐢? -> {'disabled': True, 'ppText': 'PP 0/20'}
+[PASS] P1-3 鑳藉姏绛夌骇鍊嶇巼 卤1/卤2 鐢熸晥涓斾笂闄?卤2  -> {'p1': 1.25, 'p2': 1.5625, 'p3': 1.5625, 'm1': 0.8, 'm2': 0.6400000000000001, 'm3': 0.6400000000000001, 'base': 1, 'maxCfg': 2}
+[PASS] P1-3 鍙樺寲鎷涚敓鏁堬紙闃?1 涓ゆ鍒?+2锛屼笂闄?卤2锛岀涓夋鎻愮ず鏃犳硶鍐嶆彁鍗囷級  -> {'stages': {'atk': 0, 'def': 2}, 'logs': ['闃插尽鎻愬崌浜嗭紒锛?1锛?, '闃插尽鎻愬崌浜嗭紒锛?2锛?, '宸茬粡鏃犳硶鍐嶆彁鍗囦簡锛?], 'defEff': 21.875}
+[PASS] P1-3 閫熷害鍐冲畾鍏堟墜锛堥珮鑰呭厛锛屽悓閫熺帺瀹跺厛锛? -> {'fast': ['my', 'foe'], 'slow': ['foe', 'my'], 'tie': ['my', 'foe']}
+[PASS] P1-3 鐪熷疄鍥炲悎锛氭晫鏂归€熷害鏇村揩鏃舵晫鏂瑰厛琛屽姩锛堟棩蹇楅琛屾槸鏁屾柟鎷涘紡锛? -> {'first': '鍦熷３榫?浣跨敤 钀界煶锛侀€犳垚 10 浼ゅ <span class="crit-label">鏆村嚮!</span>', 'foeMove': '钀界煶'}
+[PASS] P1-3 鏆村嚮浼ゅ鈮?.5x锛堝悓绉嶅瓙 forceCrit vs forceNoCrit锛? -> {'noCrit': 10, 'crit': 14, 'ratio': 1.4, 'critMult': 1.5}
+[PASS] P1-3 鍛戒腑鐜囷細蹇?miss 鍒嗘敮锛坮andom >= accuracy锛夎繑鍥?hit=false, dmg=0  -> {'hit': False, 'dmg': 0, 'acc': 0.9}
+[PASS] P1-3 鐏肩儳姣忓洖鍚堢粨鏉熸墸 maxHP/12锛堣嚦灏?1锛夛紝楹荤椆 25% 璺宠繃  -> {'hpAfter': 55, 'expected': 55, 'logs': ['A 鍙楀埌鐏肩儳浼ゅ -5锛?], 'skipYes': True, 'skipNo': False, 'burnFrac': 0.08333333333333333, 'paraChance': 0.25}
+[PASS] P1-3 閬亣鎴樻敾鍑绘寜閽?= 绗?1 涓敾鍑绘嫑鍚嶏紝鏃ュ織鍚嫑寮忓悕  -> {'btnText': '鐏姳', 'firstMoveName': '鐏姳', 'logs': ['鐏厰 浣跨敤 鐏姳锛侀€犳垚 8 浼ゅ 琚姷鎶椻€?鏆村嚮!', '鐏肩儳浜嗭紒', '姘存场楸?浣跨敤 姘村脊锛侀€犳垚 11 浼ゅ 鍏嬪埗!'], 'wildHp': 48}
+screenshot -> art/p1-encounter-moves.png
+[PASS] P1-3 鏁板€肩害鏉燂細10 鍦洪噰鏍峰钩鍧囧洖鍚?3~7锛屽崟鍙戜激瀹冲潎鍊?15%~30% maxHP  -> {'turns': [4, 6, 4, 5, 9, 4, 6, 4, 4, 8], 'avgTurns': 5.4, 'minT': 4, 'maxT': 9, 'avgPct': 0.2007816112586644, 'minP': 0.1111111111111111, 'maxP': 0.3409090909090909}
+[PASS] P1-3 鎴樻枟缁撴潫娓呯┖鐘舵€佷笌鑳藉姏绛夌骇  -> {'myStatus': None, 'myStages': {'atk': 0, 'def': 0}, 'enemyStatus': None, 'enemyStages': {'atk': 0, 'def': 0}}
+screenshot -> art/p1-moves-log.png
+[PASS] P1-4 绋€鏈夊害鏉冮噸鍜?= 1  -> 0.9999999999999999
+[PASS] P1-4 璺?500 鏍奸噰鏍峰垎甯冭创杩戞潈閲嶏紙卤8pp锛? -> {'sampled': {'common': 351, 'rare': 89, 'epic': 44, 'legend': 16}, 'weights': {'common': 0.7, 'rare': 0.2, 'epic': 0.08, 'legend': 0.02}}
+[PASS] P1-4 绋€鏈夊害灞炴€у€嶇巼锛坙egend>epic>rare>common锛? -> {'common': {'hp': 72, 'atk': 26, 'def': 12, 'spd': 24}, 'rare': {'hp': 77, 'atk': 27, 'def': 13, 'spd': 26}, 'epic': {'hp': 81, 'atk': 29, 'def': 13, 'spd': 27}, 'legend': {'hp': 87, 'atk': 31, 'def': 14, 'spd': 29}}
+[PASS] P1-4 绋€鏈夊害鎹曡幏鍊嶇巼锛坙egend < epic < rare < common锛? -> {'common': 0.24, 'rare': 0.216, 'epic': 0.192, 'legend': 0.156}
+[PASS] P1-4 闂厜璋冭壊鐩?鈮?鏅€氾紙绋嬪簭娲剧敓锛屼富浣撹壊/楂樺厜鍙橈紱鐪肩潧鐧戒繚鐣欙級  -> {'diff': 4, 'total': 5, 'rate': 0.01475, 'rateCfg': 0.015625, 'logHasShiny': True, 'before': 8, 'imgDiff': True}
+[PASS] P1-4 闂厜鐜団増1/64锛?000 鏍奸噰鏍凤級涓?shiny 闊虫晥鍏?sfxLog  -> {'diff': 4, 'total': 5, 'rate': 0.01475, 'rateCfg': 0.015625, 'logHasShiny': True, 'before': 8, 'imgDiff': True}
+[PASS] P1-4 蹇呭嚭 epic/legend+shiny 鏍煎瓙锛氭崟鎹夊悗 rarity/shiny 鎸佷箙鍖?+ dexShiny 璁版暟  -> {'found': [105345, 36280], 'rarity': 'legend', 'shiny': True, 'petRarity': 'legend', 'petShiny': True, 'dexShiny': 1, 'badge': False}
+[PASS] P1-5 newPet 浜у嚭鍚堟硶 iv(0~31)/nature(鈮? 绉? + 瀛樻。寰€杩斾笉涓? -> 18
+[PASS] P1-5 statsFor 鍙?iv/nature 褰卞搷锛圓/B锛歩v31 > iv0锛屾€ф牸 up/down 浜掓崲锛? -> {'lo': {'hp': 72, 'atk': 26, 'def': 12, 'spd': 24}, 'hi': {'hp': 83, 'atk': 30, 'def': 14, 'spd': 28}}
+[PASS] P1-5 閲庣敓妗ｆ纭畾鎬э紙wildBuildForCell 涓庡崟椤瑰嚱鏁颁竴鑷达級  -> {'gx': 105346, 'gy': 36281, 'rarity': 'common', 'shiny': False, 'iv': {'hp': 26, 'atk': 24, 'def': 24, 'spd': 28}, 'nature': 'balanced', 'rarity2': 'common', 'iv2': {'hp': 26, 'atk': 24, 'def': 24, 'spd': 28}, 'nat2': 'balanced'}
+[PASS] P1-6 瀹犵墿瀹炰緥 hp 鎸佷箙鍖栵紙saveState 鍐?localStorage锛? -> {'hp': 20, 'savedHp': 20, 'max': 72}
+[PASS] P1-6 鎴樻枟缁撴潫涓嶅啀鑷姩鍥炴弧锛坔p 淇濈暀 < 婊¤锛? -> {'hpAfter': 20, 'max': 72}
+[PASS] P1-6 HP=0 绂佹寮€鎴橈紙瀵规垬/閬撻缁欍€孒P 涓?0锛屽厛鍘昏ˉ缁欑珯鍥炲銆嶏級  -> {'t1': 'HP 涓?0锛屽厛鍘昏ˉ缁欑珯鍥炲', 't2': 'HP 涓?0锛屽厛鍘昏ˉ缁欑珯鍥炲', 'modalOpen': False}
+[PASS] P1-6 琛ョ粰绔欓鍙栧悗鍏ㄤ綋瀹犵墿 HP 鍥炴弧锛? popup 鏂囨鍚叏闃?HP 鍥炴弧锛? -> {'ok': True, 'hps': [63, 52], 'maxs': [63, 52], 'pop': '<b>鏄熸腐琛ョ粰绔?/b><br>琛ョ粰绔?路 棰嗗彇鍚?5 鍒嗛挓鍐呬笉鍙啀棰?br>姣忔鍙锛氱簿鐏电悆 x2 + 鍏ㄩ槦 HP 鍥炴弧 + 涓嬫鎹曟崏 +15%<br><span class="pop-cool">鍐峰嵈涓?5:00</span>'}
+[PASS] P1-6 鏃у瓨妗ｈ縼绉伙細缂?hp 鐨勮€佸疇琛ユ弧琛€ + iv/nature 榛樿  -> {'hp': 61, 'max': 61, 'ivOk': True, 'nat': 'balanced', 'rar': 'common'}
+[PASS] P1-7 鏉冮噸褰掍竴鍖栵紙鍜?1锛変笖姣忓睘鎬?> 0  -> {'sum': 1, 'dayNorm': {'metal': 0.2904290429042904, 'wood': 0.057121096725057115, 'water': 0.2843361259202843, 'fire': 0.057121096725057115, 'earth': 0.310992637725311}}
+[PASS] P1-7 鐧芥樇鐏?鏈ㄥ€嶇巼 > 澶滄櫄锛屽鏅氭按/閲?> 鐧芥樇锛堟潈閲嶅叕寮忥級  -> {'day': {'metal': 0.572, 'wood': 0.11249999999999999, 'water': 0.5599999999999999, 'fire': 0.11249999999999999, 'earth': 0.6125}, 'night': {'metal': 0.635, 'wood': 0.06, 'water': 1.0499999999999998, 'fire': 0.06, 'earth': 0.6125}}
+[PASS] P1-7 240 鏍奸噰鏍凤細鐧芥樇 vs 澶滄櫄 鐏?鏈ㄥ崰姣斿樊 鈮?10pp  -> {'dayFW': 0.263, 'nightFW': 0.133, 'diff': 0.129}
+[PASS] P1-7 鍦板舰鏉冮噸锛氭按鍩熸按/鏋楀湴鏈?鍩庨晣閲?灞卞博鍦?鍚勮嚜鍗犳瘮楂樹簬浠栫被锛堚墺10pp 妗ｏ級  -> {'water_water': 0.5333333333333333, 'forest_wood': 0.475, 'town_metal': 0.35833333333333334, 'rock_earth': 0.36666666666666664, 'sizes': {'water': 120, 'forest': 120, 'rock': 120, 'town': 120}}
+[PASS] P1-7 鍘熺伒鍩熶富灞炴€т粛鍗犱紭锛? 0.35锛? -> {'hit': 0.44166666666666665, 'n': 120}
+screenshot -> art/p1-rest-legend.png
+screenshot -> art/p1-rest-pets.png
+[PASS] 绔栧睆 390脳844锛氭棤婊氬姩鏉?/ body 鏈鎸ゅ嚭瑙嗗彛  -> {'scrollH': 844, 'innerH': 844, 'scrollW': 390, 'innerW': 390, 'bodyH': 844}
+[PASS] 绔栧睆 390脳844锛氬湴鍥鹃摵婊¤鍙ｏ紙clientHeight = innerHeight锛屽鍣?fixed 鍏ㄥ睆锛? -> {'mapH': 844, 'innerH': 844, 'mapSize': [390, 844], 'mapCss': '844px'}
+[PASS] 绔栧睆 390脳844锛氶《鏍忚创椤?/ 搴曟爮璐村簳锛堜笂涓嬮《婊′笉鐣欓粦杈癸級  -> {'hudTop': 0, 'hudBottom': 844, 'innerH': 844, 'hudH': 106}
+[PASS] 绔栧睆 390脳844锛氶《鏍忔寜閽笉婧㈠嚭锛堝叏閮ㄥ湪瑙嗗彛鍐咃級  -> [{'left': 113, 'right': 155, 'top': 39}, {'left': 161, 'right': 203, 'top': 39}, {'left': 209, 'right': 262, 'top': 39}, {'left': 268, 'right': 332, 'top': 39}, {'left': 338, 'right': 380, 'top': 39}]
+[PASS] 绔栧睆 390脳844锛歰verlay 鐢诲竷瑕嗙洊鏁村睆锛堝惈 PAD 浣欓噺锛? -> {'ovW': 870, 'ovH': 1324, 'inner': [390, 844]}
+[PASS] 闆惧眰绔栫増閾烘弧锛氶《閮?搴曢儴鏁磋閮借鏆楀箷瑕嗙洊锛堢珫鐗堟暣灞忚糠闆撅級  -> {'w': 870, 'h': 1324, 'top': 1, 'mid': 0.783, 'bottom': 1, 'cw': 870, 'ch': 1324}
+screenshot -> art/mobile-fix-map.png (390脳844 绔栧睆涓荤晫闈?
+[PASS] 200m 鍐呭父椹诲疇鏁帮細6 缁勫潗鏍囧潎 鈮? 鍙笖 鈮?00m锛堢洰鏍?6~10锛? -> {'counts': [6, 7, 7, 7, 8, 8], 'samples': [{'pt': [39.9042, 116.4074], 'n': 6, 'maxDist': 153, 'minDist': 65}, {'pt': [39.91, 116.4], 'n': 7, 'maxDist': 168, 'minDist': 17}, {'pt': [39.9, 116.415], 'n': 7, 'maxDist': 179, 'minDist': 53}, {'pt': [39.916, 116.412], 'n': 7, 'maxDist': 186, 'minDist': 54}, {'pt': [39.897, 116.398], 'n': 8, 'maxDist': 179, 'minDist': 65}, {'pt': [39.9085, 116.4205], 'n': 8, 'maxDist': 173, 'minDist': 71}]}
+[PASS] 鐜╁瀹氫綅鐐?48px锛? 鏍?脳 6px锛宨conSize/iconAnchor 鍚屾锛? -> {'size': 48, 'cssW': '48px', 'iconSize': [48, 48], 'iconAnchor': [24, 24], 'radius': 15, 'mult': 1.5, 'accFor10': 15, 'accFor60': 90}
+[PASS] 瀹氫綅绮惧害鍦堣瑙夊崐寰?脳1.5锛坅ccuracy=10 鈫?15m锛?0 鈫?90m锛? -> {'size': 48, 'cssW': '48px', 'iconSize': [48, 48], 'iconAnchor': [24, 24], 'radius': 15, 'mult': 1.5, 'accFor10': 15, 'accFor60': 90}
+screenshot -> art/mobile-fix-pokemon.png (绔栧睆澶氬疇 + 闄勮繎鍒楄〃澶氬崱)
+[PASS] 妗岄潰 1280脳800 涓嶅洖褰?+ resize 鍚庤嚜鍔ㄩ噸閾猴紙鍦板浘/overlay 璺熼殢瑙嗗彛锛? -> {'innerW': 1280, 'innerH': 800, 'scrollW': 1280, 'scrollH': 800, 'mapH': 800, 'mapSize': [1280, 800], 'hudBottom': 800, 'ovW': 1760, 'ovH': 1280}
+[PASS] file:// 鐩村紑涔熻兘娓叉煋鐭㈤噺鍍忕礌搴曞浘锛坒etch 鎴栭檷绾у簳锛孋ORS 涓嶆薄鏌擄級  -> {'tiles': 15, 'tainted': False, 'pets': 9, 'explore': '鎺㈢储 8%'}
+[PASS] prefers-reduced-motion 涓嬪緟鏈?鑴夊啿鍔ㄧ敾琚叧闂? -> {'card': 'none', 'marker': 'none', 'ring': 'none', 'dex': None, 'blinks': 18}
+[PASS] prefers-reduced-motion 涓?idle 甯т笉杞挱锛堝浐瀹?idle_0锛? -> {'n': 18, 'same': True}
+[PASS] console 鏃?error  -> []
+[PASS] 鏃犳湭鎹曡幏椤甸潰寮傚父  -> []
+
+== console (28 鏉? ==
+  [warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently
+  [warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently
+  [warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently
+  [warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently
+  [warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently
+  [warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently
+  [warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently
+  [warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently
+  [warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently
+  [warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently
+  [warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently
+  [warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently
+  [warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently
+  [warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently
+  [warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently
+  [warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently
+  [warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently
+  [warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently
+  [warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently
+  [warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently
+
+== 缁撴灉锛?72 椤归€氳繃 / 0 椤瑰け璐?==

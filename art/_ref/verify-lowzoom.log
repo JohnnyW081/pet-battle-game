@@ -1,0 +1,40 @@
+﻿[PASS] 缂╂斁鑼冨洿 3~18锛坺3 鍏ㄥ浗姒傝 + z18 鏋侀檺鏀惧ぇ锛? -> [3, 18]
+[PASS] z3 瑙嗗彛鐡︾墖鍔犺浇瀹屾垚涓斿叏閮?__snes锛圠OD锛? -> {'loadMs': 4567, 'tiles': 12, 'loaded': 12, 'snes': 12, 'lodAll': True, 'statsN': 12}
+[PASS] z3 LOD 鍙敾姘寸郴/澶х豢鍦?涓诲共娆″共锛氭棤寤虹瓚/琛楀尯/props  -> {'block': 0, 'building': 0, 'props': 0, 'roads': 0, 'water': 120895, 'green': 75713}
+[PASS] z3 鏆栬壊鐩?0 瓒婄晫锛堟娊 4 鐡︾墖 262144 鍍忕礌锛? -> {'bad': 0, 'total': 262144}
+[PASS] z3 浣庣缉鏀捐鐩栧眰闅愯棌锛氳糠闆?0 / 瀹犵墿 0 / POI 0 / 鑴夊啿鍦堜笌 explorePill 闅愯棌  -> {'lowClass': True, 'fogPx': 0, 'visPets': 0, 'poiMarkers': 0, 'poiDom': 0, 'ringDisp': 'none', 'explore': 'none'}
+[PASS] z3 5 鍩庨珮浜湀灞傚凡鏄剧ず  -> True
+[PASS] z3 drawOverlay 浣庣缉鏀惧揩璺緞涓綅 < 30ms  -> {'medianMs': 0.2, 'times': [0.1, 0.1, 0.2, 0.2, 0.2, 0.4, 0.5]}
+[PASS] z6 瑙嗗彛鐡︾墖鍔犺浇瀹屾垚涓斿叏閮?__snes锛圠OD锛? -> {'loadMs': 3951, 'tiles': 8, 'loaded': 8, 'snes': 8, 'lodAll': True, 'statsN': 8}
+[PASS] z6 LOD 鍙敾姘寸郴/澶х豢鍦?涓诲共娆″共锛氭棤寤虹瓚/琛楀尯/props  -> {'block': 0, 'building': 0, 'props': 0, 'roads': 91937, 'water': 6172, 'green': 32963}
+[PASS] z6 鏆栬壊鐩?0 瓒婄晫锛堟娊 4 鐡︾墖 262144 鍍忕礌锛? -> {'bad': 0, 'total': 262144}
+[PASS] z6 浣庣缉鏀捐鐩栧眰闅愯棌锛氳糠闆?0 / 瀹犵墿 0 / POI 0 / 鑴夊啿鍦堜笌 explorePill 闅愯棌  -> {'lowClass': True, 'fogPx': 0, 'visPets': 0, 'poiMarkers': 0, 'poiDom': 0, 'ringDisp': 'none', 'explore': 'none'}
+[PASS] z6 5 鍩庨珮浜湀灞傚凡鏄剧ず  -> True
+[PASS] z6 drawOverlay 浣庣缉鏀惧揩璺緞涓綅 < 30ms  -> {'medianMs': 0.2, 'times': [0.1, 0.1, 0.1, 0.2, 0.2, 0.2, 0.4]}
+[PASS] z8 瑙嗗彛鐡︾墖鍔犺浇瀹屾垚涓斿叏閮?__snes锛圠OD锛? -> {'loadMs': 2441, 'tiles': 8, 'loaded': 8, 'snes': 8, 'lodAll': True, 'statsN': 8}
+[PASS] z8 LOD 鍙敾姘寸郴/澶х豢鍦?涓诲共娆″共锛氭棤寤虹瓚/琛楀尯/props  -> {'block': 0, 'building': 0, 'props': 0, 'roads': 57435, 'water': 7806, 'green': 65831}
+[PASS] z8 鏆栬壊鐩?0 瓒婄晫锛堟娊 4 鐡︾墖 262144 鍍忕礌锛? -> {'bad': 0, 'total': 262144}
+[PASS] z8 浣庣缉鏀捐鐩栧眰闅愯棌锛氳糠闆?0 / 瀹犵墿 0 / POI 0 / 鑴夊啿鍦堜笌 explorePill 闅愯棌  -> {'lowClass': True, 'fogPx': 0, 'visPets': 0, 'poiMarkers': 0, 'poiDom': 0, 'ringDisp': 'none', 'explore': 'none'}
+[PASS] z8 5 鍩庨珮浜湀灞傚凡鏄剧ず  -> True
+[PASS] z8 drawOverlay 浣庣缉鏀惧揩璺緞涓綅 < 30ms  -> {'medianMs': 0.2, 'times': [0.1, 0.1, 0.1, 0.2, 0.2, 0.2, 0.5]}
+[PASS] z11 瑙嗗彛鐡︾墖鍔犺浇瀹屾垚涓斿叏閮?__snes锛圠OD锛? -> {'loadMs': 2058, 'tiles': 8, 'loaded': 8, 'snes': 8, 'lodAll': True, 'statsN': 8}
+[PASS] z11 LOD 鍙敾姘寸郴/澶х豢鍦?涓诲共娆″共锛氭棤寤虹瓚/琛楀尯/props  -> {'block': 0, 'building': 0, 'props': 0, 'roads': 59096, 'water': 11493, 'green': 60483}
+[PASS] z11 鏆栬壊鐩?0 瓒婄晫锛堟娊 4 鐡︾墖 262144 鍍忕礌锛? -> {'bad': 0, 'total': 262144}
+[PASS] z11 浣庣缉鏀捐鐩栧眰闅愯棌锛氳糠闆?0 / 瀹犵墿 0 / POI 0 / 鑴夊啿鍦堜笌 explorePill 闅愯棌  -> {'lowClass': True, 'fogPx': 0, 'visPets': 0, 'poiMarkers': 0, 'poiDom': 0, 'ringDisp': 'none', 'explore': 'none'}
+[PASS] z11 5 鍩庨珮浜湀灞傚凡鏄剧ず  -> True
+[PASS] z11 drawOverlay 浣庣缉鏀惧揩璺緞涓綅 < 30ms  -> {'medianMs': 0.1, 'times': [0, 0.1, 0.1, 0.1, 0.2, 0.2, 0.3]}
+[PASS] z3 涓嶅甫鍩庡競鍚嶏紙鍙敾鍏夊湀涓庨噾鐐癸級  -> {'labelsLayer': False, 'domLabels': []}
+[PASS] z6 5 鍩庡悕瀛楅綈鍏紙鍖椾含/涓婃捣/骞垮窞/娣卞湷/鍚堣偉锛? -> ['鍖椾含', '涓婃捣', '骞垮窞', '娣卞湷', '鍚堣偉']
+[PASS] z8/z11 鍚屾牱甯?5 鍩庡悕瀛? -> {'z8': ['鍖椾含', '涓婃捣', '骞垮窞', '娣卞湷', '鍚堣偉'], 'z11': ['鍖椾含', '涓婃捣', '骞垮窞', '娣卞湷', '鍚堣偉']}
+[PASS] LOD 淇濈暀瑕佺礌锛歾6 鏈夐亾璺儚绱犮€亃3 鏈夋按浣撴垨缁垮湴鍍忕礌  -> {'z6_roads': 91937, 'z3_water': 120895, 'z3_green': 75713}
+[PASS] z8 鍗曠摝鐗?LOD 娓叉煋涓綅 < 400ms  -> {'medianMs': 185.3, 'times': [140.5, 185.3, 185.8], 'lod': 1, 'block': 0}
+[PASS] z11 鍗曠摝鐗?LOD 娓叉煋涓綅 < 400ms  -> {'medianMs': 104.8, 'times': [104.3, 104.8, 111.4], 'lod': 1, 'block': 0}
+[PASS] 鍏堝洖 z3锛堢‘璁ゅ凡杩涘叆浣庣缉鏀撅級鍐嶅崌 z12锛氬疇鐗?POI 鑷姩鎭㈠  -> {'lowPets': 0, 'lowPoi': 0, 'z12Pets': 7, 'z12Poi': 45, 'z12PoiDom': 45}
+[PASS] z12 閫€鍑?LOD锛歭ow-zoom 绉婚櫎銆侀珮浜眰鍏抽棴銆佽糠闆?鎺㈢储搴?鑴夊啿鍦?瀹犵墿/POI 鍥炲綊  -> {'lowClass': False, 'base': False, 'labelsLayer': False, 'fogPx': 1151864, 'explore': 'flex', 'ringDisp': 'block', 'visPets': 7, 'poi': 45, 'domLabels': []}
+[PASS] z12 鐡︾墖璧板師璺緞锛歭od=0 涓旀湁琛楀尯/缁胯壊鍍忕礌锛堥潪 LOD锛? -> {'statsN': 12, 'blockSum': 7660, 'bad': 0}
+[PASS] z12 鏆栬壊鐩?0 瓒婄晫  -> {'bad': 0, 'total': 262144}
+[PASS] 鍚堣偉 z17 闈?LOD 鍗曠摝鐗囷細lod=0 + building > 0 + roads > 0  -> {'lod': 0, 'building': 390, 'roads': 875, 'water': 0, 'green': 9552, 'block': 5567, 'props': 4}
+[PASS] console error 0  -> []
+[PASS] pageError 0  -> []
+
+38 椤癸細閫氳繃 38 / 澶辫触 0

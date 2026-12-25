@@ -1,6 +1,6 @@
 # 项目进度 · 像素宠物 LBS 抓宠游戏
 
-> 更新：2026-12-24（v6 地图修复 · 全图暖色 SNES + 随机散点 + 全国地图）
+> 更新：2026-12-25（全国缩放低缩放 LOD + 文档对齐 + 战斗退场闭环本地完成；改动未 commit / 未 push）
 > 线上：https://johnnyw081.github.io/pet-battle-game/ ｜ 仓库：https://github.com/JohnnyW081/pet-battle-game
 
 ---
@@ -11,12 +11,12 @@
 
 | 项 | 状态（均为实测） |
 |---|---|
-| 本地代码 | `index.html` **4,809 行 / 574,318 字节**（v6 地图修复：全图暖色 SNES + 随机散点 + 全国地图），sha256 `653166218316bfc5aca646df757cf64d7b070375d030ebd39f476c8f0c36df7c`，`backdrop-filter`=0 |
-| Git | 代码 `ae66521`（v6 地图修复）+ 文档 `PROGRESS`；已 push，与 `origin/main` 同步；工作区干净 |
-| 线上 | 代码 `ae66521`；`Content-Length` **574,318**、sha256 与本地一致（含 `STYLE_PILOT` + `CHINA_MAP_DATA`）；线上实测：10 瓦片全 __snes、全国按钮+面板 34 省+5 城标记、地名标注层、10 只随机散点野生宠、console error 0 |
-| 最新验收 | `verify_poc.py` **172/172**；`verify_hefei_style.py` **15/15**；`verify_allstyle.py` **14/14**；`art/species-db-verify.py` **14/14**；`art/verify.py` 39 项 / `art/frames-verify.py` 24 项；console error 0 |
+| 本地代码 | `index.html` **4,814 行 / 580,768 字节**（v6 地图修复 + 全国缩放 `ZOOM_MIN 3` + z<12 低缩放 LOD + 战斗结算自动退场），sha256 `7ec4d9acc9d677c0b8fca28f305be7bdd0e657c5c849e0a7d7a84e2c11e82436`，`backdrop-filter`=0；**改动未提交**（备份 `index.html.bak-battle-exit` / 上一轮 `index.html.bak-nation-zoom`） |
+| Git | HEAD `c13e6c2`（文档）+ 代码 `ae66521`（v6 地图修复）；本地工作区有本轮未提交改动（`index.html`、`art/_ref/verify_poc.py`、三份文档、新验收脚本/报告等） |
+| 线上 | 代码 `ae66521`；`Content-Length` **574,318**、sha256 `65316621…`（含 `STYLE_PILOT` + `CHINA_MAP_DATA`）；线上实测：10 瓦片全 __snes、全国按钮+面板 34 省+5 城标记、地名标注层、10 只随机散点野生宠、console error 0；**本轮改动尚未上线** |
+| 最新验收 | `verify_poc.py` **173/173**；`verify_battle_exit.py` **12/12**；`verify_lowzoom.py` **38/38**；`verify_hefei_style.py` **15/15**；`verify_allstyle.py` **14/14**；`art/species-db-verify.py` **14/14**；`art/verify.py`、`art/frames-verify.py` 全过；console error 0 |
 
-版本含：五行 5 只精灵（锚点 + 45 帧动画）· 真实矢量自绘像素地图（OpenFreeMap）· 5 城区域白名单（北上广深 + 合肥）· 捕捉流程 / 音效 / 招式 / 稀有度闪光 / 个体值性格 / HP 持久化 / 时间地形权重 · 道馆 / 补给站闭环 · 精灵数据库 + 个体 ID `PET-xxx-xxxxxx` · 竖屏顶满 · 缩放 12~18 · 刷宠保底 ≥5 只。
+版本含：五行 5 只精灵（锚点 + 45 帧动画）· 真实矢量自绘像素地图（OpenFreeMap 暖色 SNES）· 5 城区域白名单（北上广深 + 合肥）· 捕捉流程 / 音效 / 招式 / 稀有度闪光 / 个体值性格 / HP 持久化 / 时间地形权重 · 战斗胜/负结算先出结果后自动退出战斗画面（1.3s）、战斗中手动退出即停不后台结算 · 道馆 / 补给站闭环 · 精灵数据库 + 个体 ID `PET-xxx-xxxxxx` · 竖屏顶满 · 缩放 3~18（z<12 低缩放 LOD：只画水系/大绿地/主干次干路，隐藏迷雾/灵域/圈/宠物/POI，5 城高亮 + z≥6 城市名）· 200m 内随机散点刷宠 6~10 只保底。
 
 ---
 
@@ -55,6 +55,7 @@
 - **时间 / 地形权重**：白昼/夜晚 + 4 地形（加性 0.5，权重和=1）；实测夜晚与白昼火木差 11.2pp、地形占比 0.375~0.475。
 - **道馆 / 补给站闭环**：馆主等级 = 出战宠+1；胜利经验 ×1.5；徽章写 `state.gyms` 持久化；补给站 5 分钟冷却 + 下次捕捉 +15%（用一次即清）。
 - **战斗状态机**：`phase: IDLE|ACTING|ENDED`，结算防连点；老存档 v2/v1 → v3 迁移。
+- **战斗退场闭环**：胜/负结算先出横幅 + toast + 经验/HP 落盘，`BATTLE_EXIT_DELAY_MS=1300` 后自动关闭 `#battleModal` 回地图；战斗中点「退出」→ `quitBattle()` 立刻关闭面板并标 ENDED/forfeited（`battleToken` 令残留回合定时器失效，不后台继续结算）；多次/连续开战 `battleCloseTimer` 与 token 隔离，旧定时器不污染新战斗。
 - **定位节流 / 刷宠**：`refreshPets` 按 `meLatLng`，拖图不刷远处怪；空场保底 1 只（配合 MIN_SPAWN_COUNT 5）。
 
 ### 技术债
@@ -62,32 +63,34 @@
 
 ### 文档 / 验收资产
 - `PROJECT-MAP.md`（路径地图+进度+计划）、`AGENTS.md`、`PROGRESS.md`、`PI-ROSTER.md`、`art/HANDOFF-{ART,MAP,UI,LEAD}.md`、`art/SESSION-CONTEXT.md`。
-- `art/_ref/verify_poc.py`（175 项）、`art/species-db-verify.py`（14 项）、`art/verify.py`（39）、`art/frames-verify.py`（24）；各阶段 `*-BRIEF.md` / `*-DONE.md` 与截图齐全。
+- `art/_ref/verify_poc.py`（173 项）、`art/_ref/verify_battle_exit.py`（12 项，战斗退场闭环）、`art/_ref/verify_lowzoom.py`（38 项，全国缩放）、`art/species-db-verify.py`（14 项）、`art/verify.py`（39）、`art/frames-verify.py`（24）；各阶段 `*-BRIEF.md` / `*-DONE.md` 与截图齐全。
 
 ---
 
 ## 3. 未完成清单（含验收标准 + 涉及文件）
 
-### 待用户拍板
+### 已在本轮完成（2026-12-25，本地未提交）
 | # | 做什么 | 验收标准 | 涉及文件 |
 |---|---|---|---|
-| — | **全国缩放**：`ZOOM_MIN 12→3` + 低缩放 LOD（跳过逐格迷雾、道路只画主干/次干/水系/大绿地、隐藏宠物/200m 圈/POI、可选 5 城高亮） | z3~z11 可浏览不卡；z12+ 现有 175 项不回归 | `index.html` |
+| ✅ | **全国缩放**：`ZOOM_MIN 12→3` + `LOD_MAX_ZOOM 12` 低缩放 LOD（z<12 瓦片只画水系/大绿地/主干次干路，跳过建筑/街区/props；覆盖层跳过迷雾/灵域/200m 圈；宠物/POI 隐藏；5 城高亮圈 + z≥6 城市名） | 实测 z3/z6/z8/z11 全 LOD、暖色盘 0 越界、迷雾 0、z12 回升正常；`verify_lowzoom.py` **38/38**、`verify_poc.py` **172/172**（缩放断言改为 3~18） | `index.html`、`art/_ref/verify_lowzoom.py`、`art/_ref/verify_poc.py`、`art/_ref/lowzoom-report.json` |
+| ✅ | **P0-2 文档对齐**：`DESIGN.md` / `ROADMAP.md` / `GAMEPLAY-ANALYSIS.md` 按现状重写 | 三份文档与 `index.html` 一致（五行 5 只、无进化、OpenFreeMap 矢量、5 城白名单、200m、z3~18 + LOD） | `DESIGN.md`、`ROADMAP.md`、`GAMEPLAY-ANALYSIS.md` |
+| ✅ | **战斗退场闭环**：胜/负结算先出结果（横幅 + toast + 经验/HP 落盘）→ `1300ms` 后自动退出战斗画面回地图；战斗中「退出」立即终止且不再后台结算（`battleToken` 隔离旧回合定时器）；连续开战不被旧定时器污染 | `verify_battle_exit.py` **12/12**（胜/负自动关闭、数据落盘、ACTING 中退出无后台结算、退出后立刻开新战旧定时器失效）；`verify_poc.py` **173/173**（新增 1 条自动退出断言，3 处 `click('#btnCloseBattle')` 改为直接 remove open） | `index.html`（备份 `index.html.bak-battle-exit`）、`art/_ref/verify_battle_exit.py`、`art/_ref/battle-exit-report.json` |
 
-### P0 · 收尾
+### 待用户拍板 / P0 · 收尾
 | # | 做什么 | 验收标准 | 涉及文件 |
 |---|---|---|---|
-| P0-1 | ~~commit + push~~ ✅ 代码已上线（`aff210a`→`ac21a67`→`778dc1c`→`1ffcf34`→`acb7ea7`），`a3953b2` 文档已提交 | `git status` 干净；HEAD == origin/main | `PROGRESS.md`、`PROJECT-MAP.md`、`art/HANDOFF-*.md` |
-| P0-2 | **文档对齐**：`DESIGN.md` / `ROADMAP.md` / `GAMEPLAY-ANALYSIS.md` 还写旧设定（6 属性 12 种 / OSM / 879 行 / 进化），需按现状重写 | 三份文档不再出现失效事实；现状表与 `index.html` 一致（五行 5 只、无进化、3798 行、OpenFreeMap 矢量、5 城白名单、200m） | `DESIGN.md`、`ROADMAP.md`、`GAMEPLAY-ANALYSIS.md` |
-| P0-3 | **手机真机验收**（HTTPS）：授权定位、走动、迷雾、200m 捕捉、对战、道馆/补给站 popup、竖屏顶满、32px 宠物、ID 显示 | 真机各 1 次成功记录（截图 + 结论）；性能/耗电主观记录 | 线上 URL（无代码改动） |
-| P0-4 | **备份与冗余产物处置**：12 个 `index.html.bak-*`、`art/_ref` 旧栅格调参产物、三代旧截图 | 明确保留/删除并执行；删前先问用户 | 根目录 `.bak-*`、`art/_ref/` |
+| P0-1 | **本轮 commit + push**（全国缩放 + 文档对齐 + 战斗退场闭环）：本地改动已完成验收，待用户同意后提交上线 | `git status` 干净；HEAD == origin/main；线上 sha256 与本地一致 | `index.html`、`DESIGN.md`、`ROADMAP.md`、`GAMEPLAY-ANALYSIS.md`、`PROGRESS.md`、`PROJECT-MAP.md`、验收脚本 |
+| P0-2 | ~~文档对齐~~ ✅ 2026-12-25 已重写三份文档并同步本文件/PROJECT-MAP | 无失效旧设定，现状数字与 `index.html` 一致 | — |
+| P0-3 | **手机真机验收**（HTTPS）：授权定位、走动、迷雾、200m 捕捉、对战、道馆/补给站 popup、竖屏顶满、32px 宠物、ID 显示、低缩放浏览 | 真机各 1 次成功记录（截图 + 结论）；性能/耗电主观记录 | 线上 URL（无代码改动） |
+| P0-4 | **备份与冗余产物处置**：16 个 `index.html.bak-*`、`art/_ref` 旧栅格调参产物、三代旧截图 | 明确保留/删除并执行；删前先问用户 | 根目录 `.bak-*`、`art/_ref/` |
 
 ### P2 · 留存内容
 | # | 做什么 | 验收标准 |
 |---|---|---|
 | P2-1 | 新手引导 / 每日任务（走 1km·抓 3 只·赢 2 场）/ 步数奖励 | 首次 3 步引导；每日 3 条可领奖；跨日重置 |
-| P2-2 | 金币 + 商店 + 道具（球/药水/进化石） | 金币来源与消耗闭环；库存持久化 |
+| P2-2 | 金币 + 商店 + 道具（球/药水/补给道具） | 金币来源与消耗闭环；库存持久化 |
 | P2-3 | 404 页 + `og:image` 分享卡片 | `curl -I` 404 页；`og:image` 真实 PNG 可访问 |
-| P2-4 | 数值调优（CONFIG 单点可调） | 改动后 175 项不回归 |
+| P2-4 | 数值调优（CONFIG 单点可调） | 改动后 `verify_poc.py` 173 项 + `verify_battle_exit.py` 12 项 + `verify_lowzoom.py` 38 项不回归 |
 | P2-5 | 架构拆分（battleEngine / storage / overlayRenderer） | 纯逻辑层 Node 可单测 |
 | P2-6 | 玩家精灵 16×16 升级；`art/custom/` 空模板 | 模板可用、规范检查通过 |
 
@@ -100,30 +103,35 @@
 
 ## 4. 已知问题 / 限制
 
-1. **矢量数据 maxzoom 14**（z15~18 overzoom，稀疏处 z17 偏空）；低缩放 POI 偏密；`place` 地名未画。
+1. **矢量数据 maxzoom 14**（z15~18 overzoom，稀疏处 z17 偏空）；低缩放 z<12 隐藏宠物/POI/迷雾（设计如此）。
 2. **真机未验**：地址栏动画/触控/GPS 走动/iOS Safari·微信内置/长时运行。
 3. **音效未人耳试听**；AI 出招只用第 1 招；每宠 3 招（第 4 格空位）；状态槽单一；地形为哈希伪地形。
 4. **道馆 / 补给站** 线上仅经无头验证，未真机点击。
 5. **ELEMENT_STATS 与 species-db 仍双写**（`apply_species_db.py` 以 ELEMENT_STATS 为源重生成 DB）。
 6. **OpenFreeMap 长期限流未验**；归属三源必须保留。
-7. **文档过时**：`DESIGN.md` / `ROADMAP.md` / `GAMEPLAY-ANALYSIS.md` 待 P0-2 重写；`art/*-BRIEF.md` 属历史简报，不再当现状引用。
-8. **备份冗余**：12 个 `.bak-*`、`art/_ref` 旧栅格产物、三代截图并存，待 P0-4 处置。
-9. **体积**：单文件 3,798 行 / 263KB（字体 base64 + 精灵/帧数据 + 矢量解码），P2-5 拆分前每次改动成本递增。
+7. **文档过时**：`DESIGN.md` / `ROADMAP.md` / `GAMEPLAY-ANALYSIS.md` 已于 2026-12-25 按现状重写；`art/*-BRIEF.md` 属历史简报，不再当现状引用。
+8. **备份冗余**：16 个 `.bak-*`、`art/_ref` 旧栅格产物、三代截图并存，待 P0-4 处置。
+9. **体积**：单文件 4,814 行 / 580,768 字节（字体 base64 + 精灵/帧数据 + 矢量图集 + 全国边界 34 省），P2-5 拆分前每次改动成本递增。
 10. **push 网络**：本机直连 GitHub 易 `schannel` 握手失败，需 TCP relay（见 `art/DEPLOY-DONE.md`；模板 `D:/tmp/push_relay.py` 用完已删）。
+11. **低缩放 LOD 边界**：z<12 按设计隐藏宠物/POI/迷雾；`verify_poc.py` 的缩放断言已从 `[12,18]` 改为 `[3,18]`（新验收标准，其余 171 条未放宽）。
+12. **战斗退场延时**：结算后固定 1.3s 才自动关闭面板（`BATTLE_EXIT_DELAY_MS`），与 toast 淡出同长度；经验/HP 已在关闭前落盘。仅无头 390×844 验证，真机未验。
 
 ---
 
 ## 5. 下一步建议
 
-1. **用户拍板全国缩放**（最快下一步，`ZOOM_MIN 12→3` + LOD）。
-2. **P0-2 文档对齐**（改 3 份文档，不动代码）。
-3. **P0-3 真机验收**（手机实测一轮并记录）。
-4. **P0-4 备份处置**（先列清单请用户确认再删）。
+1. **用户拍板本轮上线**（commit + push 全国缩放 + 文档对齐 + 战斗退场闭环，验收全过）。
+2. **P0-3 真机验收**（手机实测一轮并记录，含低缩放浏览与战斗胜负退场）。
+3. **P0-4 备份处置**（先列清单请用户确认再删）。
 
 ```powershell
-# 本地验收（175 项，约 4~5 分钟；先起服务，验完关掉）
+# 本地验收（先起服务，验完关掉）
 python -m http.server 8099 --bind 127.0.0.1
-python art\_ref\verify_poc.py
+python art\_ref\verify_battle_exit.py  # 战斗退场闭环 12 项
+python art\_ref\verify_lowzoom.py      # 全国缩放 38 项
+python art\_ref\verify_poc.py           # 主验收 173 项
+python art\_ref\verify_hefei_style.py   # 15 项
+python art\_ref\verify_allstyle.py      # 14 项
 python art\species-db-verify.py
 python art\verify.py; python art\frames-verify.py
 ```
@@ -164,3 +172,6 @@ python art\verify.py; python art\frames-verify.py
 | 2026-12-24 | **合肥试点 · 暖色 SNES 地图**（本地未提交）：`CONFIG.STYLE_PILOT={city:'hefei',renderer:'snes'}` 仅合肥命中走 §3.5 暖色渲染器（图集 base64 内嵌 9,260B / 20 tile key + 9 prop key：草地变体、双帧水纹+岸线、四级道路、伪崖壁 3 行、z≥14 props≤80 确定性哈希、暖色降级底、深褐灵域缝），其余 4 城旧暗色路径未动；`index.html` 4,329 行 / 263,232→**300,390 字节**（+37KB）；新增 `art/_ref/verify_hefei_style.py` | `verify_poc.py` **175/175 通过**（北京）；`verify_hefei_style.py` **16/16 通过**：暖色盘 57 色、盘外色 0、画面平均明度 160.1、z12 props 0 / z14 2 / z16 4、同瓦片两次渲染逐像素一致、伪崖壁块 z14=6、**合肥 z14 单瓦片纯绘制中位 114.5ms**（≤130ms 目标，独立复跑 121.9ms）、北京仍 16 色旧渲染、console error 0；截图 `art/style-proposal/hefei-mobile.png`/`hefei-z14.png`/`hefei-z17.png` | **未 commit / 未 push**；备份 `index.html.bak-hefei-style`（263,232B）；构建脚本 `art/style-proposal/_embed_tileset.py` + `_apply_hefei.py`；已知未完成项（像素比例 2× 非 4×、崖壁缺 2px 投影且 z17 城区为 0、props 候选 8×8 块非 4×4）详见 `art/HEFEI-PILOT-DONE.md` |
 | 2026-12-24 | **上线合肥试点版**：commit `19939de`（34 文件 / +6301 −48，连同 `e41e9a3` 文档提交）push 到 `origin/main`，GitHub Pages 生效；线上 = 本地最新版（sha256 零差异）。24 张验收截图 `git restore` 回 HEAD，验收过程产物写入 `.gitignore` 本地保留 | `curl` 200 / `Content-Length` **300,390** / sha256 与本地**完全一致** `12a357d9…` / 含 `STYLE_PILOT`；本地独立验收 175/175 + 16/16；8099 残留 http.server 2 个已清理 | commit **`19939de62319152ad838ac7c18d83af73e828326`**；备份 `index.html.bak-hefei-style`；详见 `art/HEFEI-PILOT-DONE.md` |
 | 2026-12-24 | **v6 地图修复**（用户反馈：野生宠要随机分布 / 地图没和实际地图结合 / 要全国地图）：①刷宠改为 200m 内随机散点（`randomPointNear` 面积均匀，6~10 只，`Math.random` 全随机：物种按灵域×时间×地形权重、等级 1~5、稀有度/闪光/IV/性格；走出 200m 消失、不足补刷；key=实例 w1…，旧 `addPetMarker` 兼容）；②`renderSnesTile` 重写为 v2 几何优先：128×128 art 像素直接按真实 `landuse`/`landcover`/`water`/`waterway`/`transportation`/`building` 轮廓分类，图集只作纹理采样（`SNES.tilePx` 逐像素 RGB），真实建筑屋顶色 + 深棕描边，岸线按真实水陆交界；props 只落草地/林地；③**全图统一暖色 SNES**（`snesTileOn` 恒 true），删 3 行伪崖壁；④新增 `canvas.map-labels` 地名/道路名标注层（OpenFreeMap `place`/`transportation_name`，z14+ 街道名，`__noMapLabels` 可关）；⑤新增「全国」按钮 + `#nationModal` 全国地图面板：内嵌 34 省边界（`art/china-provinces.json` ← 阿里 DataV 100000_full，`art/_ref/build_china_outline.py` 生成，源数据约 580KB → 压紧 250KB），5 城金色点+半径圈+我的位置，拖动/缩放/点城市跳转/回全局 | `art/_ref/verify_allstyle.py` **14/14**（5 城全 SNES、0 越界色、合肥 z17 真实 building 390 + roads 875、标注层有像素、全国面板 34 省 + 5 城标记、随机散点两次刷新位置不同/6~10 只/≤200m、console error 0）；`art/_ref/verify_hefei_style.py` **15/15**（z14 单瓦片中位 48.3ms ≤130、z17 building=390、北京也 SNES、0 越界）；`art/_ref/verify_poc.py` v6 对齐（见日志）| 未 commit / 未 push；备份 `index.html.bak-mapfix`；`index.html` 300,390 → 574,318 字节（+全国边界 250KB）；详见 `art/MAPFIX-DONE.md` |
+| 2026-12-25 | **全国缩放 + 低缩放 LOD**（本地未提交）：`ZOOM_MIN 12→3`；新增 `CONFIG.LOD_MAX_ZOOM:12` / `LOW_ZOOM_LABEL_MIN:6`；`renderSnesTile` 在 z<12 只画水系/大绿地/landcover wood/farmland/主干次干路（跳过建筑/街区用地/props/支路及以下，stats 带 `lod`）；`drawOverlay` z<12 直接返回（不画迷雾/灵域/200m 圈），`refreshPets/refreshPoi` 低缩放跳过/清空；CSS `.low-zoom` 隐藏 `.marker-pet/.marker-poi/.pulse-ring/#explorePill`；新增 `lowZoomBase`（5 城金色半径圈+圆点）与 `lowZoomLabels`（z≥6 城市名），`zoomend/moveend` 调 `updateLowZoomLod`；`__mapPoc` 增出 `LOD/drawOverlay/drawMapLabels`；`index.html` 4,809→4,883 行 / 574,318→579,077 字节 | `art/_ref/verify_lowzoom.py` **38/38**（z3/z6/z8/z11 全 LOD、暖色盘 0/262144 越界、迷雾 0、宠物/POI 隐藏、drawOverlay 中位 ≤0.2ms、单瓦片中位 z8 185.3ms / z11 104.8ms、z12 回归、z17 合肥 building 390 + roads 875）；`verify_poc.py` **172/172**（仅缩放断言 `[12,18]→[3,18]`）；`verify_hefei_style.py` **15/15**、`verify_allstyle.py` **14/14**、`species-db-verify.py` **14/14**、`art/verify.py`/`art/frames-verify.py` 全过；console error 0 / pageError 0 | 未 commit / 未 push；备份 `index.html.bak-nation-zoom`（574,318B）；验收日志 `art/_ref/verify-lowzoom*.log`；详见 `art/NATION-ZOOM-DONE.md` |
+| 2026-12-25 | **文档对齐（P0-2）**：重写 `DESIGN.md` / `ROADMAP.md` / `GAMEPLAY-ANALYSIS.md` 对齐现状（五行 5 只、无进化、OpenFreeMap 矢量自绘、5 城白名单、200m 随机散点 6~10 只、z3~18 + z<12 LOD）；同步 `PROGRESS.md` 快照/待办/已知问题/记录表与 `PROJECT-MAP.md` | 三份文档不再含失效旧设定（6 属性 12 种/OSM/879 行/进化/12~18），数字与 `index.html`/验收实测一致 | 未改代码；未 commit / 未 push；详见 `art/DOCS-ALIGN-DONE.md` |
+| 2026-12-25 | **战斗退场闭环**（本地未提交）：胜/负结算先出横幅 + toast + 经验/HP 落盘，`CONFIG.BATTLE_EXIT_DELAY_MS=1300` 后自动关闭 `#battleModal` 回地图；战斗中「退出」→ `quitBattle()` 立即 ENDED/forfeited、关闭面板、toast「已退出战斗」，新增 `battleTokenSeq` 让残留回合 `nextStep` 定时器失效（不后台结算）；`startBattle` 清旧 `battleCloseTimer`、`__mapPoc` 增出 `quitBattle`；`index.html` 4,883→4,814 行 / 579,077→580,768 字节（sha256 `7ec4d9ac…`）；`verify_poc.py` 新增 1 条自动退出断言、3 处 `click('#btnCloseBattle')` 改 `classList.remove('open')` | 新增 `art/_ref/verify_battle_exit.py` **12/12**（胜利/失败横幅+toast→自动关闭、数据落盘、ACTING 中退出 2.2s 后日志/HP/回合不变、退出后立刻开新战 1.6s 仍 IDLE、console error 0）；`verify_poc.py` **173/173**；`verify_lowzoom.py` **38/38**、`verify_hefei_style.py` **15/15**、`verify_allstyle.py` **14/14**、`species-db-verify.py` **14/14**、`art/verify.py`/`art/frames-verify.py` 全过 | 未 commit / 未 push；备份 `index.html.bak-battle-exit`（579,077B）；详见 `art/BATTLE-EXIT-DONE.md` |

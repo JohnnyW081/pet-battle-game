@@ -1,0 +1,301 @@
+﻿diff --git a/art/_ref/verify_poc.py b/art/_ref/verify_poc.py
+index 8700a24..8819854 100644
+--- a/art/_ref/verify_poc.py
++++ b/art/_ref/verify_poc.py
+@@ -344,5 +344,6 @@ with sync_playwright() as pw:
+           info['maxPetDist'])
+     check('閬撻/琛ョ粰绔欏凡鐢熸垚', info['poiCount'] > 0, info['poiCount'])
+-    check('缂╂斁闄愬埗 12~18锛堝彲缂╁埌 z12 鐪嬭寖鍥达級', info['zoomLimits'] == [12, 18], info['zoomLimits'])
++    check('缂╂斁闄愬埗 3~18锛坺3 鍏ㄥ浗姒傝 + z18 鏋侀檺鏀惧ぇ锛屼綆缂╂斁 LOD 瑙?verify_lowzoom锛?,
++          info['zoomLimits'] == [3, 18], info['zoomLimits'])
+     check('浜旇鐩稿厠琛ㄦ纭?,
+           info['strong'] == {'metal': ['wood'], 'wood': ['earth'], 'earth': ['water'],
+@@ -749,5 +750,5 @@ with sync_playwright() as pw:
+     print('screenshot -> art/p1-moves-log.png')
+ 
+-    page.click('#btnCloseBattle')
++    page.evaluate("() => document.getElementById('battleModal').classList.remove('open')")
+     page.wait_for_timeout(300)
+ 
+@@ -1204,6 +1205,12 @@ with sync_playwright() as pw:
+     page.screenshot(path='art/ui-battle-win.png')
+     print('screenshot -> art/ui-battle-win.png (鑳滃埄妯箙)')
+-    page.click('#btnCloseBattle')
+-    page.wait_for_timeout(250)
++    auto_closed = False
++    for _w in range(14):
++        if not page.evaluate("() => document.getElementById('battleModal').classList.contains('open')"):
++            auto_closed = True
++            break
++        page.wait_for_timeout(250)
++    check('鎴樻枟鑳滃埄鍚庤嚜鍔ㄩ€€鍑烘垬鏂楃敾闈紙缁撴灉鍏堣娓咃紝鍐嶈嚜鍔ㄥ叧闂潰鏉垮洖鍦板浘锛?,
++          auto_closed and vic['phase'] == 'ENDED', {'autoClosed': auto_closed, 'phase': vic['phase']})
+ 
+     # ---- 閬撻锛氭寫鎴樺叆鍙?+ 寰界珷璁板綍 ----
+@@ -1264,5 +1271,5 @@ with sync_playwright() as pw:
+           badge['has'] and badge['pill'].strip().endswith('1') and badge['pill'].strip().endswith(str(len(badge['gyms'])))
+           and gym_key in badge['saved'], badge)
+-    page.click('#btnCloseBattle')
++    page.evaluate("() => document.getElementById('battleModal').classList.remove('open')")
+     page.wait_for_timeout(250)
+ 
+diff --git a/index.html b/index.html
+index 0725712..f02c7cc 100644
+--- a/index.html
++++ b/index.html
+@@ -353,4 +353,17 @@
+      v1.2.0 搂1.1锛氱壒鏁堝眰 alpha 鍙敤鍥哄畾妗ｏ紙0.5 鈫?0.25 鈫?0锛?*/
+   .pulse-ring { position:absolute; left:0; top:0; pointer-events:none; }
++
++  /* 浣庣缉鏀?LOD锛坺<12 鍏ㄥ浗姒傝锛夛細瀹犵墿/POI/鑴夊啿鍦堥殣钘忥紝5 鍩庨珮浜眰鏄剧ず */
++  .low-zoom .marker-pet, .low-zoom .marker-poi, .low-zoom .pulse-ring { display:none !important; }
++  .low-zoom #explorePill { display:none; }
++  .lowzoom-dot { background:none; border:none; pointer-events:none; }
++  .lowzoom-region-label { background:none; border:none; pointer-events:none; }
++  .lowzoom-region-label span {
++    position:absolute; left:0; top:0; transform:translate(-50%, -150%);
++    white-space:nowrap; font-family:"FusionPixel",ui-monospace,monospace; font-size:11px; line-height:1;
++    color:#fff3c4; background:rgba(20,15,7,.82); padding:2px 4px 1px;
++    border:1px solid #1c1408; box-shadow:inset 0 0 0 1px #ffd36b;
++    text-shadow:1px 1px 0 #05070f;
++  }
+   .pulse-ring > i {
+     position:absolute; inset:0; border-radius:50%;
+@@ -565,5 +578,11 @@ if (!window.L) {
+     PIXEL_BLOCK: 4,           // 256 鐡︾墖 鈫?64脳64 閫昏緫鍍忕礌 鈫?4脳4 鍍忕礌鍧?     TILE_CACHE_MAX: 300,      // 娓叉煋濂界殑鐡︾墖 LRU 涓婇檺锛?56脳256 canvas 鈮?256KB 鈫?宄板€?~75MB锛?-    ZOOM_MIN: 12, ZOOM_MAX: 18,     // z12 鍙缉鐪嬭寖鍥达紝z18 鏋侀檺鏀惧ぇ锛堟暟鎹?overzoom锛?+    ZOOM_MIN: 3, ZOOM_MAX: 18,      // z3 鍏ㄥ浗姒傝锛堜綆缂╂斁 LOD锛夆啋 z12 璇︾粏鍦板浘 鈫?z18 鏋侀檺鏀惧ぇ锛堟暟鎹?overzoom锛?+    /* ---------- 浣庣缉鏀?LOD锛堝叏鍥界缉鏀撅級----------
++       z < LOD_MAX_ZOOM 璧拌交閲忚矾寰勶細鐡︾墖鍙敾 姘寸郴/澶х豢鍦?涓诲共娆″共璺紝涓嶇敾寤虹瓚/灏忚矾/props锛?+       瑕嗙洊灞傝烦杩囪糠闆?鐏靛煙/200m 鍦堬紱瀹犵墿/POI 闅愯棌锛? 鍩庨珮浜樉绀猴紙z>=LOW_ZOOM_LABEL_MIN 甯﹀煄甯傚悕锛夈€?+       z >= LOD_MAX_ZOOM 淇濇寔鍘熻涓猴紙楠屾敹 172 椤逛笉鍙橈級銆?*/
++    LOD_MAX_ZOOM: 12,
++    LOW_ZOOM_LABEL_MIN: 6,     // 5 鍩庡悕瀛楀湪 z>=6 鎵嶆樉绀猴紙z3~5 鍙敾鍏夊湀涓庨噾鐐癸紝閬垮厤鍚嶅瓧鍙犲湪涓€璧凤級
+ 
+     /* POI 灏忚皟鑹叉澘锛埪?锛氬浘鏍囩被鍏佽鐙珛鐩?鈮?6 鑹诧紱'#' 涓?1px 绾粦澶栨锛?*/
+@@ -638,4 +657,5 @@ if (!window.L) {
+     HIT_HOLD_MS: 120,
+     ACTION_STEP_MS: 660,      // 涓€娆¤鍔紙attack鈫抙it锛夋挱瀹屽啀杩涗笅涓€姝ワ紝閬垮厤鍔ㄧ敾琚笅涓€姝ヨ鐩?+    BATTLE_EXIT_DELAY_MS: 1300, // 鎴樻枟缁撶畻锛堣儨/璐?閫€鍑猴級鍚庤嚜鍔ㄥ叧闂垬鏂楅潰鏉跨殑寤舵椂锛堝厛璁╃粨鏋滄í骞? toast 闇插嚭锛?     SPRITE_DISPLAY: 32,       // 鍦板浘瀹犵墿鏄剧ず灏哄锛?4鈫?2 缂╁皬涓€鍗婏級锛涘彧鍏佽鏁存暟鍊?32 / 64 / 96
+ 
+@@ -1661,4 +1681,5 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+   function renderSnesTile(layers, coords, dz, dx, dy) {
+     const t0 = Date.now();
++    const low = coords.z < CONFIG.LOD_MAX_ZOOM;   // 浣庣缉鏀?LOD锛氬叏鍥芥瑙堝彧鐢?姘寸郴/澶х豢鍦?涓诲共娆″共璺?     const N = SNES_N, TS = SNES_TILE, NB = SNES_BLOCKS;
+     const scale = Math.pow(2, coords.z - dz);
+@@ -1676,7 +1697,7 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+     };
+ 
+-    /* 1 鐢ㄥ湴锛氶摵瑁?瑁稿湴锛堢湡瀹?landuse 杈圭晫锛夛紱residential 鐣欎綔鑽夊湴闄㈣惤 */
++    /* 1 鐢ㄥ湴锛氶摵瑁?瑁稿湴锛堢湡瀹?landuse 杈圭晫锛夛紱residential 鐣欎綔鑽夊湴闄㈣惤锛堜綆缂╂斁 LOD 璺宠繃锛?*/
+     const luF = featsOf('landuse');
+-    if (luF) {
++    if (!low && luF) {
+       const k = kOf('landuse');
+       paint(snesCellMask(mc, k, offX, offY, luF, function (p) {
+@@ -1733,7 +1754,7 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+       for (let i = 0; i < marks.length; i++) cls[marks[i][0]] = marks[i][1];
+     }
+-    /* 5 鐪熷疄寤虹瓚杞粨锛坺14 鏁版嵁閲屼篃鍚皬妤硷紱杩囧ぇ鐨勫悎骞惰鍖鸿烦杩囷級 */
++    /* 5 鐪熷疄寤虹瓚杞粨锛坺14 鏁版嵁閲屼篃鍚皬妤硷紱杩囧ぇ鐨勫悎骞惰鍖鸿烦杩囷紱浣庣缉鏀?LOD 涓嶇敾寤虹瓚锛?*/
+     const bF = featsOf('building');
+-    if (bF) {
++    if (!low && bF) {
+       const k = kOf('building');
+       const bldMask = snesCellMask(mc, k, offX, offY, bF, function (p, f) {
+@@ -1748,4 +1769,5 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+       const k = kOf('transportation');
+       const minorOn = coords.z >= 14;
++      const lowRoad = { motorway: 1, trunk: 1, primary: 1, secondary: 1 };
+       const order = [
+         ['path', C_PATH], ['track', C_PATH], ['rail', C_PATH],
+@@ -1756,4 +1778,5 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+       for (let i = 0; i < order.length; i++) {
+         const kls = order[i][0];
++        if (low && !lowRoad[kls]) continue;        // LOD锛氬彧鐣欎富骞?娆″共
+         if (!minorOn && (kls === 'path' || kls === 'track' || kls === 'rail' || kls === 'service')) continue;
+         const w = Math.max(3.2, vecRoadWidth(coords.z, kls) * (N / 64));
+@@ -1764,6 +1787,6 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+       }
+     }
+-    /* 7 props */
+-    const props = snesProps(coords, cls, NB, TS);
++    /* 7 props锛堜綆缂╂斁 LOD 涓嶆憜锛?*/
++    const props = low ? [] : snesProps(coords, cls, NB, TS);
+ 
+     /* 8 閫愬儚绱犵汗鐞嗛噰鏍凤細鍥鹃泦 tile锛?6脳16 鏃犵紳锛夆啋 128 art 鍍忕礌 ImageData */
+@@ -1841,5 +1864,5 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+     out.__snes = true;
+     out.__stats = { water: cw, green: cg, block: cp, building: cb, roads: cr,
+-                    props: props.length, wallBlocks: 0, blocks: cls.length };
++                    props: props.length, wallBlocks: 0, blocks: cls.length, lod: low ? 1 : 0 };
+     SNES.stats.tiles++;
+     SNES.stats.props += props.length;
+@@ -1880,4 +1903,6 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+   let geolocationWatchId = null;
+   let battle = null;
++  let battleTokenSeq = 0;          // 姣忔寮€鎴?閫€鍑鸿嚜澧烇細璁╀笂涓€鍦烘畫鐣欑殑 nextStep 瀹氭椂鍣ㄥけ鏁?+  let battleCloseTimer = null;     // 缁撶畻鍚庤嚜鍔ㄥ叧闂垬鏂楅潰鏉跨殑瀹氭椂鍣?   const throttleStats = { applied: 0, refreshed: 0, skipped: 0 };
+   let lastRefreshAt = 0;
+@@ -2721,4 +2746,8 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+     const se = map.containerPointToLatLng(L.point(size.x + PAD, size.y + PAD));
+ 
++    /* 浣庣缉鏀?LOD锛坺<12 鍏ㄥ浗姒傝锛夛細璺宠繃鐏靛煙/閫愭牸杩烽浘/200m 鍦堬紙鍚﹀垯鏍肩偣寰幆鍦?z3 浼氭湁鍗冧竾绾ц凯浠ｏ級锛?+       5 鍩庨珮浜敱 lowZoomBase 鍥惧眰鍗曠嫭鏄剧ず銆倆>=12 璧颁笅闈㈠師閫昏緫锛岃涓轰笉鍙樸€?*/
++    if (z < CONFIG.LOD_MAX_ZOOM) { syncPulseRing(0); return; }
++
+     /* --- 11.1 浜旇鐏靛煙浜ょ晫锛坴1.2.0 搂2.3锛氫笉鍐嶆暣鍧?0.08 濉厖锛屼富棰樿壊鏀圭敱搴曞浘鐡︾墖琛ㄨ揪锛?        鍙敾锛氫氦鐣?2px 榛戠紳锛堝浐瀹?0.75 妗ｏ級+ 缂濆唴渚?1px 涓婚鑹查樁姊竟锛堝浐瀹?0.25 妗ｏ級 --- */
+@@ -2857,4 +2886,41 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+   }
+ 
++  /* ======================================================================
++     11.6 浣庣缉鏀?LOD锛坺 < CONFIG.LOD_MAX_ZOOM锛夛細鍏ㄥ浗姒傝鍙暀 5 鍩庨珮浜?+ 闅愯棌浜や簰灞?+         鐡︾墖 LOD 瑙?renderSnesTile锛涜糠闆?鐏靛煙/200m 鍦堣 drawOverlay锛涘疇鐗?POI 鐢?.low-zoom 闅愯棌
++     ====================================================================== */
++  const lowZoomBase = L.layerGroup();
++  const lowZoomLabels = L.layerGroup();
++  let lowZoomMarksBuilt = false;
++  function ensureLowZoomMarks() {
++    if (lowZoomMarksBuilt) return;
++    lowZoomMarksBuilt = true;
++    for (const r of CONFIG.REGIONS) {
++      const c = L.latLng(r.lat, r.lng);
++      L.circle(c, { radius: r.radiusKm * 1000, color: '#ffd36b', weight: 1.5, opacity: 0.9,
++                    fillColor: '#ffd36b', fillOpacity: 0.12, interactive: false }).addTo(lowZoomBase);
++      L.circleMarker(c, { radius: 4, color: '#1c1408', weight: 2, fillColor: '#ffd36b',
++                          fillOpacity: 1, interactive: false }).addTo(lowZoomBase);
++      L.marker(c, { interactive: false, keyboard: false,
++        icon: L.divIcon({ className: 'lowzoom-region-label', html: '<span>' + r.name + '</span>',
++                          iconSize: [0, 0] }) }).addTo(lowZoomLabels);
++    }
++  }
++  function isLowZoom() { return !!map && map.getZoom() < CONFIG.LOD_MAX_ZOOM; }
++  function updateLowZoomLod() {
++    if (!map) return;
++    ensureLowZoomMarks();
++    const z = map.getZoom();
++    const low = z < CONFIG.LOD_MAX_ZOOM;
++    const showLabels = low && z >= CONFIG.LOW_ZOOM_LABEL_MIN;
++    document.body.classList.toggle('low-zoom', low);
++    map.getContainer().classList.toggle('low-zoom', low);
++    if (low && !map.hasLayer(lowZoomBase)) lowZoomBase.addTo(map);
++    else if (!low && map.hasLayer(lowZoomBase)) map.removeLayer(lowZoomBase);
++    if (showLabels && !map.hasLayer(lowZoomLabels)) lowZoomLabels.addTo(map);
++    else if (!showLabels && map.hasLayer(lowZoomLabels)) map.removeLayer(lowZoomLabels);
++    scheduleDraw();
++  }
++
+   let lastExplore = -1;
+   function updateExploreHud(pct) {
+@@ -2937,4 +3003,6 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+ 
+   function refreshPets() {
++    /* 浣庣缉鏀?LOD锛氶殣钘忓疇鐗╋紙.low-zoom CSS锛夛紝涓嶈ˉ鍒锋柊锛泎>=12 鍥炴潵鏃?moveend 鍐嶅埛 */
++    if (map && map.getZoom() < CONFIG.LOD_MAX_ZOOM) { renderNearbyList(); return; }
+     if (!meLatLng || !curRegion) {
+       for (const [, info] of petMarkers) map.removeLayer(info.marker);
+@@ -3960,4 +4028,5 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+     const enemyMoves = makeMoveSet(enemySp.id);
+     battle = {
++      token: ++battleTokenSeq,
+       phase: 'IDLE',
+       mode: mode,
+@@ -3992,4 +4061,5 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+     _encSink = null;
+     _fxHosts = { my: 'myFighter', enemy: 'enemyFighter' };
++    if (battleCloseTimer) { clearTimeout(battleCloseTimer); battleCloseTimer = null; }
+     document.getElementById('battleModal').classList.add('open');
+     renderMoveButtons();
+@@ -4208,4 +4278,5 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+     const myMove = battle.myMoves[idx];
+     if (!myMove || myMove.curPp <= 0) { toast('杩欎釜鎷涘紡娌℃湁 PP 浜?, 'warn'); return; }
++    const token = battle.token;
+     battle.phase = 'ACTING';
+     syncBattleButtons();
+@@ -4225,5 +4296,5 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+     let step = 0;
+     function nextStep() {
+-      if (!battle || battle.phase !== 'ACTING') return;
++      if (!battle || battle.token !== token || battle.phase !== 'ACTING') return;
+       if (step === 0) {
+         const actorSide = order[0];
+@@ -4311,5 +4382,6 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+       myF.classList.remove('win'); void myF.offsetWidth; myF.classList.add('win');
+       document.getElementById('enemyFighter').classList.remove('win');
+-      toast(battle.mode === 'gym' ? '鏀诲厠閬撻锛? : '鎴樻枟鑳滃埄锛?, 'ok');
++      toast((battle.mode === 'gym' ? '鏀诲厠閬撻锛? : '鎴樻枟鑳滃埄锛?) + ' +' + expGain + ' EXP' +
++            (res.leveled ? ' 路 鍗囩骇锛? : ''), 'ok');
+       saveState();
+       updateBadges();
+@@ -4335,4 +4407,29 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+     _battleLogSink = null;
+     syncBattleButtons();
++    /* 鑳滆礋宸插垎锛氬厛璁╃粨鏋滄í骞?+ 缁撶畻 toast 闇插嚭锛岄殢鍚庤嚜鍔ㄩ€€鍑烘垬鏂楃敾闈㈠洖鍒板湴鍥?*/
++    if (battleCloseTimer) clearTimeout(battleCloseTimer);
++    const closeToken = battle.token;
++    battleCloseTimer = setTimeout(function () {
++      battleCloseTimer = null;
++      if (battle && battle.token === closeToken && battle.phase === 'ENDED') {
++        document.getElementById('battleModal').classList.remove('open');
++      }
++    }, CONFIG.BATTLE_EXIT_DELAY_MS);
++  }
++
++  /* 鎴樻枟涓墜鍔ㄧ偣銆岄€€鍑恒€嶏細缁堟鏈満锛堜笉鍐嶆湁鍚庡彴鍥炲悎缁х画缁撶畻锛夛紝鍏抽棴闈㈡澘鍥炲埌鍦板浘 */
++  function quitBattle() {
++    if (battleCloseTimer) { clearTimeout(battleCloseTimer); battleCloseTimer = null; }
++    if (battle && battle.phase !== 'ENDED') {
++      battle.phase = 'ENDED';
++      battle.win = false;
++      battle.forfeited = true;
++      battleTokenSeq++;             // 璁╂湰鍦烘畫鐣欑殑 nextStep 瀹氭椂鍣ㄥ叏閮ㄥけ鏁?+      _battleLogSink = null;
++      if (battle.my) saveState();
++      toast('宸查€€鍑烘垬鏂?, 'warn');
++      syncBattleButtons();
++    }
++    document.getElementById('battleModal').classList.remove('open');
+   }
+ 
+@@ -4464,4 +4561,6 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+     if (!curRegion) return;
+     if (!map) return;
++    /* 浣庣缉鏀?LOD锛氫笉鍒?POI锛堢缉鍥?z>=12 鏃?moveend 浼氶噸鏂扮敓鎴愶級 */
++    if (map.getZoom() < CONFIG.LOD_MAX_ZOOM) return;
+     const b = map.getBounds().pad(0.08);
+     /* 琛ョ粰绔?*/
+@@ -4627,4 +4726,5 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+     map.on('move zoom viewreset', scheduleDraw);
+     map.on('zoomend moveend', () => { setTimeout(function () { drawMapLabels(); }, 120); });
++    map.on('zoomend', updateLowZoomLod);
+     /* 鐡︾墖瑙ｇ爜/缁樺埗瀹屾垚鍚庤ˉ鐢讳簡鏍囨敞锛堥灞?moveend 鏃╀簬鏁版嵁鍒拌揪锛屽崟闈?moveend 浼氱敾绌猴級 */
+     let labelDebounce = null;
+@@ -4633,5 +4733,5 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+       labelDebounce = setTimeout(function () { labelDebounce = null; drawMapLabels(); }, 150);
+     });
+-    map.on('moveend', () => { refreshPets(); refreshPoi(); });
++    map.on('moveend', () => { updateLowZoomLod(); refreshPets(); refreshPoi(); });
+     map.on('resize', () => { scheduleDraw(); });
+ 
+@@ -4650,4 +4750,5 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+ 
+     ensureOverlay();
++    updateLowZoomLod();
+ 
+     document.getElementById('btnDex').addEventListener('click', () => {
+@@ -4682,7 +4783,5 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+     document.getElementById('btnSound').addEventListener('click', toggleSound);
+     updateSoundBtn();
+-    document.getElementById('btnCloseBattle').addEventListener('click', () => {
+-      document.getElementById('battleModal').classList.remove('open');
+-    });
++    document.getElementById('btnCloseBattle').addEventListener('click', quitBattle);
+     /* 鏀诲嚮/鎹㈠鎵嬮兘璧扮姸鎬佹満锛氱粨绠椾腑锛圓CTING锛夐噸澶嶇偣鍑荤洿鎺ュ拷鐣?*/
+     /* 鎷涘紡鎸夐挳鐢?renderMoveButtons 鐢熸垚锛涙崲瀵规墜浠嶈蛋鐘舵€佹満 */
+@@ -4752,4 +4851,9 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+       rand01: rand01, hash32: hash32,
+       applyPosition: applyPosition, throttleStats: () => throttleStats,
++      /* 鍏ㄥ浗缂╂斁 / 浣庣缉鏀?LOD */
++      drawOverlay: drawOverlay, drawMapLabels: drawMapLabels,
++      LOD: { LIMIT: CONFIG.LOD_MAX_ZOOM, LABEL_MIN: CONFIG.LOW_ZOOM_LABEL_MIN,
++             isLow: isLowZoom, update: updateLowZoomLod,
++             base: () => lowZoomBase, labels: () => lowZoomLabels },
+       /* 寮€鏀惧尯鍩熺櫧鍚嶅崟锛堝寳浜?涓婃捣/骞垮窞/娣卞湷/鍚堣偉锛?*/
+       regionAt: regionAt, REGIONS: CONFIG.REGIONS, regionNames: regionNames,
+@@ -4798,5 +4902,5 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+       makeMoveSet: makeMoveSet, firstAttackMove: firstAttackMove,
+       doMove: doMove, syncBattleButtons: syncBattleButtons,
+-      finishBattle: finishBattle, renderMoveButtons: renderMoveButtons
++      finishBattle: finishBattle, quitBattle: quitBattle, renderMoveButtons: renderMoveButtons
+     };
+   }

@@ -1,0 +1,16 @@
+﻿[PASS] 浜斿煄缁熶竴 SNES锛氬寳浜?瑙嗗彛鐡︾墖鍏?__snes  -> {'tiles': 12, 'snes': 12, 'vec': 12}
+[PASS] 浜斿煄缁熶竴 SNES锛氫笂娴?瑙嗗彛鐡︾墖鍏?__snes  -> {'tiles': 8, 'snes': 8, 'vec': 8}
+[PASS] 浜斿煄缁熶竴 SNES锛氬箍宸?瑙嗗彛鐡︾墖鍏?__snes  -> {'tiles': 12, 'snes': 12, 'vec': 12}
+[PASS] 浜斿煄缁熶竴 SNES锛氭繁鍦?瑙嗗彛鐡︾墖鍏?__snes  -> {'tiles': 8, 'snes': 8, 'vec': 8}
+[PASS] 浜斿煄缁熶竴 SNES锛氬悎鑲?瑙嗗彛鐡︾墖鍏?__snes  -> {'tiles': 12, 'snes': 12, 'vec': 12}
+[PASS] 鐪熷疄鍑犱綍缁撳悎锛氬悎鑲?z17 鐡︾墖鏈夌湡瀹炲缓绛戝潡 building > 0  -> {'water': 0, 'green': 9552, 'block': 5567, 'building': 390, 'roads': 875, 'props': 4, 'wallBlocks': 0, 'blocks': 16384, 'lod': 0}
+[PASS] 鐪熷疄鍑犱綍缁撳悎锛氬悎鑲?z17 鐡︾墖鏈夌湡瀹炶矾缃?roads > 0  -> {'water': 0, 'green': 9552, 'block': 5567, 'building': 390, 'roads': 875, 'props': 4, 'wallBlocks': 0, 'blocks': 16384, 'lod': 0}
+[PASS] 鐪熷疄鍦板悕/閬撹矾鍚嶆爣娉ㄥ眰 canvas.map-labels 瀛樺湪涓旀湁鍍忕礌  -> {'nz': 11796, 'w': 390, 'h': 844, 'z': '450'}
+[PASS] 鍏ㄥ浗鍦板浘闈㈡澘锛氭寜閽彲寮€銆?4 鐪佽竟鐣屾湁鍍忕礌銆? 鍩庢爣璁伴綈鍏? -> {'provs': 34, 'marks': ['鍖椾含', '涓婃捣', '骞垮窞', '娣卞湷', '鍚堣偉'], 'nz': 108900}
+[PASS] 鍏ㄥ浗鍦板浘闈㈡澘锛氬洖鍏ㄥ眬/鍏抽棴鍙敤  -> True
+[PASS] 閲庣敓瀹犻殢鏈烘暎鐐癸細閲嶅埛鍚庝綅缃笉鍚岋紙涓嶅啀缁戝畾鍥哄畾鏍煎瓙锛? -> {'n1': 6, 'n2': 6, 'd1': [158, 55, 86, 47, 157, 130], 'd2': [176, 149, 134, 118, 100, 101], 'same': False, 'snapped': True}
+[PASS] 閲庣敓瀹犻殢鏈烘暎鐐癸細鏁伴噺 6~10 鍙笖鍏ㄩ儴 鈮?00m  -> {'n1': 6, 'n2': 6, 'max': 176}
+[PASS] console error 0  -> []
+[PASS] pageError 0  -> []
+
+14 椤癸細閫氳繃 14 / 澶辫触 0

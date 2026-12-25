@@ -1,0 +1,17 @@
+﻿[PASS] 鍚堣偉瑙嗗彛鐡︾墖鍏ㄩ儴璧版殩鑹?SNES 娓叉煋鍣? -> {'snes': 10, 'total': 10, 'vec': 10}
+[PASS] 鏆栬壊鐩樺氨浣嶏紙鈮?0 鑹诧紝杩愯鏈熶粠鍥鹃泦鎻愬彇锛? -> {'palCount': 57, 'sample': ['#174a5a', '#21697c', '#2e4618', '#2e879a', '#35421f', '#3e4a6e', '#45abb8', '#4a4030']}
+[PASS] 鏆栬壊鐩樺棰滆壊涓?0锛堢敾闈㈠儚绱犲叏閮ㄦ潵鑷浘闆嗭級  -> 0
+[PASS] 鐢婚潰纭疄鏄殩鑹诧紙骞冲潎鏄庡害 鈮?100锛孊 閫氶亾鏄捐憲浣庝簬 R/G锛? -> {'r': 172, 'g': 167.6, 'b': 91.5, 'lum': 160.2}
+[PASS] 瑙嗗彛鍐?props 瀛樺湪  -> {'propsTotal': 47}
+[PASS] z12 涓嶆斁 props锛堟€ц兘 + 鐢婚潰瀵嗗害锛? -> {'water': 671, 'green': 2721, 'block': 981, 'building': 0, 'roads': 12011, 'props': 0, 'wallBlocks': 0, 'blocks': 16384, 'lod': 0}
+[PASS] z14 props 鈮?80锛堢畝鎶ョ‖涓婇檺锛? -> {'water': 546, 'green': 6314, 'block': 1484, 'building': 143, 'roads': 7897, 'props': 2, 'wallBlocks': 0, 'blocks': 16384, 'lod': 0}
+[PASS] z16 props 瀛樺湪锛堟爲/鐏屾湪/鑺辫惤鍦帮級  -> {'water': 0, 'green': 6138, 'block': 3955, 'building': 300, 'roads': 5991, 'props': 4, 'wallBlocks': 0, 'blocks': 16384, 'lod': 0}
+[PASS] 鍚屼竴鐡︾墖涓ゆ娓叉煋閫愬儚绱犱竴鑷达紙纭畾鎬э紝鏃?Math.random锛? -> {'z14': True, 'z16': True}
+[PASS] 鐪熷疄寤虹瓚杞粨宸茬粯鍒讹紙z17 鍚堣偉鍩庡尯 building 鍧?> 0锛? -> {'z14': {'water': 546, 'green': 6314, 'block': 1484, 'building': 143, 'roads': 7897, 'props': 2, 'wallBlocks': 0, 'blocks': 16384, 'lod': 0}, 'z17': {'water': 0, 'green': 9552, 'block': 5567, 'building': 390, 'roads': 875, 'props': 4, 'wallBlocks': 0, 'blocks': 16384, 'lod': 0}}
+[PASS] 鍚堣偉 z14 鍗曠摝鐗囩函缁樺埗涓綅鏁?鈮?130ms锛堢畝鎶ョ洰鏍囷級  -> {'med': 84.3, 'min': 77.5, 'max': 94.3, 'all': [77.5, 79.6, 80.6, 84.3, 89.4, 89.8, 94.3]}
+[PASS] 鍖椾含鍚屾牱璧版殩鑹?SNES 娓叉煋鍣紙鍏ㄥ浘缁熶竴锛屾棤 __vec 鏃ф覆鏌撴畫鐣欙級  -> {'palSize': 57, 'tiles': 12, 'snes': 12, 'vec': 12, 'sampled': 112356, 'offPalette': 0}
+[PASS] 鍖椾含鐢诲竷 0 瓒婄晫鑹诧紙鏆栬壊鐩?57 鑹插唴锛? -> {'palSize': 57, 'tiles': 12, 'snes': 12, 'vec': 12, 'sampled': 112356, 'offPalette': 0}
+[PASS] console error 0  -> []
+[PASS] pageError 0  -> []
+
+15 椤癸細閫氳繃 15 / 澶辫触 0

@@ -1,0 +1,470 @@
+{
+ "url": "http://127.0.0.1:8099/index.html",
+ "checks": {
+  "缩放范围 3~18（z3 全国概览 + z18 极限放大）": {
+   "ok": true,
+   "detail": [
+    3,
+    18
+   ]
+  },
+  "z3 视口瓦片加载完成且全部 __snes（LOD）": {
+   "ok": true,
+   "detail": {
+    "loadMs": 5713,
+    "tiles": 12,
+    "loaded": 12,
+    "snes": 12,
+    "lodAll": true,
+    "statsN": 12
+   }
+  },
+  "z3 LOD 只画水系/大绿地/主干次干：无建筑/街区/props": {
+   "ok": true,
+   "detail": {
+    "block": 0,
+    "building": 0,
+    "props": 0,
+    "roads": 0,
+    "water": 120895,
+    "green": 75713
+   }
+  },
+  "z3 暖色盘 0 越界（抽 4 瓦片 262144 像素）": {
+   "ok": true,
+   "detail": {
+    "bad": 0,
+    "total": 262144
+   }
+  },
+  "z3 低缩放覆盖层隐藏：迷雾 0 / 宠物 0 / POI 0 / 脉冲圈与 explorePill 隐藏": {
+   "ok": true,
+   "detail": {
+    "lowClass": true,
+    "fogPx": 0,
+    "visPets": 0,
+    "poiMarkers": 0,
+    "poiDom": 0,
+    "ringDisp": "none",
+    "explore": "none"
+   }
+  },
+  "z3 5 城高亮圈层已显示": {
+   "ok": true,
+   "detail": true
+  },
+  "z3 drawOverlay 低缩放快路径中位 < 30ms": {
+   "ok": true,
+   "detail": {
+    "medianMs": 0.2,
+    "times": [
+     0.1,
+     0.1,
+     0.1,
+     0.2,
+     0.3,
+     0.3,
+     0.5
+    ]
+   }
+  },
+  "z6 视口瓦片加载完成且全部 __snes（LOD）": {
+   "ok": true,
+   "detail": {
+    "loadMs": 3668,
+    "tiles": 8,
+    "loaded": 8,
+    "snes": 8,
+    "lodAll": true,
+    "statsN": 8
+   }
+  },
+  "z6 LOD 只画水系/大绿地/主干次干：无建筑/街区/props": {
+   "ok": true,
+   "detail": {
+    "block": 0,
+    "building": 0,
+    "props": 0,
+    "roads": 91937,
+    "water": 6172,
+    "green": 32963
+   }
+  },
+  "z6 暖色盘 0 越界（抽 4 瓦片 262144 像素）": {
+   "ok": true,
+   "detail": {
+    "bad": 0,
+    "total": 262144
+   }
+  },
+  "z6 低缩放覆盖层隐藏：迷雾 0 / 宠物 0 / POI 0 / 脉冲圈与 explorePill 隐藏": {
+   "ok": true,
+   "detail": {
+    "lowClass": true,
+    "fogPx": 0,
+    "visPets": 0,
+    "poiMarkers": 0,
+    "poiDom": 0,
+    "ringDisp": "none",
+    "explore": "none"
+   }
+  },
+  "z6 5 城高亮圈层已显示": {
+   "ok": true,
+   "detail": true
+  },
+  "z6 drawOverlay 低缩放快路径中位 < 30ms": {
+   "ok": true,
+   "detail": {
+    "medianMs": 0.1,
+    "times": [
+     0,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.3
+    ]
+   }
+  },
+  "z8 视口瓦片加载完成且全部 __snes（LOD）": {
+   "ok": true,
+   "detail": {
+    "loadMs": 2670,
+    "tiles": 8,
+    "loaded": 8,
+    "snes": 8,
+    "lodAll": true,
+    "statsN": 8
+   }
+  },
+  "z8 LOD 只画水系/大绿地/主干次干：无建筑/街区/props": {
+   "ok": true,
+   "detail": {
+    "block": 0,
+    "building": 0,
+    "props": 0,
+    "roads": 57435,
+    "water": 7806,
+    "green": 65831
+   }
+  },
+  "z8 暖色盘 0 越界（抽 4 瓦片 262144 像素）": {
+   "ok": true,
+   "detail": {
+    "bad": 0,
+    "total": 262144
+   }
+  },
+  "z8 低缩放覆盖层隐藏：迷雾 0 / 宠物 0 / POI 0 / 脉冲圈与 explorePill 隐藏": {
+   "ok": true,
+   "detail": {
+    "lowClass": true,
+    "fogPx": 0,
+    "visPets": 0,
+    "poiMarkers": 0,
+    "poiDom": 0,
+    "ringDisp": "none",
+    "explore": "none"
+   }
+  },
+  "z8 5 城高亮圈层已显示": {
+   "ok": true,
+   "detail": true
+  },
+  "z8 drawOverlay 低缩放快路径中位 < 30ms": {
+   "ok": true,
+   "detail": {
+    "medianMs": 0.1,
+    "times": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.2,
+     0.5,
+     0.6
+    ]
+   }
+  },
+  "z11 视口瓦片加载完成且全部 __snes（LOD）": {
+   "ok": true,
+   "detail": {
+    "loadMs": 2254,
+    "tiles": 8,
+    "loaded": 8,
+    "snes": 8,
+    "lodAll": true,
+    "statsN": 8
+   }
+  },
+  "z11 LOD 只画水系/大绿地/主干次干：无建筑/街区/props": {
+   "ok": true,
+   "detail": {
+    "block": 0,
+    "building": 0,
+    "props": 0,
+    "roads": 59096,
+    "water": 11493,
+    "green": 60483
+   }
+  },
+  "z11 暖色盘 0 越界（抽 4 瓦片 262144 像素）": {
+   "ok": true,
+   "detail": {
+    "bad": 0,
+    "total": 262144
+   }
+  },
+  "z11 低缩放覆盖层隐藏：迷雾 0 / 宠物 0 / POI 0 / 脉冲圈与 explorePill 隐藏": {
+   "ok": true,
+   "detail": {
+    "lowClass": true,
+    "fogPx": 0,
+    "visPets": 0,
+    "poiMarkers": 0,
+    "poiDom": 0,
+    "ringDisp": "none",
+    "explore": "none"
+   }
+  },
+  "z11 5 城高亮圈层已显示": {
+   "ok": true,
+   "detail": true
+  },
+  "z11 drawOverlay 低缩放快路径中位 < 30ms": {
+   "ok": true,
+   "detail": {
+    "medianMs": 0.2,
+    "times": [
+     0,
+     0.1,
+     0.1,
+     0.2,
+     0.3,
+     0.3,
+     0.5
+    ]
+   }
+  },
+  "z3 不带城市名（只画光圈与金点）": {
+   "ok": true,
+   "detail": {
+    "labelsLayer": false,
+    "domLabels": []
+   }
+  },
+  "z6 5 城名字齐全（北京/上海/广州/深圳/合肥）": {
+   "ok": true,
+   "detail": [
+    "北京",
+    "上海",
+    "广州",
+    "深圳",
+    "合肥"
+   ]
+  },
+  "z8/z11 同样带 5 城名字": {
+   "ok": true,
+   "detail": {
+    "z8": [
+     "北京",
+     "上海",
+     "广州",
+     "深圳",
+     "合肥"
+    ],
+    "z11": [
+     "北京",
+     "上海",
+     "广州",
+     "深圳",
+     "合肥"
+    ]
+   }
+  },
+  "LOD 保留要素：z6 有道路像素、z3 有水体或绿地像素": {
+   "ok": true,
+   "detail": {
+    "z6_roads": 91937,
+    "z3_water": 120895,
+    "z3_green": 75713
+   }
+  },
+  "z8 单瓦片 LOD 渲染中位 < 400ms": {
+   "ok": true,
+   "detail": {
+    "medianMs": 145.8,
+    "times": [
+     92.9,
+     145.8,
+     199.5
+    ],
+    "lod": 1,
+    "block": 0
+   }
+  },
+  "z11 单瓦片 LOD 渲染中位 < 400ms": {
+   "ok": true,
+   "detail": {
+    "medianMs": 70.1,
+    "times": [
+     67.7,
+     70.1,
+     70.9
+    ],
+    "lod": 1,
+    "block": 0
+   }
+  },
+  "先回 z3（确认已进入低缩放）再升 z12：宠物/POI 自动恢复": {
+   "ok": true,
+   "detail": {
+    "lowPets": 0,
+    "lowPoi": 0,
+    "z12Pets": 9,
+    "z12Poi": 45,
+    "z12PoiDom": 45
+   }
+  },
+  "z12 退出 LOD：low-zoom 移除、高亮层关闭、迷雾/探索度/脉冲圈/宠物/POI 回归": {
+   "ok": true,
+   "detail": {
+    "lowClass": false,
+    "base": false,
+    "labelsLayer": false,
+    "fogPx": 1151864,
+    "explore": "flex",
+    "ringDisp": "block",
+    "visPets": 9,
+    "poi": 45,
+    "domLabels": []
+   }
+  },
+  "z12 瓦片走原路径：lod=0 且有街区/绿色像素（非 LOD）": {
+   "ok": true,
+   "detail": {
+    "statsN": 12,
+    "blockSum": 7660,
+    "bad": 0
+   }
+  },
+  "z12 暖色盘 0 越界": {
+   "ok": true,
+   "detail": {
+    "bad": 0,
+    "total": 262144
+   }
+  },
+  "合肥 z17 非 LOD 单瓦片：lod=0 + building > 0 + roads > 0": {
+   "ok": true,
+   "detail": {
+    "lod": 0,
+    "building": 390,
+    "roads": 875,
+    "water": 0,
+    "green": 9552,
+    "block": 5567,
+    "props": 4
+   }
+  },
+  "console error 0": {
+   "ok": true,
+   "detail": []
+  },
+  "pageError 0": {
+   "ok": true,
+   "detail": []
+  }
+ },
+ "console": [
+  "[warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "[warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+ ],
+ "pageErrors": [],
+ "measure": {
+  "z3": {
+   "loadMs": 5713,
+   "overlayMedianMs": 0.2,
+   "tiles": 12,
+   "badPalettePx": 0
+  },
+  "z6": {
+   "loadMs": 3668,
+   "overlayMedianMs": 0.1,
+   "tiles": 8,
+   "badPalettePx": 0
+  },
+  "z8": {
+   "loadMs": 2670,
+   "overlayMedianMs": 0.1,
+   "tiles": 8,
+   "badPalettePx": 0
+  },
+  "z11": {
+   "loadMs": 2254,
+   "overlayMedianMs": 0.2,
+   "tiles": 8,
+   "badPalettePx": 0
+  },
+  "singleTile": {
+   "z8": {
+    "times": [
+     92.9,
+     145.8,
+     199.5
+    ],
+    "median": 145.8,
+    "stats": {
+     "water": 560,
+     "green": 5628,
+     "block": 0,
+     "building": 0,
+     "roads": 10196,
+     "props": 0,
+     "wallBlocks": 0,
+     "blocks": 16384,
+     "lod": 1
+    }
+   },
+   "z11": {
+    "times": [
+     67.7,
+     70.1,
+     70.9
+    ],
+    "median": 70.1,
+    "stats": {
+     "water": 1176,
+     "green": 6863,
+     "block": 0,
+     "building": 0,
+     "roads": 8345,
+     "props": 0,
+     "wallBlocks": 0,
+     "blocks": 16384,
+     "lod": 1
+    }
+   }
+  },
+  "z12": {
+   "loadMs": 4452,
+   "overlayMedianMs": 82.5,
+   "tiles": 12,
+   "badPalettePx": 0
+  },
+  "hefei_z17": {
+   "water": 0,
+   "green": 9552,
+   "block": 5567,
+   "building": 390,
+   "roads": 875,
+   "props": 4,
+   "wallBlocks": 0,
+   "blocks": 16384,
+   "lod": 0
+  }
+ },
+ "failures": []
+}

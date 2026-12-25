@@ -343,7 +343,8 @@ with sync_playwright() as pw:
     check('宠物全在玩家 200m 内', info['maxPetDist'] is not None and info['maxPetDist'] <= 200,
           info['maxPetDist'])
     check('道馆/补给站已生成', info['poiCount'] > 0, info['poiCount'])
-    check('缩放限制 12~18（可缩到 z12 看范围）', info['zoomLimits'] == [12, 18], info['zoomLimits'])
+    check('缩放限制 3~18（z3 全国概览 + z18 极限放大，低缩放 LOD 见 verify_lowzoom）',
+          info['zoomLimits'] == [3, 18], info['zoomLimits'])
     check('五行相克表正确',
           info['strong'] == {'metal': ['wood'], 'wood': ['earth'], 'earth': ['water'],
                              'water': ['fire'], 'fire': ['metal']}, info['strong'])
@@ -748,7 +749,7 @@ with sync_playwright() as pw:
     page.screenshot(path='art/p1-moves-log.png')
     print('screenshot -> art/p1-moves-log.png')
 
-    page.click('#btnCloseBattle')
+    page.evaluate("() => document.getElementById('battleModal').classList.remove('open')")
     page.wait_for_timeout(300)
 
     # ---- 交互：图鉴 ----
@@ -1203,8 +1204,14 @@ with sync_playwright() as pw:
           vic['phase'] == 'ENDED' and vic['label'] in ('再战一场', '再来一次') and not vic['disabled'], vic)
     page.screenshot(path='art/ui-battle-win.png')
     print('screenshot -> art/ui-battle-win.png (胜利横幅)')
-    page.click('#btnCloseBattle')
-    page.wait_for_timeout(250)
+    auto_closed = False
+    for _w in range(14):
+        if not page.evaluate("() => document.getElementById('battleModal').classList.contains('open')"):
+            auto_closed = True
+            break
+        page.wait_for_timeout(250)
+    check('战斗胜利后自动退出战斗画面（结果先说清，再自动关闭面板回地图）',
+          auto_closed and vic['phase'] == 'ENDED', {'autoClosed': auto_closed, 'phase': vic['phase']})
 
     # ---- 道馆：挑战入口 + 徽章记录 ----
     gym = page.evaluate('''() => {
@@ -1263,7 +1270,7 @@ with sync_playwright() as pw:
     check('道馆胜利记入 state.gyms（持久化）并更新 HUD 徽章',
           badge['has'] and badge['pill'].strip().endswith('1') and badge['pill'].strip().endswith(str(len(badge['gyms'])))
           and gym_key in badge['saved'], badge)
-    page.click('#btnCloseBattle')
+    page.evaluate("() => document.getElementById('battleModal').classList.remove('open')")
     page.wait_for_timeout(250)
 
     # ---- 补给站：领取 → 捕捉 +15% → 冷却 ----

@@ -1,0 +1,391 @@
+{
+ "url": "http://127.0.0.1:8099/index.html",
+ "checks": {
+  "点对战进入战斗画面": {
+   "ok": true,
+   "detail": {
+    "open": true,
+    "phase": "IDLE",
+    "win": false,
+    "forfeited": false,
+    "mode": "wild",
+    "banner": "",
+    "bannerCls": "battle-banner",
+    "toast": "",
+    "toastCls": "",
+    "enemyHp": 76,
+    "enemyModelHp": 76,
+    "myHp": 98,
+    "turn": 0,
+    "logN": 1,
+    "savedHp": 98,
+    "savedExp": 0,
+    "petHp": 98,
+    "petMax": 98,
+    "label": "换个对手"
+   }
+  },
+  "胜利结算先给出结果（横幅带 EXP / toast 带 EXP / phase=ENDED）": {
+   "ok": true,
+   "detail": {
+    "open": true,
+    "phase": "ENDED",
+    "win": true,
+    "forfeited": false,
+    "mode": "wild",
+    "banner": "胜利！ +70 EXP",
+    "bannerCls": "battle-banner show",
+    "toast": "战斗胜利！ +70 EXP",
+    "toastCls": "show ok",
+    "enemyHp": 0,
+    "enemyModelHp": 76,
+    "myHp": 98,
+    "turn": 1,
+    "logN": 3,
+    "savedHp": 98,
+    "savedExp": 70,
+    "petHp": 98,
+    "petMax": 98,
+    "label": "再战一场"
+   }
+  },
+  "胜利后自动退出战斗画面（battleModal 自动关闭）": {
+   "ok": true,
+   "detail": {
+    "open": false,
+    "phase": "ENDED",
+    "banner": "胜利！ +70 EXP"
+   }
+  },
+  "胜利后数据已落盘（经验/HP 写回存档，按钮文案=再战一场）": {
+   "ok": true,
+   "detail": {
+    "open": false,
+    "phase": "ENDED",
+    "win": true,
+    "forfeited": false,
+    "mode": "wild",
+    "banner": "胜利！ +70 EXP",
+    "bannerCls": "battle-banner show",
+    "toast": "战斗胜利！ +70 EXP",
+    "toastCls": "",
+    "enemyHp": 0,
+    "enemyModelHp": 76,
+    "myHp": 98,
+    "turn": 1,
+    "logN": 3,
+    "savedHp": 98,
+    "savedExp": 70,
+    "petHp": 98,
+    "petMax": 98,
+    "label": "再战一场"
+   }
+  },
+  "失败结算：阶段 ENDED / win=false / 横幅与 toast 提示战败": {
+   "ok": true,
+   "detail": {
+    "open": false,
+    "phase": "ENDED",
+    "win": false,
+    "forfeited": false,
+    "mode": "wild",
+    "banner": "战败… 再练练？",
+    "bannerCls": "battle-banner show",
+    "toast": "战斗失败",
+    "toastCls": "",
+    "enemyHp": 9988,
+    "enemyModelHp": 76,
+    "myHp": 0,
+    "turn": 1,
+    "logN": 4,
+    "savedHp": 0,
+    "savedExp": 70,
+    "petHp": 0,
+    "petMax": 98,
+    "label": "再来一次"
+   }
+  },
+  "失败后自动退出战斗画面（battleModal 自动关闭）": {
+   "ok": true,
+   "detail": {
+    "open": false,
+    "phase": "ENDED",
+    "win": false,
+    "forfeited": false,
+    "mode": "wild",
+    "banner": "战败… 再练练？",
+    "bannerCls": "battle-banner show",
+    "toast": "战斗失败",
+    "toastCls": "",
+    "enemyHp": 9988,
+    "enemyModelHp": 76,
+    "myHp": 0,
+    "turn": 1,
+    "logN": 4,
+    "savedHp": 0,
+    "savedExp": 70,
+    "petHp": 0,
+    "petMax": 98,
+    "label": "再来一次"
+   }
+  },
+  "失败后 HP 保留（不自动回满，hp=0 写回存档）": {
+   "ok": true,
+   "detail": {
+    "savedHp": 0,
+    "hp": 0
+   }
+  },
+  "ACTING 中可点退出：立即关闭面板、phase=ENDED、forfeited、toast「已退出战斗」": {
+   "ok": true,
+   "detail": {
+    "acting": "ACTING",
+    "quit": {
+     "open": false,
+     "phase": "ENDED",
+     "win": false,
+     "forfeited": true,
+     "mode": "wild",
+     "banner": "",
+     "bannerCls": "battle-banner",
+     "toast": "已退出战斗",
+     "toastCls": "show warn",
+     "enemyHp": 9988,
+     "enemyModelHp": 103,
+     "myHp": 98,
+     "turn": 1,
+     "logN": 2,
+     "savedHp": 98,
+     "savedExp": 70,
+     "petHp": 98,
+     "petMax": 98,
+     "label": "再来一次"
+    }
+   }
+  },
+  "退出后无后台继续结算（2.2s 后日志/双方 HP/回合数不变）": {
+   "ok": true,
+   "detail": {
+    "log": [
+     2,
+     2
+    ],
+    "enemyHp": [
+     9988,
+     9988
+    ],
+    "myHp": [
+     98,
+     98
+    ],
+    "turn": [
+     1,
+     1
+    ]
+   }
+  },
+  "中途退出后立刻开新战斗：旧定时器失效（1.6s 后新战斗仍 IDLE、面板开、双方 HP 未变）": {
+   "ok": true,
+   "detail": {
+    "open": true,
+    "phase": "IDLE",
+    "enemyHp": 9999,
+    "myHp": [
+     87,
+     87
+    ],
+    "logN": 1,
+    "turn": 0
+   }
+  },
+  "console error 0": {
+   "ok": true,
+   "detail": []
+  },
+  "pageError 0": {
+   "ok": true,
+   "detail": []
+  }
+ },
+ "console": [
+  "[warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+ ],
+ "pageErrors": [],
+ "measure": {
+  "win": {
+   "at900ms": {
+    "open": true,
+    "phase": "ENDED",
+    "win": true,
+    "forfeited": false,
+    "mode": "wild",
+    "banner": "胜利！ +70 EXP",
+    "bannerCls": "battle-banner show",
+    "toast": "战斗胜利！ +70 EXP",
+    "toastCls": "show ok",
+    "enemyHp": 0,
+    "enemyModelHp": 76,
+    "myHp": 98,
+    "turn": 1,
+    "logN": 3,
+    "savedHp": 98,
+    "savedExp": 70,
+    "petHp": 98,
+    "petMax": 98,
+    "label": "再战一场"
+   },
+   "at3100ms": {
+    "open": false,
+    "phase": "ENDED",
+    "win": true,
+    "forfeited": false,
+    "mode": "wild",
+    "banner": "胜利！ +70 EXP",
+    "bannerCls": "battle-banner show",
+    "toast": "战斗胜利！ +70 EXP",
+    "toastCls": "",
+    "enemyHp": 0,
+    "enemyModelHp": 76,
+    "myHp": 98,
+    "turn": 1,
+    "logN": 3,
+    "savedHp": 98,
+    "savedExp": 70,
+    "petHp": 98,
+    "petMax": 98,
+    "label": "再战一场"
+   }
+  },
+  "lose": {
+   "at1800ms": {
+    "open": true,
+    "phase": "ENDED",
+    "win": false,
+    "forfeited": false,
+    "mode": "wild",
+    "banner": "战败… 再练练？",
+    "bannerCls": "battle-banner show",
+    "toast": "战斗失败",
+    "toastCls": "show fail",
+    "enemyHp": 9988,
+    "enemyModelHp": 76,
+    "myHp": 0,
+    "turn": 1,
+    "logN": 4,
+    "savedHp": 0,
+    "savedExp": 70,
+    "petHp": 0,
+    "petMax": 98,
+    "label": "再来一次"
+   },
+   "at3400ms": {
+    "open": false,
+    "phase": "ENDED",
+    "win": false,
+    "forfeited": false,
+    "mode": "wild",
+    "banner": "战败… 再练练？",
+    "bannerCls": "battle-banner show",
+    "toast": "战斗失败",
+    "toastCls": "",
+    "enemyHp": 9988,
+    "enemyModelHp": 76,
+    "myHp": 0,
+    "turn": 1,
+    "logN": 4,
+    "savedHp": 0,
+    "savedExp": 70,
+    "petHp": 0,
+    "petMax": 98,
+    "label": "再来一次"
+   }
+  },
+  "quit": {
+   "acting": {
+    "open": true,
+    "phase": "ACTING",
+    "win": false,
+    "forfeited": false,
+    "mode": "wild",
+    "banner": "",
+    "bannerCls": "battle-banner",
+    "toast": "战斗失败",
+    "toastCls": "",
+    "enemyHp": 9988,
+    "enemyModelHp": 103,
+    "myHp": 98,
+    "turn": 1,
+    "logN": 2,
+    "savedHp": 98,
+    "savedExp": 70,
+    "petHp": 98,
+    "petMax": 98,
+    "label": "换个对手"
+   },
+   "justQuit": {
+    "open": false,
+    "phase": "ENDED",
+    "win": false,
+    "forfeited": true,
+    "mode": "wild",
+    "banner": "",
+    "bannerCls": "battle-banner",
+    "toast": "已退出战斗",
+    "toastCls": "show warn",
+    "enemyHp": 9988,
+    "enemyModelHp": 103,
+    "myHp": 98,
+    "turn": 1,
+    "logN": 2,
+    "savedHp": 98,
+    "savedExp": 70,
+    "petHp": 98,
+    "petMax": 98,
+    "label": "再来一次"
+   },
+   "later": {
+    "open": false,
+    "phase": "ENDED",
+    "win": false,
+    "forfeited": true,
+    "mode": "wild",
+    "banner": "",
+    "bannerCls": "battle-banner",
+    "toast": "已退出战斗",
+    "toastCls": "",
+    "enemyHp": 9988,
+    "enemyModelHp": 103,
+    "myHp": 98,
+    "turn": 1,
+    "logN": 2,
+    "savedHp": 98,
+    "savedExp": 70,
+    "petHp": 98,
+    "petMax": 98,
+    "label": "再来一次"
+   }
+  },
+  "newAfterQuit": {
+   "open": true,
+   "phase": "IDLE",
+   "win": false,
+   "forfeited": false,
+   "mode": "wild",
+   "banner": "",
+   "bannerCls": "battle-banner",
+   "toast": "已退出战斗",
+   "toastCls": "show warn",
+   "enemyHp": 9999,
+   "enemyModelHp": 74,
+   "myHp": 87,
+   "turn": 0,
+   "logN": 1,
+   "savedHp": 87,
+   "savedExp": 70,
+   "petHp": 87,
+   "petMax": 98,
+   "label": "换个对手"
+  }
+ },
+ "failures": []
+}
