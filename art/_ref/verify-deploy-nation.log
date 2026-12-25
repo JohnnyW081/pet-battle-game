@@ -1,0 +1,22 @@
+PASS  C01 打开线上无 pageError | []
+PASS  C02 打开线上无 console error | []
+PASS  C03 HUD 显示北京 | 北京
+PASS  C04 min/max zoom = [3,18] | [3, 18]
+PASS  C05 z5 LOD.isLow() = true | 5
+PASS  C06 z5 body/容器有 low-zoom | [True, True]
+PASS  C07 z5 宠物 marker 不可见 | 0
+PASS  C08 z5 POI marker 不可见 | 0
+PASS  C09 z5 #explorePill 不可见 | [0, 'none']
+PASS  C10 z5 瓦片 canvas 有绘制内容 | {'canvases': 12, 'sampled': 786432, 'painted': 8112, 'err': None}
+PASS  C11 z6 5 城标签可见 | {'onMap': True, 'texts': ['北京', '上海', '广州', '深圳', '合肥']}
+PASS  C12 z12 低缩放关闭 | {'low': False, 'bodyLow': False, 'zoom': 12}
+PASS  C13 z17 北京：宠物 >=5 / POI 有 marker / explorePill 恢复 | {'pets': 6, 'poi': 1, 'pill': 1, 'low': False, 'petLayer': 6, 'poiLayer': 1}
+PASS  C14 遭遇面板可开（可选项） | {'has': True, 'open': None}
+PASS  C15 openBattle → 面板打开 + phase=IDLE | {'open': True, 'phase': 'IDLE', 'btns': 3}
+PASS  C16 胜利：phase=ENDED + 横幅含胜利/EXP | {'phase': 'ENDED', 'win': True, 'banner': '胜利！ +140 EXP', 'bannerShown': True, 'open': True}
+PASS  C17 约1.6s 后战斗面板自动关闭 | False
+PASS  C18 手动退出：面板立即关闭 + phase=ENDED + forfeited=true | {'open': False, 'phase': 'ENDED', 'forfeited': True, 'win': False}
+PASS  C19 退出后 2s 无后台回合继续（日志/HP/回合不变） | {'quit_baseline': {'logLen': 2, 'myHp': 158, 'enemyHp': 9990, 'phase': 'ENDED'}, 'after_2s': {'open': False, 'logLen': 2, 'myHp': 158, 'enemyHp': 9990, 'phase': 'ENDED'}}
+PASS  C20 全程 console error 仍为 0 | []
+PASS  C21 全程 pageError 仍为 0 | []
+SUMMARY 21/21

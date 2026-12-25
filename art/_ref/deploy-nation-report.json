@@ -1,0 +1,178 @@
+{
+  "url": "https://johnnyw081.github.io/pet-battle-game/",
+  "passed": 21,
+  "total": 21,
+  "results": [
+    {
+      "name": "C01 打开线上无 pageError",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "C02 打开线上无 console error",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "C03 HUD 显示北京",
+      "ok": true,
+      "detail": "北京"
+    },
+    {
+      "name": "C04 min/max zoom = [3,18]",
+      "ok": true,
+      "detail": [
+        3,
+        18
+      ]
+    },
+    {
+      "name": "C05 z5 LOD.isLow() = true",
+      "ok": true,
+      "detail": 5
+    },
+    {
+      "name": "C06 z5 body/容器有 low-zoom",
+      "ok": true,
+      "detail": [
+        true,
+        true
+      ]
+    },
+    {
+      "name": "C07 z5 宠物 marker 不可见",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "C08 z5 POI marker 不可见",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "C09 z5 #explorePill 不可见",
+      "ok": true,
+      "detail": [
+        0,
+        "none"
+      ]
+    },
+    {
+      "name": "C10 z5 瓦片 canvas 有绘制内容",
+      "ok": true,
+      "detail": {
+        "canvases": 12,
+        "sampled": 786432,
+        "painted": 8112,
+        "err": null
+      }
+    },
+    {
+      "name": "C11 z6 5 城标签可见",
+      "ok": true,
+      "detail": {
+        "onMap": true,
+        "texts": [
+          "北京",
+          "上海",
+          "广州",
+          "深圳",
+          "合肥"
+        ]
+      }
+    },
+    {
+      "name": "C12 z12 低缩放关闭",
+      "ok": true,
+      "detail": {
+        "low": false,
+        "bodyLow": false,
+        "zoom": 12
+      }
+    },
+    {
+      "name": "C13 z17 北京：宠物 >=5 / POI 有 marker / explorePill 恢复",
+      "ok": true,
+      "detail": {
+        "pets": 6,
+        "poi": 1,
+        "pill": 1,
+        "low": false,
+        "petLayer": 6,
+        "poiLayer": 1
+      }
+    },
+    {
+      "name": "C14 遭遇面板可开（可选项）",
+      "ok": true,
+      "detail": {
+        "has": true,
+        "open": null
+      }
+    },
+    {
+      "name": "C15 openBattle → 面板打开 + phase=IDLE",
+      "ok": true,
+      "detail": {
+        "open": true,
+        "phase": "IDLE",
+        "btns": 3
+      }
+    },
+    {
+      "name": "C16 胜利：phase=ENDED + 横幅含胜利/EXP",
+      "ok": true,
+      "detail": {
+        "phase": "ENDED",
+        "win": true,
+        "banner": "胜利！ +140 EXP",
+        "bannerShown": true,
+        "open": true
+      }
+    },
+    {
+      "name": "C17 约1.6s 后战斗面板自动关闭",
+      "ok": true,
+      "detail": false
+    },
+    {
+      "name": "C18 手动退出：面板立即关闭 + phase=ENDED + forfeited=true",
+      "ok": true,
+      "detail": {
+        "open": false,
+        "phase": "ENDED",
+        "forfeited": true,
+        "win": false
+      }
+    },
+    {
+      "name": "C19 退出后 2s 无后台回合继续（日志/HP/回合不变）",
+      "ok": true,
+      "detail": {
+        "quit_baseline": {
+          "logLen": 2,
+          "myHp": 158,
+          "enemyHp": 9990,
+          "phase": "ENDED"
+        },
+        "after_2s": {
+          "open": false,
+          "logLen": 2,
+          "myHp": 158,
+          "enemyHp": 9990,
+          "phase": "ENDED"
+        }
+      }
+    },
+    {
+      "name": "C20 全程 console error 仍为 0",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "C21 全程 pageError 仍为 0",
+      "ok": true,
+      "detail": []
+    }
+  ]
+}
