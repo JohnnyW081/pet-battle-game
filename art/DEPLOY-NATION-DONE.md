@@ -7,9 +7,9 @@
 
 | 项 | 值 |
 |---|---|
-| commit | `311102a3387deee240cd24ffff7f86e6a4b964c4`（短 `311102a`） |
+| commit | 版本 `311102a3387deee240cd24ffff7f86e6a4b964c4`（短 `311102a`）；记录 `36f713d`（上线报告 + 验证脚本/日志 + PROGRESS 行） |
 | commit message | `feat: 全国缩放低缩放LOD + 文档对齐 + 战斗结算自动退场（verify_poc 173/173 / battle_exit 12/12 / lowzoom 38/38）` |
-| push | `c13e6c2..311102a  main -> main`，**直连一次成功，未走 relay** |
+| push | `c13e6c2..311102a` 直连成功；`311102a..36f713d` 经临时 relay（上游 `20.27.177.113`）成功 |
 | 线上 URL | https://johnnyw081.github.io/pet-battle-game/ |
 | 线上生效时间 | `Last-Modified: Fri, 25 Dec 2026 00:43:28 GMT` |
 
@@ -20,8 +20,9 @@
 1. `git push origin main` → 失败：`Failed to connect to github.com port 443 via 127.0.0.1`（git 全局 `http.proxy=http://127.0.0.1:10808`，但 v2rayN 未运行，端口无监听）。
 2. 起过一次 v2rayN（`D:\下载\v2rayN-windows-64-desktop\...\v2rayN.exe`）想恢复代理，核心未起、10808 未监听 → **已 taskkill 关掉，恢复到"未运行"状态**。
 3. 按 `art/DEPLOY-*.md` 记录的临时 TCP relay 方案（`D:/tmp/push_relay.py`，监听 127.0.0.1:18888 → 固定转发 CONNECT 到 GitHub IP:443）→ 仍 `Recv failure: Connection was reset`。
-4. 实测发现 `github.com` 当前解析到 `20.205.243.166`、TLS 握手正常（此前失败的 140.82.x 系 IP 握手会挂住）→ 去掉代理直连重试：**`git -c http.proxy= push origin main` 成功**。
-5. 收尾：relay 进程已 `taskkill /PID 2040 /F`，端口 18888 无监听；`D:/tmp/push_relay.py`、`relay.log`、`lnk.ps1` 已删除。**临时工具未进仓库。**
+4. 实测发现 `github.com` 当时解析到 `20.205.243.166`、TLS 握手正常（此前失败的 140.82.x 系 IP 握手会挂住）→ 去掉代理直连重试：**`git -c http.proxy= push origin main` 成功**（`c13e6c2..311102a`）。
+5. 收尾：relay 进程已 taskkill、端口 18888 无监听；`D:/tmp/push_relay.py`、`relay.log`、`lnk.ps1` 已删除。**临时工具未进仓库。**
+6. **第二轮（文档提交 `36f713d`）**：系统 DNS 此时把 `github.com` 解析成 `57.155.223.240`（连不上），直连两次失败（`Connection was reset` / 连不上 443）。改用临时 relay v3（127.0.0.1:18888，多候选 IP 逐个试，单次 3s 超时）：`20.205.243.166` 超时 → 自动切到 `20.27.177.113` → **push 成功**（`311102a..36f713d`）。relay 进程已 taskkill，`push_relay2.py` / `push_relay3.py` / 日志已删，18888 只剩 TIME_WAIT 无监听。
 
 ## 2. 线上指纹（curl 实测）
 
@@ -36,6 +37,7 @@ ETag: "6b2dbc30-8dca0"
 - `sha256sum live.html` = `7ec4d9acc9d677c0b8fca28f305be7bdd0e657c5c849e0a7d7a84e2c11e82436` = 本地 ✅
 - 关键词计数（线上文件）：`BATTLE_EXIT_DELAY_MS`=2 / `quitBattle`=3 / `battleTokenSeq`=3 / `LOW_ZOOM_LABEL_MIN`=4 / `lowZoomLabels`=5；`backdrop-filter`=0 ✅
 - Pages 生效等待：首轮即 200（首次抓取 177,349 B 为旧版压缩体，第 2 轮起稳定；sha256 从首轮起即等于新版，判定线上已生效）
+- **文档提交 `36f713d` 后再抓一次**：仍是 `200` / 解压 580,768 B / sha256 `7ec4d9ac…` 一致，线上版本未变
 
 ## 3. 线上关键路径验证：**21 / 21 PASS**
 
