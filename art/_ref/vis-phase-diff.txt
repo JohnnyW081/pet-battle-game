@@ -1,0 +1,1 @@
+WORK x1 / BAK x0 : const txt = battle.phase === 'ENDED' ? '战斗结束' : (busy ? '行动中…' : '选择招式');

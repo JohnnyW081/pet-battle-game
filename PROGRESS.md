@@ -1,6 +1,6 @@
 # 项目进度 · 像素宠物 LBS 抓宠游戏
 
-> 更新：2026-12-25（全国缩放低缩放 LOD + 文档对齐 + 战斗退场闭环本地完成；改动未 commit / 未 push）
+> 更新：2026-12-28（视觉翻修：五行精灵重画 + 战斗面板显示层 + 地图层次/迷雾/标记；叠加上一轮经济闭环，本地完成；改动未 commit / 未 push）
 > 线上：https://johnnyw081.github.io/pet-battle-game/ ｜ 仓库：https://github.com/JohnnyW081/pet-battle-game
 
 ---
@@ -11,12 +11,12 @@
 
 | 项 | 状态（均为实测） |
 |---|---|
-| 本地代码 | `index.html` **4,814 行 / 580,768 字节**（v6 地图修复 + 全国缩放 `ZOOM_MIN 3` + z<12 低缩放 LOD + 战斗结算自动退场），sha256 `7ec4d9acc9d677c0b8fca28f305be7bdd0e657c5c849e0a7d7a84e2c11e82436`，`backdrop-filter`=0；**改动未提交**（备份 `index.html.bak-battle-exit` / 上一轮 `index.html.bak-nation-zoom`） |
-| Git | HEAD `c13e6c2`（文档）+ 代码 `ae66521`（v6 地图修复）；本地工作区有本轮未提交改动（`index.html`、`art/_ref/verify_poc.py`、三份文档、新验收脚本/报告等） |
+| 本地代码 | `index.html` **5,195 行 / 600,510 字节**（v6 地图 + 全国缩放 `ZOOM_MIN 3` + 低缩放 LOD + 战斗结算自动退场 + 经济闭环 + 视觉翻修：精灵重画 / 战斗面板显示层 / 地图迷雾·捕捉圈·标记），sha256 `62a69db6a46ba812cf0f8e460c6c959594926f22743cbda4d7bc9a59e2b3d087`，`backdrop-filter`=0；**改动未提交**（备份 `index.html.bak-visual-upgrade` 视觉改动前基线 / `index.html.bak-mapworker` / `index.html.bak-vis-uiworker` / `index.html.bak-econ-shop`） |
+| Git | HEAD `1a134eb`（== `origin/main`）；本地工作区未提交改动（`index.html`、`art/sprites.json`/`frames.json`、验收脚本与报告、文档快照） |
 | 线上 | 代码 `ae66521`；`Content-Length` **574,318**、sha256 `65316621…`（含 `STYLE_PILOT` + `CHINA_MAP_DATA`）；线上实测：10 瓦片全 __snes、全国按钮+面板 34 省+5 城标记、地名标注层、10 只随机散点野生宠、console error 0；**本轮改动尚未上线** |
-| 最新验收 | `verify_poc.py` **173/173**；`verify_battle_exit.py` **12/12**；`verify_lowzoom.py` **38/38**；`verify_hefei_style.py` **15/15**；`verify_allstyle.py` **14/14**；`art/species-db-verify.py` **14/14**；`art/verify.py`、`art/frames-verify.py` 全过；console error 0 |
+| 最新验收 | `verify_poc.py` **174/174**；`verify_econ_shop.py` **36/36**；`verify_battle_exit.py` **12/12**；`verify_lowzoom.py` **36/38**（2 项瓦片加载超时，改造前基线同样失败，属环境性）；`verify_hefei_style.py` **15/15**；`verify_allstyle.py` **14/14**；`art/species-db-verify.py` **14/14**；`art/verify.py` **5/5**、`art/frames-verify.py` 全过；console error 0 / pageError 0（详见 `art/VIS-VERIFY-DONE.md`） |
 
-版本含：五行 5 只精灵（锚点 + 45 帧动画）· 真实矢量自绘像素地图（OpenFreeMap 暖色 SNES）· 5 城区域白名单（北上广深 + 合肥）· 捕捉流程 / 音效 / 招式 / 稀有度闪光 / 个体值性格 / HP 持久化 / 时间地形权重 · 战斗胜/负结算先出结果后自动退出战斗画面（1.3s）、战斗中手动退出即停不后台结算 · 道馆 / 补给站闭环 · 精灵数据库 + 个体 ID `PET-xxx-xxxxxx` · 竖屏顶满 · 缩放 3~18（z<12 低缩放 LOD：只画水系/大绿地/主干次干路，隐藏迷雾/灵域/圈/宠物/POI，5 城高亮 + z≥6 城市名）· 200m 内随机散点刷宠 6~10 只保底。
+版本含：五行 5 只精灵（锚点 + 45 帧动画）· 真实矢量自绘像素地图（OpenFreeMap 暖色 SNES）· 5 城区域白名单（北上广深 + 合肥）· 捕捉流程 / 音效 / 招式 / 稀有度闪光 / 个体值性格 / HP 持久化 / 时间地形权重 · 战斗胜/负结算先出结果后自动退出战斗画面（1.3s）、战斗中手动退出即停不后台结算 · 道馆闭环 + 经济闭环（击败掉金币/药水 · 补给商店 · 自然回血）· 精灵数据库 + 个体 ID `PET-xxx-xxxxxx` · 竖屏顶满 · 缩放 3~18（z<12 低缩放 LOD：只画水系/大绿地/主干次干路，隐藏迷雾/灵域/圈/宠物/POI，5 城高亮 + z≥6 城市名）· 200m 内随机散点刷宠 6~10 只保底。
 
 ---
 
@@ -46,14 +46,14 @@
 - **玩家定位点**：48px（`ME_SPRITE` 8×6），精度圈 ×1.5（最小 15m）；刷宠 `GRID_DEG 0.0011`、`SPAWN_CHANCE 0.85`、`MIN_SPAWN_COUNT 5` 保底。
 
 ### 玩法
-- **捕捉流程改版**：野生宠带等级/血条，HP 越低捕获率越高；精灵球 / 高级球库存；摇球 1–3 下；失败可再投；补给站 +2 球。
+- **捕捉流程改版**：野生宠带等级/血条，HP 越低捕获率越高；精灵球 / 高级球库存（从补给商店买）；摇球 1–3 下；失败可再投。
 - **WebAudio 音效**：程序化零素材，7 事件 + 静音开关（未人耳试听）。
 - **招式系统**：5 只各 3 招（2 攻击 + 1 变化）、2×2 按钮；`spd` 速度定先手；命中/暴击 1/16×1.5；PP 每场重置；灼烧/麻痹；能力等级 ±2。
 - **稀有度 / 闪光**：普通/稀有/史诗/传说 权重 70/20/8/2，闪光 1/64，专属提示，稀有出现地图脉冲高亮。
 - **个体值 + 性格**：IV 0~31、5 种性格（+一维 −一维）、`statsFor` A/B、面板显示 ✦极品。
-- **HP 持久化**：战后不回满、HP=0 禁战、补给站全队回满、旧档迁移。
+- **HP 持久化**：战后不回满、HP=0 禁战（可换其他活着的宠）；回复只靠体力药水（`ceil(maxHp×50%)`，HP=0 可救回）或自然回血（行走 100m / 90s → 全队 +1，封顶）；旧档迁移。
 - **时间 / 地形权重**：白昼/夜晚 + 4 地形（加性 0.5，权重和=1）；实测夜晚与白昼火木差 11.2pp、地形占比 0.375~0.475。
-- **道馆 / 补给站闭环**：馆主等级 = 出战宠+1；胜利经验 ×1.5；徽章写 `state.gyms` 持久化；补给站 5 分钟冷却 + 下次捕捉 +15%（用一次即清）。
+- **道馆闭环**：馆主等级 = 出战宠+1；胜利经验 ×1.5 + 金币 `30+等级×2`（不掉药水、不动药水保底）；徽章写 `state.gyms` 持久化。**补给站已整体移除**（POI / popup / 5 分钟冷却 / `catchBonus` +15% / HUD 冷却 pill / `CONFIG.STOP_*` 全部删除）。
 - **战斗状态机**：`phase: IDLE|ACTING|ENDED`，结算防连点；老存档 v2/v1 → v3 迁移。
 - **战斗退场闭环**：胜/负结算先出横幅 + toast + 经验/HP 落盘，`BATTLE_EXIT_DELAY_MS=1300` 后自动关闭 `#battleModal` 回地图；战斗中点「退出」→ `quitBattle()` 立刻关闭面板并标 ENDED/forfeited（`battleToken` 令残留回合定时器失效，不后台继续结算）；多次/连续开战 `battleCloseTimer` 与 token 隔离，旧定时器不污染新战斗。
 - **定位节流 / 刷宠**：`refreshPets` 按 `meLatLng`，拖图不刷远处怪；空场保底 1 只（配合 MIN_SPAWN_COUNT 5）。
@@ -63,7 +63,7 @@
 
 ### 文档 / 验收资产
 - `PROJECT-MAP.md`（路径地图+进度+计划）、`AGENTS.md`、`PROGRESS.md`、`PI-ROSTER.md`、`art/HANDOFF-{ART,MAP,UI,LEAD}.md`、`art/SESSION-CONTEXT.md`。
-- `art/_ref/verify_poc.py`（173 项）、`art/_ref/verify_battle_exit.py`（12 项，战斗退场闭环）、`art/_ref/verify_lowzoom.py`（38 项，全国缩放）、`art/species-db-verify.py`（14 项）、`art/verify.py`（39）、`art/frames-verify.py`（24）；各阶段 `*-BRIEF.md` / `*-DONE.md` 与截图齐全。
+- `art/_ref/verify_poc.py`（174 项）、`art/_ref/verify_battle_exit.py`（12 项，战斗退场闭环）、`art/_ref/verify_econ_shop.py`（36 项，经济闭环）、`art/_ref/verify_lowzoom.py`（38 项，全国缩放）、`art/species-db-verify.py`（14 项）、`art/verify.py`（5 只精灵）、`art/frames-verify.py`（5 只×3 类动作）、`art/_ref/run_vis_verify.py`（9 脚本总跑器）；各阶段 `*-BRIEF.md` / `*-DONE.md` 与截图齐全。
 
 ---
 
@@ -129,7 +129,7 @@
 python -m http.server 8099 --bind 127.0.0.1
 python art\_ref\verify_battle_exit.py  # 战斗退场闭环 12 项
 python art\_ref\verify_lowzoom.py      # 全国缩放 38 项
-python art\_ref\verify_poc.py           # 主验收 173 项
+python art\_ref\verify_poc.py           # 主验收 174 项
 python art\_ref\verify_hefei_style.py   # 15 项
 python art\_ref\verify_allstyle.py      # 14 项
 python art\species-db-verify.py
@@ -176,3 +176,6 @@ python art\verify.py; python art\frames-verify.py
 | 2026-12-25 | **文档对齐（P0-2）**：重写 `DESIGN.md` / `ROADMAP.md` / `GAMEPLAY-ANALYSIS.md` 对齐现状（五行 5 只、无进化、OpenFreeMap 矢量自绘、5 城白名单、200m 随机散点 6~10 只、z3~18 + z<12 LOD）；同步 `PROGRESS.md` 快照/待办/已知问题/记录表与 `PROJECT-MAP.md` | 三份文档不再含失效旧设定（6 属性 12 种/OSM/879 行/进化/12~18），数字与 `index.html`/验收实测一致 | 未改代码；未 commit / 未 push；详见 `art/DOCS-ALIGN-DONE.md` |
 | 2026-12-25 | **战斗退场闭环**（本地未提交）：胜/负结算先出横幅 + toast + 经验/HP 落盘，`CONFIG.BATTLE_EXIT_DELAY_MS=1300` 后自动关闭 `#battleModal` 回地图；战斗中「退出」→ `quitBattle()` 立即 ENDED/forfeited、关闭面板、toast「已退出战斗」，新增 `battleTokenSeq` 让残留回合 `nextStep` 定时器失效（不后台结算）；`startBattle` 清旧 `battleCloseTimer`、`__mapPoc` 增出 `quitBattle`；`index.html` 4,883→4,814 行 / 579,077→580,768 字节（sha256 `7ec4d9ac…`）；`verify_poc.py` 新增 1 条自动退出断言、3 处 `click('#btnCloseBattle')` 改 `classList.remove('open')` | 新增 `art/_ref/verify_battle_exit.py` **12/12**（胜利/失败横幅+toast→自动关闭、数据落盘、ACTING 中退出 2.2s 后日志/HP/回合不变、退出后立刻开新战 1.6s 仍 IDLE、console error 0）；`verify_poc.py` **173/173**；`verify_lowzoom.py` **38/38**、`verify_hefei_style.py` **15/15**、`verify_allstyle.py` **14/14**、`species-db-verify.py` **14/14**、`art/verify.py`/`art/frames-verify.py` 全过 | 未 commit / 未 push；备份 `index.html.bak-battle-exit`（579,077B）；详见 `art/BATTLE-EXIT-DONE.md` |
 | 2026-12-25 | **上线本轮版本**：全国缩放低缩放 LOD + 文档对齐 + 战斗结算自动退场，commit `311102a` push 到 `origin/main`，GitHub Pages 已生效 | 线上 `curl -I` 200 / `Content-Length` 580,768 / `sha256` 与本地逐字节一致；线上无头验证 **21/21 通过**（低缩放 LOD 隐藏宠物/POI/explorePill、z6 五城标签、z12 恢复、北京 z17 宠物 6 只、胜利 1.6s 自动退场、手动退出立即关面板且 2s 无后台回合、console error 0 / pageError 0） | commit **`311102a3387deee240cd24ffff7f86e6a4b964c4`**（版本）+ `36f713d`（上线报告/脚本）；版本提交直连成功，文档提交因系统 DNS 把 github.com 解析到不可用 IP，改走临时 relay（上游 20.27.177.113）成功，用完即杀；详见 `art/DEPLOY-NATION-DONE.md` |
+| 2026-12-25 | **经济闭环**（本地未提交）：补给站整体移除（POI / popup / 冷却 / `catchBonus` / HUD 冷却 pill / `CONFIG.STOP_*` 全删，旧存档字段直接忽略）；野生战胜利掉金币 `round((8+敌等级×2)×稀有度倍率)` + 35% 掉体力药水（3 场保底）；道馆胜利 `30+等级×2` 金币、不掉药水；新增顶栏「商店」`#shopModal`（药水 20 / 普通球 15 / 高级球 45）；「我的宠物」药水按钮（`ceil(maxHp×50%)`、HP=0 可救回）；自然回血 100m / 90s 全队 +1；新档药水 2 / 普通球 5 / 高级球 1，旧档缺 potions→1、coins→0 | `verify_poc.py` **174/174**（补给站断言改写为「已移除 + 商店替代」，逐条见 `art/ECON-SHOP-DONE.md`）；新增 `verify_econ_shop.py` **36/36**；`verify_battle_exit` 12/12、`verify_lowzoom` 38/38、`verify_hefei_style` 15/15、`verify_allstyle` 14/14、`species-db` 14/14、`art/verify.py` + `frames-verify` 全过；console error 0 / pageError 0 | 备份 `index.html.bak-econ-shop`（580,768B）；截图 `art/econ-shop.png` / `art/econ-hud-coins.png` / `art/econ-pets-potion.png`；**未 commit / 未 push**，等用户拍板上线 |
+| 2026-12-28 | **视觉翻修**（本地未提交）：五行 5 只精灵重画（32×32 / 5 色 / 1px 四邻域描边 / 眼视平线 y=15 / 脚底 y=30）+ `frames.json` 45 帧重生成；战斗面板显示层（`.battle-head` / `.fstage` / 12px 血条 / 招式四要素 / 4 色飘字 / 出手冲刺 + 受击闪红 / 摇球 0.48s 节奏 + 3 格计数）；地图显示层（`FOG_VEIL_ALPHA 0.5→0.75` + 2px 纯色半擦边 / 200m 双线虚线描边 + 克制脉冲 / 标记统一 1px 深色描边 + `ME_SPRITE` 定位靶）；`index.html` 5,034→5,195 行 / 588,288→600,510 字节（sha256 `62a69db6…`） | 9 脚本回归：`verify_poc` **174/174**、`verify_econ_shop` **36/36**、`verify_battle_exit` **12/12**、`verify_lowzoom` **36/38**（2 项瓦片加载超时，改造前基线同样失败，环境性）、`verify_hefei_style` **15/15**、`verify_allstyle` **14/14**、`species-db` **14/14**、`art/verify.py` 5/5、`frames-verify` 全过；核心公式/状态机/定位/刷宠零改动（唯一 CONFIG 变动 `FOG_VEIL_ALPHA`，显示层）；内联精灵数据与 `art/*.json` 深相等 | 未 commit / 未 push；备份 `index.html.bak-visual-upgrade`（588,288B）；截图 `art/vis-5-sheet.png` / `vis-ui-*.png` / `vis-map-*.png`；详见 `art/VIS-VERIFY-DONE.md` |
+

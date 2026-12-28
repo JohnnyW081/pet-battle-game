@@ -1,0 +1,174 @@
+== metal (金) bbox=(3,1,28,30) cx=15.5 bottom=30
+   colors: 1:130 2:313 3:45 4:16 5:30
+00                                 
+01                ##               
+02       ##      #**#      ##      
+03      #**#     #**#     #**#     
+04     #+oo+#   #+oo+#   #+oo+#    
+05     #+ooo+#  #oooo#  #+oooo#    
+06      #+ooo+##+oooo+##+oooo#     
+07       ####+++oooooo++o####      
+08         #+ooooooooooooo#        
+09        #+oo+++oooooooooo#       
+10        #+o++oooooooooooo#       
+11        #+o+ooooooooooooo#       
+12        #+ooooooooooooooo#       
+13        #+o############oo#       
+14        #+o#oooooooooo#oo#       
+15        #+WWWWooooooWWWWo#       
+16        #+W##WooooooW##Wo#       
+17        #+W##WooooooW##Wo#       
+18      ###+ooooooooooooooo###     
+19     #+ooooooooooooooooooooo#    
+20    #****oooooooooooooooo****#   
+21    #****oooooooooooooooo****#   
+22     #+ooooooooo**oooooooooo#    
+23      ##+oooooo****ooooooo##     
+24        #+ooooooooooooooo#       
+25        #+ooooooooooooooo#       
+26         #+ooooooooooooo#        
+27          #+oooo##ooooo#         
+28         #+ooooo##oooooo#        
+29         #+ooooo##oooooo#        
+30          ######  ######         
+31                                 
+
+== wood (木) bbox=(4,1,27,30) cx=15.5 bottom=30
+   colors: 1:123 2:279 3:47 4:16 5:8
+00                                 
+01        ###            ###       
+02       #+++#          #+++#      
+03      #+ooo+#        #+ooo+#     
+04     #+oo#oo#        #oo#oo+#    
+05     #+oo#oo+#  ##  #+oo#ooo#    
+06      #+ooooo# #++# #oooooo#     
+07       #+oooo##+oo+##ooooo#      
+08        #+ooo##oooo##oooo#       
+09         #+oo++oooo++ooo#        
+10         #+ooooooooooooo#        
+11         #+ooooo**oooooo#        
+12        #+oooooo**ooooooo#       
+13        #+ooooooooooooooo#       
+14        #+ooooooooooooooo#       
+15        #+WWWWooooooWWWWo#       
+16        #+W##WooooooW##Wo#       
+17        #+W##WooooooW##Wo#       
+18        #+ooooooooooooooo#       
+19        #+ooooo#oo#oooooo#       
+20         #+ooooo##oooooo#        
+21         #+ooooooooooooo#        
+22          #+oooooooooooo#        
+23          #+ooooooooooooo#       
+24           #+ooooooooo##oo##     
+25            #+ooooooo#  #o**#    
+26             #+ooooo##   #**#    
+27            #+ooo#oooo#   ##     
+28           #+oooo#ooooo#         
+29           #+oooo#ooooo#         
+30            ##### #####          
+31                                 
+
+== water (水) bbox=(4,2,27,30) cx=15.5 bottom=30
+   colors: 1:93 2:127 3:45 4:8 5:102
+00                                 
+01                                 
+02                ##               
+03               #**#              
+04              #****#             
+05               #**#              
+06                ##  ##           
+07                   #**#          
+08             ###   #**#          
+09            #+++#   ##           
+10           #+***+#               
+11          #+*****+#              
+12          #+******#              
+13         #+ooooo##               
+14        #+ooooooo#######         
+15       #+WWWWooooo++++++#        
+16      #+oW##Woooooo*****+#       
+17      #+oW##Woooooo******+##     
+18      #+ooooooooooo*******++#    
+19      #+ooooooooooo********#     
+20     #+o##oooooooooo*****##      
+21      #+ooooooooooo*****#        
+22      #+ooooooooooo******##      
+23      #+ooooooooooo********#     
+24      #+ooo++++++oo*********#    
+25       #+ooo++++oo*********#     
+26        #+ooooooo********##      
+27         #+ooooo#########        
+28         #+oooo#                 
+29         #+oooo#                 
+30          #####                  
+31                                 
+
+== fire (火) bbox=(6,1,25,30) cx=15.5 bottom=30
+   colors: 1:102 2:236 3:42 4:16 5:24
+00                                 
+01                ##               
+02               #++#              
+03         ##   #+**+#   ##        
+04        #++#  #o**o#  #++#       
+05       #+oo+##+oooo+##+oo+#      
+06       #+ooo#+oooooo+#oooo#      
+07        #+oo+oooooooo+ooo#       
+08         ##+ooooooooooo##        
+09          #+ooooooooooo#         
+10         #+ooooooooooooo#        
+11         #+ooooooooooooo#        
+12        #+ooooooooooooooo#       
+13        #+ooooooooooooooo#       
+14        #+ooooooooooooooo#       
+15        #+WWWWooooooWWWWo#       
+16        #+W##WooooooW##Wo#       
+17        #+W##WooooooW##Wo#       
+18        #+oooooo##ooooooo#       
+19         #+oooo****ooooo#        
+20         #+ooo******oooo#        
+21          #+oo******ooo#         
+22          #+ooo****oooo#         
+23           #+ooooooooo#          
+24            #+ooooooo#           
+25             #+ooooo#            
+26            ###+ooo###           
+27           #+ooo##oooo#          
+28           #+ooo##oooo#          
+29           #+ooo##oooo#          
+30            ####  ####           
+31                                 
+
+== earth (土) bbox=(2,7,29,30) cx=15.5 bottom=30
+   colors: 1:135 2:262 3:85 4:8 5:10
+00                                 
+01                                 
+02                                 
+03                                 
+04                                 
+05                                 
+06                                 
+07                ########         
+08              ##++++++++##       
+09             #++oooooooo++#      
+10            #+ooo#oooooo#o+#     
+11       #####+oooo#oooooo#oo+#    
+12      #+++++ooooo#oooooo#ooo+#   
+13     #+++++++oooo#oo***o#oooo#   
+14    #+++++++++ooo#oo**oo#oooo+#  
+15   #+WWWW+++++ooo#oooooo#ooooo#  
+16   #+W##W+++++ooo#oooooo#ooooo#  
+17   #+W##W+++++###############o#  
+18    #+++++++++ooo#oooooo#ooooo#  
+19     #+++++++oooo#oooooo#ooooo#  
+20      #+##++ooooo#oooooo#o***o#  
+21       ##+ooooooo#oooooo#o**oo#  
+22        #+ooooooo#oooooo#ooooo#  
+23        #+ooooooo#oooooo#ooooo#  
+24        #+oooooooooooooooooooo#  
+25         ####+oooo####ooooo###   
+26           #+ooooo#  #oooooo#    
+27           #+ooooo#  #oooooo#    
+28           #+ooooo#  #oooooo#    
+29           #+ooooo#  #oooooo#    
+30            ######    ######     
+31                                 

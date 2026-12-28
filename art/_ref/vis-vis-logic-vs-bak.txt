@@ -1,0 +1,39 @@
+A = index.html.bak-visual-upgrade  (569126 chars / 5034 lines)
+B = WORK  (580495 chars / 5196 lines)
+
+=== CONFIG (105 keys in HEAD, 105 in WORK) ===
+CHANGED  FOG_VEIL_ALPHA              
+    HEAD: 0.5
+    WORK: 0.75
+
+=== CORE FUNCTIONS ===
+SAME   haversine        (315 chars)
+SAME   typeMult         (208 chars)
+SAME   calcDamage       (209 chars)
+SAME   moveDamage       (833 chars)
+SAME   catchChanceFor   (407 chars)
+SAME   curCatchChance   (240 chars)
+SAME   tryCatch         (486 chars)
+SAME   statsFor         (826 chars)
+SAME   petHp            (106 chars)
+SKIP  gainExp          (not found in either)
+SKIP  rollWildPet      (not found in either)
+SAME   spawnWildPet     (2328 chars)
+SKIP  spawnPetsNear    (not found in either)
+SKIP  refreshSpawns    (not found in either)
+SAME   onPosition       (94 chars)
+SKIP  startGeo         (not found in either)
+SAME   openEncounter    (1690 chars)
+SAME   openBattle       (268 chars)
+SKIP  endBattle        (not found in either)
+
+=== PHASE / GPS / SPAWN TOUCHPOINTS ===
+watchPosition            HEAD=1    WORK=1    
+getCurrentPosition       HEAD=0    WORK=0    
+\.phase\s*=              HEAD=17   WORK=18   <-- count differs
+SPAWN_                   HEAD=13   WORK=13   
+RARITY\[                 HEAD=11   WORK=11   
+
+=== VERDICT ===
+changed core items: 1
+  - CONFIG.FOG_VEIL_ALPHA changed

@@ -1,0 +1,17 @@
+[PASS] 合肥视口瓦片全部走暖色 SNES 渲染器  -> {'snes': 10, 'total': 10, 'vec': 10}
+[PASS] 暖色盘就位（≥40 色，运行期从图集提取）  -> {'palCount': 57, 'sample': ['#174a5a', '#21697c', '#2e4618', '#2e879a', '#35421f', '#3e4a6e', '#45abb8', '#4a4030']}
+[PASS] 暖色盘外颜色为 0（画面像素全部来自图集）  -> 0
+[PASS] 画面确实是暖色（平均明度 ≥ 100，B 通道显著低于 R/G）  -> {'r': 172, 'g': 167.6, 'b': 91.5, 'lum': 160.2}
+[PASS] 视口内 props 存在  -> {'propsTotal': 47}
+[PASS] z12 不放 props（性能 + 画面密度）  -> {'water': 671, 'green': 2721, 'block': 981, 'building': 0, 'roads': 12011, 'props': 0, 'wallBlocks': 0, 'blocks': 16384, 'lod': 0}
+[PASS] z14 props ≤ 80（简报硬上限）  -> {'water': 546, 'green': 6314, 'block': 1484, 'building': 143, 'roads': 7897, 'props': 2, 'wallBlocks': 0, 'blocks': 16384, 'lod': 0}
+[PASS] z16 props 存在（树/灌木/花落地）  -> {'water': 0, 'green': 6138, 'block': 3955, 'building': 300, 'roads': 5991, 'props': 4, 'wallBlocks': 0, 'blocks': 16384, 'lod': 0}
+[PASS] 同一瓦片两次渲染逐像素一致（确定性，无 Math.random）  -> {'z14': True, 'z16': True}
+[PASS] 真实建筑轮廓已绘制（z17 合肥城区 building 块 > 0）  -> {'z14': {'water': 546, 'green': 6314, 'block': 1484, 'building': 143, 'roads': 7897, 'props': 2, 'wallBlocks': 0, 'blocks': 16384, 'lod': 0}, 'z17': {'water': 0, 'green': 9552, 'block': 5567, 'building': 390, 'roads': 875, 'props': 4, 'wallBlocks': 0, 'blocks': 16384, 'lod': 0}}
+[PASS] 合肥 z14 单瓦片纯绘制中位数 ≤ 130ms（简报目标）  -> {'med': 70.7, 'min': 65.1, 'max': 97.2, 'all': [65.1, 67.4, 68.6, 70.7, 76.1, 76.4, 97.2]}
+[PASS] 北京同样走暖色 SNES 渲染器（全图统一，无 __vec 旧渲染残留）  -> {'palSize': 57, 'tiles': 12, 'snes': 12, 'vec': 12, 'sampled': 112356, 'offPalette': 0}
+[PASS] 北京画布 0 越界色（暖色盘 57 色内）  -> {'palSize': 57, 'tiles': 12, 'snes': 12, 'vec': 12, 'sampled': 112356, 'offPalette': 0}
+[PASS] console error 0  -> []
+[PASS] pageError 0  -> []
+
+15 项：通过 15 / 失败 0

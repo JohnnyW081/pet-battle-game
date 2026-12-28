@@ -1,0 +1,8 @@
+metal  bbox=(3, 1, 28, 30) bottom=30 cx=15.5 anchor=(16, 30)
+wood   bbox=(4, 1, 27, 30) bottom=30 cx=15.5 anchor=(16, 30)
+water  bbox=(4, 2, 27, 30) bottom=30 cx=15.5 anchor=(16, 30)
+fire   bbox=(4, 1, 27, 30) bottom=30 cx=15.5 anchor=(16, 30)
+earth  bbox=(2, 5, 29, 30) bottom=30 cx=15.5 anchor=(16, 30)
+-> D:\Agent\pet-battle-game\art\sprites.json
+[png] -> D:\Agent\pet-battle-game\art\preview.png
+[html] -> D:\Agent\pet-battle-game\art\preview.html

@@ -46,7 +46,8 @@ def remap(grid, table):
 
 
 def accent_shift(grid, dy):
-    """点缀色 5 整体上移 dy 像素（落点为空则原地保留），用于点缀微动。"""
+    """点缀色 5 整体上移 dy 像素（只允许落到主体色上，不能压到描边行/空位，
+    否则会出现「没描边的金色尖」这种脏边），用于点缀微动。"""
     src = [list(r) for r in grid]
     out = [list(r) for r in grid]
     pos = [(x, y) for y in range(N) for x in range(N) if src[y][x] == '5']
@@ -54,7 +55,7 @@ def accent_shift(grid, dy):
         out[y][x] = '2'  # 原位回填主体色，避免留空洞
     for x, y in pos:
         ny = y + dy
-        if 0 <= ny < N and src[ny][x] != '.':
+        if 0 <= ny < N and src[ny][x] in '2345':
             out[ny][x] = '5'
         else:
             out[y][x] = '5'

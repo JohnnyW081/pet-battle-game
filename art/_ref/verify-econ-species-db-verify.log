@@ -1,0 +1,16 @@
+[PASS] schemaVersion == 1 且 updatedAt 合法  -> {"schemaVersion": 1, "updatedAt": "2026-12-23"}
+[PASS] 物种恰好 5 只  -> {"n": 5}
+[PASS] speciesId 唯一  -> ["metal", "wood", "water", "fire", "earth"]
+[PASS] dexNo 唯一且为 1..5 连续  -> [1, 2, 3, 4, 5]
+[PASS] code 唯一且与 dexNo 对齐（No.001..）  -> ["No.001", "No.002", "No.003", "No.004", "No.005"]
+[PASS] 每只 palette 恰好 5 色且都是合法 #RRGGBB  -> {"bad": []}
+[PASS] baseStats 四项均为正整数  -> {"bad": []}
+[PASS] spd 在 5 只之间互异  -> [8, 11, 10, 14, 5]
+[PASS] 每只 3 个互异招式且都在招式表里（15 个招式 id）  -> {"bad": [], "tableSize": 15}
+[PASS] 与 art/sprites.json 的 id / name / palette / anchor 一致  -> {"diff": []}
+[PASS] 与 art/frames.json 的物种集合一致  -> {"frames": ["earth", "fire", "metal", "water", "wood"], "db": ["earth", "fire", "metal", "water", "wood"]}
+[PASS] 与 art/frames.json 的 anchor 一致  -> {"diff": []}
+[PASS] index.html 内联 SPECIES_DB 与 species-db.json 深相等  -> {"inlineBytes": 1911, "inlineSpecies": 5}
+[PASS] 源码含 PET-<dexNo>-<base36> 个体 ID 规则
+
+=== SPECIES DB VERIFY: 14/14 PASS ===

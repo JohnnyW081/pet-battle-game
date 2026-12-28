@@ -1,0 +1,3 @@
+SPRITE_DATA: inline=6348 chars, equal_to_art/sprites.json=True
+FRAMES_DATA: inline=50764 chars, equal_to_art/frames.json=True
+VERDICT: ALL MATCH

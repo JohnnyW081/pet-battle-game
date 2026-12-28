@@ -1,0 +1,755 @@
+diff --git a/index.html b/index.html
+index f02c7cc..8ec4402 100644
+--- a/index.html
++++ b/index.html
+@@ -52,8 +52,7 @@
+     box-shadow:inset 0 0 0 1px #5b7099;
+   }
+   .hud-pill .dot { width:8px; height:8px; background:#6b7fa8; box-shadow:0 0 4px currentColor; }
+-  .hud-pill.bonus-on { background:#2a1e05; color:#fde68a; box-shadow:inset 0 0 0 1px #d8a53a; }
+-  .hud-pill.bonus-cool { color:#8fa9d6; }
++  .hud-pill#coinPill { color:#fde68a; box-shadow:inset 0 0 0 1px #d8a53a; }
+   .hud-pill.badge-on { color:#fbbf24; box-shadow:inset 0 0 0 1px #d8a53a; }
+   .hud-pill.region-off { color:#f87171; box-shadow:inset 0 0 0 1px #7f1d1d; }
+   .spacer { flex:1 1 0; }
+@@ -179,6 +178,20 @@
+   .pet-row .pname { color:#eaf1ff; font-size:12px; }
+   .pet-row .pstat { color:#9fb4d4; font-size:11px; }
+   .pet-row .pid { color:#7dd3fc; font-size:10px; letter-spacing:.3px; }
++  /* 我的宠物：右侧操作列（出战 / 药水） */
++  .pet-row .pact { display:flex; flex-direction:column; gap:6px; align-items:stretch; }
++  .pet-row .pact .btn { padding:5px 8px; font-size:11px; white-space:nowrap; }
++
++  /* ---------- 补给商店 ---------- */
++  .shop-head { color:#fde68a; font-size:12px; margin-bottom:8px; }
++  .shop-head b { font-size:14px; font-variant-numeric:tabular-nums; }
++  .shop-item { display:flex; align-items:center; gap:10px; background:#0f1628; border:2px solid #05070f;
++               box-shadow:inset 0 0 0 1px #4a5b80; padding:8px 10px; margin-bottom:8px; }
++  .shop-item .sinfo { flex:1; line-height:1.5; }
++  .shop-item .sname { color:#eaf1ff; font-size:12px; }
++  .shop-item .sdesc { color:#9fb4d4; font-size:11px; }
++  .shop-item .sprice { color:#fde68a; font-size:11px; }
++  .shop-item .btn { padding:6px 10px; font-size:11px; white-space:nowrap; }
+   .dex-item .dno { color:#7dd3fc; font-size:10px; margin-top:3px; }
+   .expbar { height:6px; background:#1a2542; border:1px solid #05070f; overflow:hidden; margin-top:4px; }
+   .expbar > i { display:block; height:100%; background:#34d399;
+@@ -421,13 +434,14 @@
+   <div class="hud-pill" id="domainPill"><i class="dot" id="domainDot"></i><span id="domainName">灵域</span></div>
+   <div class="hud-pill" id="explorePill">探索 0%</div>
+   <div class="hud-pill" id="gymPill">徽章 0</div>
+-  <div class="hud-pill" id="bonusPill" style="display:none"></div>
++  <div class="hud-pill" id="coinPill" title="金币">金币 <span id="coinCount">0</span></div>
+   <div class="spacer"></div>
+   <div class="hud-actions">
+     <button class="btn" id="btnNation" title="看全国地图">全国</button>
+     <button class="btn" id="btnSound" title="音效开">音效</button>
+     <button class="btn" id="btnPets">宠物 <span class="badge" id="petCount">0</span></button>
+     <button class="btn" id="btnDex">图鉴 <span class="badge" id="dexCount">0/0</span></button>
++    <button class="btn" id="btnShop" title="补给商店">商店</button>
+     <button class="btn primary" id="btnBattle">对战</button>
+   </div>
+ </div>
+@@ -474,6 +488,14 @@
+   </div>
+ </div>
+ 
++<div class="modal" id="shopModal">
++  <div class="sheet">
++    <h2>补给商店 <button class="btn small" id="btnCloseShop">关闭</button></h2>
++    <div class="shop-head">金币 <b id="shopCoins">0</b></div>
++    <div id="shopList"></div>
++  </div>
++</div>
++
+ <div class="modal" id="encModal">
+   <div class="sheet battle-sheet">
+     <h2><span id="encTitle">遭遇 · 野生宠物</span> <button class="btn small" id="btnEncFlee">逃跑</button></h2>
+@@ -587,7 +609,6 @@ if (!window.L) {
+ 
+     /* POI 小调色板（§2：图标类允许独立盘 ≤16 色；'#' 为 1px 纯黑外框） */
+     POI_PALETTES: {
+-      stop: { '1': '#0b3d63', '2': '#2b7fa8', '3': '#67e8f9', '4': '#e0f7ff', '5': '#ffffff', '#': '#000000' },
+       gym:  { '1': '#2a1030', '2': '#a855f7', '3': '#f0abfc', '4': '#fff7ff', '5': '#fbbf24', '#': '#000000' }
+     },
+ 
+@@ -614,8 +635,6 @@ if (!window.L) {
+     REVEAL_RADIUS_M: 260,     // 走到哪点亮到哪
+     DEMO_REVEAL_M: 700,       // 仅 localhost/file 演示定位时预点亮，方便截图
+ 
+-    STOP_GRID_DEG: 0.005,     // 补给站 ≈ 500m
+-    STOP_CHANCE: 0.3,
+     GYM_GRID_DEG: 0.02,       // 道馆 ≈ 2.2km
+     GYM_CHANCE: 0.45,
+ 
+@@ -640,13 +659,31 @@ if (!window.L) {
+     OLD_DEX_KEY: 'pixel_pet_dex_v1',
+     OLD_STATE_KEY: 'pixel_pet_state_v2',
+ 
+-    /* 补给站：领取后冷却 5 分钟，下一次捕捉成功率 +15%（多层不叠加） */
+-    STOP_COOLDOWN_MS: 5 * 60 * 1000,
+-    STOP_CATCH_BONUS: 0.15,
+     /* 道馆：馆主等级 = 出战宠 +1，胜利额外经验倍率，徽章记入 state.gyms */
+     GYM_LEVEL_OFFSET: 1,
+     GYM_EXP_MULT: 1.5,
+ 
++    /* ---------- 经济闭环（art/ECON-SHOP-BRIEF.md）：击败掉金币/药水 · 补给商店 · 自然回血 ----------
++       无补给站：金币只能靠打（野生/道馆），体力药水只能靠掉或买，HP 靠药水或自然回血。 */
++    COIN_BASE: 8,              // 野生战金币 = round((COIN_BASE + 敌等级*COIN_PER_LEVEL) * 稀有度倍率)
++    COIN_PER_LEVEL: 2,
++    COIN_RARITY_MULT: { common: 1, rare: 1.5, epic: 2, legend: 3 },
++    GYM_COIN_BASE: 30,         // 道馆战金币 = GYM_COIN_BASE + 出战宠等级*GYM_COIN_PER_LEVEL（不掉药水、不动保底）
++    GYM_COIN_PER_LEVEL: 2,
++    POTION_DROP_CHANCE: 0.35,  // 野生战胜利掉体力药水概率
++    POTION_PITY: 3,            // 连续 3 场未掉 → 第 4 场必掉（state.potionPity 持久化）
++    POTION_HEAL_PCT: 0.5,      // 药水回复 maxHp 的 50%（向上取整）
++    INITIAL_POTIONS: 2,        // 新档初始体力药水
++    INITIAL_BALLS: { normal: 5, great: 1 },   // 新档初始球
++    SHOP: {                    // 补给商店：价格单点可调
++      potion: { name: '体力药水', price: 20, kind: 'potion' },
++      normal: { name: '精灵球',   price: 15, kind: 'normal' },
++      great:  { name: '高级球',   price: 45, kind: 'great' }
++    },
++    REGEN_DISTANCE_M: 100,     // 自然回血：累计行走 ≥100m 触发一次
++    REGEN_INTERVAL_MS: 90000,  // 或距上次回血 ≥90s
++    REGEN_HP_PER_TICK: 1,      // 每次全队 +1 HP
++
+     /* 定位节流：位移 >15m 或距上次 >3s 才重算附近刷宠 / POI / 覆盖层 */
+     POS_REFRESH_MIN_M: 15,
+     POS_REFRESH_MIN_MS: 3000,
+@@ -671,8 +708,6 @@ if (!window.L) {
+       normal: { name: '精灵球', mult: 1,   key: 'normal' },
+       great:  { name: '高级球', mult: 1.5, key: 'great'  }
+     },
+-    BALLS_INIT: { normal: 8, great: 2 },
+-    STOP_BALL_REWARD: 2,       // 补给站领补给：+2 普通球
+     SHAKE_MS: 500,             // 摇球每下时长
+ 
+     /* ---------- P1-2 音效 ---------- */
+@@ -1897,8 +1932,8 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+   const poiMarkers = [];
+   const poiData = new Map();       // key → {kind, name, type}（popup 按钮要靠它找回目标）
+   const cellCooldown = new Map();
+-  let state = { dex: {}, dexShiny: {}, pets: [], active: null, visited: [], stops: {}, gyms: {}, catchBonus: false,
+-                balls: { normal: 0, great: 0 }, sound: true };
++  let state = { dex: {}, dexShiny: {}, pets: [], active: null, visited: [], gyms: {},
++                balls: { normal: 0, great: 0 }, coins: 0, potions: 0, potionPity: 0, sound: true };
+   const visitedSet = new Set();
+   let geolocationWatchId = null;
+   let battle = null;
+@@ -1908,20 +1943,28 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+   let lastRefreshAt = 0;
+ 
+   function loadState() {
++    let fresh = true;                 // 无存档 = 新档（给初始球/药水）
+     try {
+       const raw = localStorage.getItem(CONFIG.STORAGE_KEY);
+       if (raw) {
+         const d = JSON.parse(raw);
+         if (d && typeof d === 'object') {
++          fresh = false;
+           state.dex = d.dex || {};
+           state.pets = Array.isArray(d.pets) ? d.pets : [];
+           state.active = d.active || null;
+           state.visited = Array.isArray(d.visited) ? d.visited : [];
+-          state.stops = (d.stops && typeof d.stops === 'object') ? d.stops : {};
++          /* stops / catchBonus（补给站时代字段）已废弃：旧存档带这两个字段时直接忽略 */
+           state.gyms = (d.gyms && typeof d.gyms === 'object') ? d.gyms : {};
+-          state.catchBonus = !!d.catchBonus;
+           state.dexShiny = (d.dexShiny && typeof d.dexShiny === 'object') ? d.dexShiny : {};
+-          state.balls = { normal: (d.balls && d.balls.normal) || 0, great: (d.balls && d.balls.great) || 0 };
++          state.balls = d.balls ? { normal: d.balls.normal || 0, great: d.balls.great || 0 } : null;
++          /* 经济字段迁移：缺 potions 补 1 瓶、缺 coins 为 0、缺 potionPity 为 0 */
++          state.coins = (typeof d.coins === 'number' && isFinite(d.coins) && d.coins >= 0)
++            ? Math.floor(d.coins) : 0;
++          state.potions = (typeof d.potions === 'number' && isFinite(d.potions) && d.potions >= 0)
++            ? Math.floor(d.potions) : 1;
++          state.potionPity = (typeof d.potionPity === 'number' && isFinite(d.potionPity) && d.potionPity >= 0)
++            ? Math.floor(d.potionPity) : 0;
+           state.sound = (d.sound === undefined) ? true : !!d.sound;
+         }
+       }
+@@ -1952,10 +1995,11 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+         if (p.hp === undefined || p.hp === null) p.hp = mx;
+         p.hp = Math.max(0, Math.min(mx, p.hp));
+       });
+-      /* 旧存档缺 balls / sound 字段时按默认值补齐（老玩家送初始球） */
+-      if (!state.balls || (state.balls.normal === 0 && state.balls.great === 0)) {
+-        state.balls = { normal: CONFIG.BALLS_INIT.normal, great: CONFIG.BALLS_INIT.great };
++      /* 球/药水：缺字段才补初始值（已有库存原样保留，避免刷球） */
++      if (!state.balls || fresh) {
++        state.balls = { normal: CONFIG.INITIAL_BALLS.normal, great: CONFIG.INITIAL_BALLS.great };
+       }
++      if (fresh) state.potions = CONFIG.INITIAL_POTIONS;
+     } catch (e) { /* 损坏数据忽略 */ }
+     state.visited.forEach(k => visitedSet.add(k));
+   }
+@@ -2386,7 +2430,7 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+     return cv.toDataURL();
+   })();
+ 
+-  /* 程序化像素图标（道馆 / 补给站）：v1.2.0 §1.2 —— 16×16 逻辑网格 + 1px 纯黑外框 */
++  /* 程序化像素图标（道馆）：v1.2.0 §1.2 —— 16×16 逻辑网格 + 1px 纯黑外框 */
+   function pixelIconCanvas(art, pal, scale) {
+     const rows = art.length, cols = art[0].length;
+     const cv = document.createElement('canvas');
+@@ -2401,25 +2445,6 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+     return cv;
+   }
+   function pixelIcon(art, pal, scale) { return pixelIconCanvas(art, pal, scale).toDataURL(); }
+-  /* 补给站：黑外框箱子 + 白顶面 + 青色十字（`#` = 纯黑外框，1-5 = 青系小盘） */
+-  const STOP_ART = [
+-    '................',
+-    '................',
+-    '...##########...',
+-    '..#4444444444#..',
+-    '..#4443333444#..',
+-    '..#4443333444#..',
+-    '..#3333333333#..',
+-    '..#4443333444#..',
+-    '..#4443333444#..',
+-    '..#4444444444#..',
+-    '..#2222222222#..',
+-    '..#2444444442#..',
+-    '..#2444444442#..',
+-    '..#2222222222#..',
+-    '..#2222222222#..',
+-    '..############..'
+-  ];
+   /* 道馆：黑外框 + 金顶尖塔 + 紫墙体 + 亮窗（`#` = 纯黑外框，1-5 = 紫/金小盘） */
+   const GYM_ART = [
+     '................',
+@@ -2439,9 +2464,7 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+     '..#1111111111#..',
+     '..############..'
+   ];
+-  const ICON_STOP_CV = pixelIconCanvas(STOP_ART, CONFIG.POI_PALETTES.stop, 2);
+   const ICON_GYM_CV = pixelIconCanvas(GYM_ART, CONFIG.POI_PALETTES.gym, 2);
+-  const ICON_STOP = ICON_STOP_CV.toDataURL();
+   const ICON_GYM = ICON_GYM_CV.toDataURL();
+   /* 16×16 网格 × 2 = 32×32 显示，底部居中锚点 */
+   const POI_ICON_SIZE = 32, POI_ICON_ANCHOR = [16, 32];
+@@ -3111,7 +3134,6 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+       (CONFIG.CATCH_HP_ZERO_MULT - CONFIG.CATCH_HP_FULL_MULT) * (1 - frac);
+     const rk = CONFIG.RARITY[rarityKey || 'common'] || CONFIG.RARITY.common;
+     let c = sp.chance * hpMult * (ballMult || 1) * rk.catchMult;
+-    if (state.catchBonus) c += CONFIG.STOP_CATCH_BONUS;
+     return clamp(c, CONFIG.CATCH_MIN, CONFIG.CATCH_MAX);
+   }
+ 
+@@ -3167,7 +3189,7 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+     encLog('遭遇了野生的 ' + info.species.name + '（Lv.' + info.level + '）' +
+       (rk.name !== '普通' ? ' · ' + rk.name : '') + (info.shiny ? ' · ✦闪光' : '') + '！');
+     if (!me) encLog('你还没有宠物，无法派出出战宠（可直接投球或逃跑）。');
+-    if (me && myHpNow <= 0) encLog('出战宠 HP 为 0，先回补给站回复！');
++    if (me && myHpNow <= 0) encLog('出战宠 HP 为 0，先用药水或走两步自然回血！');
+     renderEncounter();
+   }
+ 
+@@ -3262,7 +3284,7 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+     e.phase = 'ACTING';
+     syncEncounterButtons();
+     const w = e.wild;
+-    if (e.myHp <= 0) { e.phase = 'IDLE'; toast('HP 为 0，先去补给站回复', 'warn'); return; }
++    if (e.myHp <= 0) { e.phase = 'IDLE'; toast('HP 为 0，先用药水或走两步自然回血', 'warn'); return; }
+     /* 构造统一战斗单位视图 */
+     const myU = {
+       name: e.mySp.name, sp: e.mySp, hp: e.myHp, maxHp: e.myMaxHp || e.myStats.hp,
+@@ -3336,11 +3358,6 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+     const chance = catchChanceFor(e.wild.sp, e.wild.hp, e.wild.maxHp, ball.mult);
+     const roll = Math.random();
+     const success = roll < chance;
+-    if (state.catchBonus && e.wild.sp) {   // 补给加成：投球即消耗（不管成否）
+-      state.catchBonus = false;
+-      saveState();
+-      updateBonusHud();
+-    }
+     e.phase = 'SHAKING';
+     e.shakeCount = 0;
+     syncEncounterButtons();
+@@ -3870,16 +3887,23 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+           <div class="expbar"><i style="width:${pct}%"></i></div>
+           <div class="pstat" style="font-size:10px">EXP ${p.exp}/${need}</div>
+         </div>
+-        ${isActive ? '<span class="btn small" style="border-color:#60a5fa;color:#93c5fd">出战中</span>'
+-                   : `<button class="btn small" data-uid="${p.uid}"${curHp <= 0 ? ' disabled title="HP 为 0，先去补给站回复"' : ''}>${curHp <= 0 ? 'HP 0' : '出战'}</button>`}
++        <div class="pact">
++          ${isActive ? '<span class="btn small" style="border-color:#60a5fa;color:#93c5fd">出战中</span>'
++                     : `<button class="btn small" data-uid="${p.uid}"${curHp <= 0 ? ' disabled title="HP 为 0，先用药水或走两步自然回血"' : ''}>${curHp <= 0 ? 'HP 0' : '出战'}</button>`}
++          <button class="btn small" data-pot="${p.uid}"${(curHp >= st.hp || !(state.potions > 0)) ? ' disabled' : ''}
++            title="${curHp >= st.hp ? 'HP 已满' : ((state.potions > 0) ? '回复 maxHp 的 ' + Math.round(CONFIG.POTION_HEAL_PCT * 100) + '%' : '没有体力药水')}">药水 ${state.potions || 0}</button>
++        </div>
+       </div>`;
+     }).join('');
++    el.querySelectorAll('button[data-pot]').forEach(b => {
++      b.addEventListener('click', () => { usePotion(b.dataset.pot); });
++    });
+     el.querySelectorAll('button[data-uid]').forEach(b => {
+       b.addEventListener('click', () => {
+         const p = state.pets.find(x => x.uid === b.dataset.uid);
+         if (!p) return;
+         const mx = statsFor(p).hp;
+-        if ((p.hp === undefined ? mx : p.hp) <= 0) { toast('HP 为 0，先去补给站回复', 'warn'); return; }
++        if ((p.hp === undefined ? mx : p.hp) <= 0) { toast('HP 为 0，先用药水或走两步自然回血', 'warn'); return; }
+         state.active = b.dataset.uid;
+         saveState();
+         renderPets();
+@@ -3888,6 +3912,77 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+     });
+   }
+ 
++  /* ======================================================================
++     14a-2. 经济闭环：体力药水使用 / 补给商店
++     ====================================================================== */
++  /* 不能用药水的时机：战斗中（含结算中）或遭遇结算中 */
++  function potionBlocked() {
++    if (battle && battle.phase !== 'ENDED') return '战斗中不能用药水';
++    if (encounter && encounter.phase && encounter.phase !== 'IDLE') return '遭遇结算中不能用药水';
++    return null;
++  }
++  /* 用一瓶体力药水：回复 ceil(maxHp*POTION_HEAL_PCT)，封顶 maxHp；HP=0 也能救回 ≥1 */
++  function usePotion(uid) {
++    const p = state.pets.find(x => x.uid === uid);
++    if (!p) return { ok: false, why: 'no-pet' };
++    const blocked = potionBlocked();
++    if (blocked) { toast(blocked, 'warn'); return { ok: false, why: 'busy', msg: blocked }; }
++    const mx = statsFor(p).hp;
++    const cur = petHp(p);
++    if (cur >= mx) { toast('HP 已满，不用喝药水', 'warn'); return { ok: false, why: 'full' }; }
++    if (!(state.potions > 0)) { toast('没有体力药水了，去商店买一瓶', 'warn'); return { ok: false, why: 'no-potion' }; }
++    const heal = Math.max(1, Math.ceil(mx * CONFIG.POTION_HEAL_PCT));
++    p.hp = Math.min(mx, cur + heal);
++    state.potions -= 1;
++    saveState();
++    renderPets();
++    const healed = p.hp - cur;
++    toast('使用体力药水：HP +' + healed + '（' + p.hp + '/' + mx + '）', 'ok');
++    return { ok: true, healed: healed, hp: p.hp, maxHp: mx, potions: state.potions };
++  }
++  /* ---------- 补给商店（任意时刻可开，不绑地图位置） ---------- */
++  function shopStock(kind) {
++    return kind === 'potion' ? (state.potions || 0) : (state.balls[kind] || 0);
++  }
++  function buyItem(kind) {
++    const it = CONFIG.SHOP[kind];
++    if (!it) return { ok: false, why: 'bad-item' };
++    if ((state.coins || 0) < it.price) {
++      toast('金币不足：' + it.name + ' 要 ' + it.price + ' 金币', 'warn');
++      return { ok: false, why: 'no-coins', coins: state.coins || 0 };
++    }
++    state.coins = (state.coins || 0) - it.price;
++    if (kind === 'potion') state.potions = (state.potions || 0) + 1;
++    else state.balls[kind] = (state.balls[kind] || 0) + 1;
++    saveState();
++    updateCoinHud();
++    renderShop();
++    toast('购买 ' + it.name + ' ×1（-' + it.price + ' 金币）', 'ok');
++    return { ok: true, coins: state.coins, stock: shopStock(kind) };
++  }
++  function renderShop() {
++    const el = document.getElementById('shopList');
++    if (!el) return;
++    const coins = state.coins || 0;
++    const sc = document.getElementById('shopCoins');
++    if (sc) sc.textContent = String(coins);
++    el.innerHTML = ['potion', 'normal', 'great'].map(function (kind) {
++      const it = CONFIG.SHOP[kind];
++      const stock = shopStock(kind);
++      const poor = coins < it.price;
++      return '<div class="shop-item">' +
++        '<div class="sinfo"><div class="sname">' + it.name + '</div>' +
++        '<div class="sdesc">持有 ' + stock + '</div>' +
++        '<div class="sprice">' + it.price + ' 金币</div></div>' +
++        '<button class="btn small" data-buy="' + kind + '"' + (poor ? ' disabled' : '') + '>购买</button>' +
++      '</div>';
++    }).join('');
++    el.querySelectorAll('button[data-buy]').forEach(function (b) {
++      b.addEventListener('click', function () { buyItem(b.dataset.buy); });
++    });
++  }
++  function openShop() { renderShop(); document.getElementById('shopModal').classList.add('open'); }
++
+   /* ======================================================================
+      14b. 招式系统（P1-3）：命中 / 暴击 / 能力等级 / 状态异常 / PP
+      ====================================================================== */
+@@ -4000,28 +4095,61 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+     if (!state.pets.length) { toast('先去抓一只宠物再对战', 'warn'); return; }
+     const ap = activePet();
+     const mx = statsFor(ap).hp;
+-    if ((ap.hp === undefined ? mx : ap.hp) <= 0) { toast('HP 为 0，先去补给站回复', 'warn'); return; }
++    if ((ap.hp === undefined ? mx : ap.hp) <= 0) { toast('HP 为 0，先用药水或走两步自然回血', 'warn'); return; }
+     startBattle({ mode: 'wild' });
+   }
+ 
++  /* 野生战金币 = round((COIN_BASE + 敌等级*COIN_PER_LEVEL) * 稀有度倍率) */
++  function wildCoinReward(level, rarityKey) {
++    const mult = CONFIG.COIN_RARITY_MULT[rarityKey || 'common'] || 1;
++    return Math.round((CONFIG.COIN_BASE + (level || 1) * CONFIG.COIN_PER_LEVEL) * mult);
++  }
++  /* 药水掉落：连续 POTION_PITY 场未掉 → 本场必掉；掉后清零、未掉递增 */
++  function rollPotionDrop() {
++    const pity = state.potionPity || 0;
++    const drop = pity >= CONFIG.POTION_PITY ? true : Math.random() < CONFIG.POTION_DROP_CHANCE;
++    state.potionPity = drop ? 0 : pity + 1;
++    return drop;
++  }
++
++  /* 野生战对手：取身边最近的野生宠（物种/等级/稀有度/个体与地图一致），没有则返回 null */
++  function nearestWildPet() {
++    let best = null, bestD = Infinity;
++    for (const [, info] of petMarkers) {
++      const d = haversine(meLatLng || info.latlng, info.latlng);
++      if (d < bestD) { bestD = d; best = info; }
++    }
++    return best;
++  }
++
+   function startBattle(cfg) {
+     const me = activePet();
+     if (!me) return;
+     const myStats0 = statsFor(me);
+     if ((me.hp === undefined ? myStats0.hp : me.hp) <= 0) {
+-      toast('HP 为 0，先去补给站回复', 'warn');
++      toast('HP 为 0，先用药水或走两步自然回血', 'warn');
+       return;
+     }
+     const mode = cfg.mode || 'wild';
+-    let enemySp, enemyLv;
++    let enemySp, enemyLv, enemyRarity = 'common', enemyBuild = null;
+     if (mode === 'gym') {
+       enemySp = SPECIES_BY_ID[cfg.type] || BASE_SPECIES[0];
+       enemyLv = clamp(me.level + CONFIG.GYM_LEVEL_OFFSET, 1, 60);
+     } else {
+-      enemySp = BASE_SPECIES[Math.floor(Math.random() * BASE_SPECIES.length)];
+-      enemyLv = clamp(me.level + Math.floor(Math.random() * 3) - 1, 1, 50);
++      /* 野生战 = 打身边最近的野生宠（金币倍率跟稀有度走）；没有野生宠时随机一个普通对手 */
++      const near = nearestWildPet();
++      if (near) {
++        enemySp = near.species; enemyLv = near.level; enemyRarity = near.rarity || 'common';
++        enemyBuild = { iv: near.iv, nature: near.nature };
++      } else {
++        enemySp = BASE_SPECIES[Math.floor(Math.random() * BASE_SPECIES.length)];
++        enemyLv = clamp(me.level + Math.floor(Math.random() * 3) - 1, 1, 50);
++      }
++      if (cfg.rarity && CONFIG.RARITY[cfg.rarity]) enemyRarity = cfg.rarity;   // 验收/调试可指定稀有度
+     }
+-    const estats = statsFor({ sid: enemySp.id, level: enemyLv });
++    const estats = statsFor(enemyBuild
++      ? { sid: enemySp.id, level: enemyLv, rarity: enemyRarity, iv: enemyBuild.iv, nature: enemyBuild.nature }
++      : { sid: enemySp.id, level: enemyLv, rarity: enemyRarity });
+     const myStats = statsFor(me);
+     const mySp = SPECIES_BY_ID[me.sid];
+     const myMoves = makeMoveSet(me.sid);
+@@ -4041,7 +4169,8 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+       myStatus: null,
+       myStages: { atk: 0, def: 0 },
+       myMoves: myMoves,
+-      enemy: { sp: enemySp, level: enemyLv, atk: estats.atk, def: estats.def, hp: estats.hp,
++      enemy: { sp: enemySp, level: enemyLv, rarity: enemyRarity,
++               atk: estats.atk, def: estats.def, hp: estats.hp,
+                maxHp: estats.hp, spd: estats.spd, status: null, stages: { atk: 0, def: 0 },
+                moves: enemyMoves },
+       enemyHp: estats.hp,
+@@ -4357,9 +4486,21 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+     if (win) {
+       const base = CONFIG.BATTLE_EXP_BASE + battle.enemy.level * CONFIG.BATTLE_EXP_PER_LEVEL;
+       const expGain = Math.round(base * (battle.mode === 'gym' ? CONFIG.GYM_EXP_MULT : 1));
++      /* 经济：击败掉金币（野生：等级×稀有度 + 概率药水；道馆：固定公式、不掉药水、不动保底） */
++      let coinGain, potionGain = 0;
++      if (battle.mode === 'gym') {
++        coinGain = Math.round(CONFIG.GYM_COIN_BASE + battle.my.level * CONFIG.GYM_COIN_PER_LEVEL);
++      } else {
++        coinGain = wildCoinReward(battle.enemy.level, battle.enemy.rarity);
++        potionGain = rollPotionDrop() ? 1 : 0;
++        state.potions = (state.potions || 0) + potionGain;
++      }
++      state.coins = (state.coins || 0) + coinGain;
++      saveState();
++      updateCoinHud();
+       const res = grantExp(battle.my, expGain);
+       sfx(battle.mode === 'gym' ? 'badge' : 'win');
+-      let msg = '胜利！获得 ' + expGain + ' 经验。';
++      let msg = '胜利！获得 ' + expGain + ' 经验，' + coinGain + ' 金币。';
+       if (res.leveled) msg += ' 升到 Lv.' + battle.my.level + '！';
+       if (battle.mode === 'gym') {
+         const k = battle.gymKey;
+@@ -4374,14 +4515,17 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+         msg += (prev ? '' : ' 首次攻克 ' + battle.gymName + '，获得徽章！') +
+                ' 道馆额外经验 ×' + CONFIG.GYM_EXP_MULT + '。';
+       }
++      if (potionGain) msg += ' 掉落体力药水 ×1！';
+       renderBattle(msg);
+       bannerEl.textContent = (battle.mode === 'gym' ? '徽章到手！' : '胜利！') +
+-        ' +' + expGain + ' EXP' + (res.leveled ? ' · 升级！' : '');
++        ' +' + expGain + ' EXP' + ' · +' + coinGain + ' 金币' + (potionGain ? ' · 药水+1' : '') +
++        (res.leveled ? ' · 升级！' : '');
+       bannerEl.className = 'battle-banner show';
+       const myF = document.getElementById('myFighter');
+       myF.classList.remove('win'); void myF.offsetWidth; myF.classList.add('win');
+       document.getElementById('enemyFighter').classList.remove('win');
+       toast((battle.mode === 'gym' ? '攻克道馆！' : '战斗胜利！') + ' +' + expGain + ' EXP' +
++            ' +' + coinGain + ' 金币' + (potionGain ? ' 药水+1' : '') +
+             (res.leveled ? ' · 升级！' : ''), 'ok');
+       saveState();
+       updateBadges();
+@@ -4434,9 +4578,8 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+   }
+ 
+   /* ======================================================================
+-     16. 道馆 / 补给站（确定性网格生成）
++     16. 道馆（确定性网格生成；补给站已移除，POI 只剩道馆）
+      ====================================================================== */
+-  const STOP_NAMES = ['青松', '望月', '流萤', '铁桥', '雨亭', '古槐', '霓虹', '石阶', '星港', '霜叶', '云顶', '琥珀'];
+   const GYM_NAMES = ['烈焰道场', '苍岩道场', '潮汐道场', '森语道场', '金锋道场'];
+ 
+   function clearPoi() {
+@@ -4445,19 +4588,10 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+     poiData.clear();
+   }
+ 
+-  /* popup 内容按当前状态现算：补给站显示领取/冷却，道馆显示馆主等级与徽章 */
++  /* popup 内容按当前状态现算：道馆显示馆主等级与徽章（补给站已移除，POI 只剩道馆） */
+   function popupHtml(key) {
+     const d = poiData.get(key);
+     if (!d) return '';
+-    if (d.kind === 'stop') {
+-      const left = stopCooldownLeft(key);
+-      return '<b>' + d.name + '</b><br>补给站 · 领取后 ' + Math.round(CONFIG.STOP_COOLDOWN_MS / 60000) +
+-        ' 分钟内不可再领<br>每次可领：精灵球 x' + CONFIG.STOP_BALL_REWARD +
+-        ' + 全队 HP 回满 + 下次捕捉 +' + Math.round(CONFIG.STOP_CATCH_BONUS * 100) + '%<br>' +
+-        (left > 0
+-          ? '<span class="pop-cool">冷却中 ' + fmtCool(left) + '</span>'
+-          : '<button class="btn small pop-btn" data-act="stop" data-key="' + key + '">领取补给</button>');
+-    }
+     const ap = activePet();
+     const lv = ap ? clamp(ap.level + CONFIG.GYM_LEVEL_OFFSET, 1, 60) : 1;
+     const cleared = state.gyms[key];
+@@ -4469,7 +4603,7 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+ 
+   function addPoi(kind, lat, lng, name, key, type) {
+     const icon = L.icon({
+-      iconUrl: kind === 'gym' ? ICON_GYM : ICON_STOP,
++      iconUrl: ICON_GYM,
+       iconSize: [POI_ICON_SIZE, POI_ICON_SIZE],
+       iconAnchor: POI_ICON_ANCHOR.slice(),
+       className: 'marker-poi'
+@@ -4482,35 +4616,6 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+     poiMarkers.push(m);
+   }
+ 
+-  /* ---------- 补给站：5 分钟冷却领一次捕捉加成 ---------- */
+-  function stopCooldownLeft(key) {
+-    const t = state.stops[key] || 0;
+-    return Math.max(0, t + CONFIG.STOP_COOLDOWN_MS - Date.now());
+-  }
+-  function claimStop(key) {
+-    const left = stopCooldownLeft(key);
+-    if (left > 0) { toast('冷却中，还需 ' + fmtCool(left), 'warn'); return false; }
+-    state.stops[key] = Date.now();
+-    state.catchBonus = true;                 // 多层不叠加：只记一个布尔
+-    state.balls.normal = (state.balls.normal || 0) + CONFIG.STOP_BALL_REWARD;   // 顺手发球
+-    /* P1-6：全体宠物 HP 回满 */
+-    let healed = 0;
+-    state.pets.forEach(function (p) {
+-      const mx = statsFor(p).hp;
+-      if ((p.hp === undefined ? mx : p.hp) < mx) healed++;
+-      p.hp = mx;
+-    });
+-    saveState();
+-    updateBonusHud();
+-    updateBallHud();
+-    const d = poiData.get(key);
+-    if (d && d.marker && d.marker.isPopupOpen()) d.marker.setPopupContent(popupHtml(key));
+-    toast('领取补给：精灵球 +' + CONFIG.STOP_BALL_REWARD + '，全队 HP 回满' +
+-          (healed ? '（回复 ' + healed + ' 只）' : '') +
+-          '，下次捕捉 +' + Math.round(CONFIG.STOP_CATCH_BONUS * 100) + '%', 'ok');
+-    return true;
+-  }
+-
+   /* HUD 球数小标（球是投球按钮上的 xN；这里只做无面板时的纯函数存盘） */
+   function updateBallHud() { /* 球数直接渲染在遭遇面板按钮上，此处保留占位以便未来加背包入口 */ }
+ 
+@@ -4521,7 +4626,7 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+     if (!state.pets.length) { toast('先去抓一只宠物再来挑战道馆', 'warn'); return; }
+     const ap = activePet();
+     const mx = statsFor(ap).hp;
+-    if ((ap.hp === undefined ? mx : ap.hp) <= 0) { toast('HP 为 0，先去补给站回复', 'warn'); return; }
++    if ((ap.hp === undefined ? mx : ap.hp) <= 0) { toast('HP 为 0，先用药水或走两步自然回血', 'warn'); return; }
+     map.closePopup();
+     startBattle({ mode: 'gym', gymKey: key, gymName: d.name, type: d.type });
+   }
+@@ -4532,53 +4637,54 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+     el.textContent = '徽章 ' + n;
+     el.className = 'hud-pill' + (n ? ' badge-on' : '');
+   }
+-  function updateBonusHud() {
+-    const el = document.getElementById('bonusPill');
+-    if (state.catchBonus) {
+-      el.style.display = 'inline-flex';
+-      el.className = 'hud-pill bonus-on';
+-      el.textContent = '补给 +' + Math.round(CONFIG.STOP_CATCH_BONUS * 100) + '%';
+-      return;
+-    }
+-    const now = Date.now();
+-    let minLeft = 0;
+-    for (const k in state.stops) {
+-      const left = state.stops[k] + CONFIG.STOP_COOLDOWN_MS - now;
+-      if (left > 0 && (!minLeft || left < minLeft)) minLeft = left;
+-    }
+-    if (minLeft > 0) {
+-      el.style.display = 'inline-flex';
+-      el.className = 'hud-pill bonus-cool';
+-      el.textContent = '冷却 ' + fmtCool(minLeft);
+-    } else {
+-      el.style.display = 'none';
++  /* ---------- 经济 HUD / 自然回血 tick ---------- */
++  function updateCoinHud() {
++    const el = document.getElementById('coinCount');
++    if (el) el.textContent = String(state.coins || 0);
++    const sp = document.getElementById('shopCoins');
++    if (sp) sp.textContent = String(state.coins || 0);
++  }
++  /* 自然回血：累计行走 ≥REGEN_DISTANCE_M 或距上次 ≥REGEN_INTERVAL_MS → 全队 +1 HP（封顶 maxHp） */
++  const regen = { walkM: 0, lastAt: Date.now() };
++  function petHp(p) {
++    const mx = statsFor(p).hp;
++    return Math.max(0, Math.min(mx, p.hp === undefined ? mx : p.hp));
++  }
++  function regenTick(now) {
++    const t = (typeof now === 'number') ? now : Date.now();
++    const hurt = state.pets.some(p => petHp(p) < statsFor(p).hp);
++    if (!hurt) { regen.walkM = 0; regen.lastAt = t; return 0; }
++    const byDist = regen.walkM >= CONFIG.REGEN_DISTANCE_M;
++    const byTime = (t - regen.lastAt) >= CONFIG.REGEN_INTERVAL_MS;
++    if (!byDist && !byTime) return 0;
++    regen.walkM = 0;
++    regen.lastAt = t;
++    let healed = 0;
++    state.pets.forEach(function (p) {
++      const mx = statsFor(p).hp;
++      const cur = petHp(p);
++      if (cur >= mx) return;
++      p.hp = Math.min(mx, cur + CONFIG.REGEN_HP_PER_TICK);
++      healed++;
++    });
++    if (healed) {
++      saveState();
++      const pm = document.getElementById('petsModal');
++      if (pm && pm.classList.contains('open')) renderPets();
+     }
++    return healed;
+   }
++  function hudTick() { updateCoinHud(); regenTick(); }
+ 
+   function refreshPoi() {
+     clearPoi();
+-    /* 城外：不刷补给站/道馆（clearPoi 已清空旧 marker） */
++    /* 城外：不刷道馆（clearPoi 已清空旧 marker） */
+     if (!curRegion) return;
+     if (!map) return;
+     /* 低缩放 LOD：不刷 POI（缩回 z>=12 时 moveend 会重新生成） */
+     if (map.getZoom() < CONFIG.LOD_MAX_ZOOM) return;
+     const b = map.getBounds().pad(0.08);
+-    /* 补给站 */
+-    const sg = CONFIG.STOP_GRID_DEG;
+-    const sx0 = Math.floor(b.getWest() / sg), sx1 = Math.floor(b.getEast() / sg);
+-    const sy0 = Math.floor(b.getSouth() / sg), sy1 = Math.floor(b.getNorth() / sg);
+-    if ((sx1 - sx0 + 1) * (sy1 - sy0 + 1) < 900) {
+-      for (let gx = sx0; gx <= sx1; gx++) {
+-        for (let gy = sy0; gy <= sy1; gy++) {
+-          if (rand01(gx, gy, 101) >= CONFIG.STOP_CHANCE) continue;
+-          const lat = (gy + 0.2 + rand01(gx, gy, 103) * 0.6) * sg;
+-          const lng = (gx + 0.2 + rand01(gx, gy, 107) * 0.6) * sg;
+-          const nm = STOP_NAMES[hash32(gx, gy, 109) % STOP_NAMES.length] + '补给站';
+-          addPoi('stop', lat, lng, nm, 's:' + gx + ',' + gy, null);
+-        }
+-      }
+-    }
+-    /* 道馆 */
++    /* 道馆（补给站已移除：POI 只剩道馆） */
+     const gg = CONFIG.GYM_GRID_DEG;
+     const gx0 = Math.floor(b.getWest() / gg), gx1 = Math.floor(b.getEast() / gg);
+     const gy0 = Math.floor(b.getSouth() / gg), gy1 = Math.floor(b.getNorth() / gg);
+@@ -4636,6 +4742,11 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+     const ll = toMapLatLng(lat, lng);
+     const prevPos = meLatLng;
+     meLatLng = ll;
++    /* 自然回血：累计真实行走距离（演示定位不计，避免本地预览直接回满） */
++    if (prevPos && !isDemo) {
++      const step = haversine(prevPos, ll);
++      if (step > 0.5 && step < 5000) regen.walkM += step;
++    }
+     /* 白名单判定用 WGS-84 原始坐标（ll 已转 GCJ-02，拿它判会在边界差 ~500m） */
+     meWgs = L.latLng(lat, lng);
+     const prevRegion = curRegion;
+@@ -4707,7 +4818,7 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+     loadState();
+     updateBadges();
+     updateGymBadge();
+-    updateBonusHud();
++    updateCoinHud();
+ 
+     map = L.map('map', { zoomControl: false, attributionControl: true })
+       .setView(CONFIG.DEMO_LATLNG, 16);
+@@ -4770,6 +4881,13 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+       if (e.target.id === 'petsModal') e.target.classList.remove('open');
+     });
+     document.getElementById('btnBattle').addEventListener('click', openBattle);
++    document.getElementById('btnShop').addEventListener('click', openShop);
++    document.getElementById('btnCloseShop').addEventListener('click', () => {
++      document.getElementById('shopModal').classList.remove('open');
++    });
++    document.getElementById('shopModal').addEventListener('click', e => {
++      if (e.target.id === 'shopModal') e.target.classList.remove('open');
++    });
+     document.getElementById('btnNation').addEventListener('click', openNation);
+     /* ---- P1-1 遭遇面板按钮 ---- */
+     document.getElementById('btnEncAttack').addEventListener('click', attackWild);
+@@ -4804,8 +4922,7 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+       if (!b) return;
+       e.preventDefault();
+       e.stopPropagation();
+-      if (b.dataset.act === 'stop') claimStop(b.dataset.key);
+-      else if (b.dataset.act === 'gym') challengeGym(b.dataset.key);
++      if (b.dataset.act === 'gym') challengeGym(b.dataset.key);
+     }, true);
+     document.getElementById('locateBtn').addEventListener('click', () => {
+       startGeolocation();
+@@ -4825,7 +4942,7 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+     startGeolocation();
+     refreshPoi();
+     startIdleLoop();
+-    setInterval(updateBonusHud, 1000);
++    setInterval(hudTick, 1000);
+     /* 本地验证用的调试出口（无 UI 入口） */
+     window.__mapPoc = {
+       CONFIG: CONFIG, state: state, map: () => map,
+@@ -4842,7 +4959,6 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+       tileCache: () => VEC.tileCache, dataCache: () => VEC.dataCache, TILE_CACHE_MAX: VEC_TILE_CACHE_MAX,
+       POI_ICON: {
+         size: POI_ICON_SIZE, anchor: POI_ICON_ANCHOR, scale: 2,
+-        stop: { art: STOP_ART, pal: CONFIG.POI_PALETTES.stop, cv: ICON_STOP_CV, url: ICON_STOP },
+         gym: { art: GYM_ART, pal: CONFIG.POI_PALETTES.gym, cv: ICON_GYM_CV, url: ICON_GYM }
+       },
+       petMarkers: petMarkers, poiMarkers: poiMarkers, poiData: poiData, visitedSet: visitedSet,
+@@ -4871,7 +4987,6 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+       ANIM: { IDLE_FPS: CONFIG.IDLE_FPS, ATTACK_FPS: CONFIG.ATTACK_FPS,
+               HIT_HOLD_MS: CONFIG.HIT_HOLD_MS, ACTION_STEP_MS: CONFIG.ACTION_STEP_MS },
+       startBattle: startBattle, battle: () => battle,
+-      claimStop: claimStop, stopCooldownLeft: stopCooldownLeft,
+       popupHtml: popupHtml, challengeGym: challengeGym,
+       /* P1-1 / P1-2 验证出口 */
+       openEncounter: openEncounter, encounter: () => encounter,
+@@ -4901,7 +5016,12 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
+       applyStatusMove: applyStatusMove, endTurnStatus: endTurnStatus, paraSkip: paraSkip,
+       makeMoveSet: makeMoveSet, firstAttackMove: firstAttackMove,
+       doMove: doMove, syncBattleButtons: syncBattleButtons,
+-      finishBattle: finishBattle, quitBattle: quitBattle, renderMoveButtons: renderMoveButtons
++      finishBattle: finishBattle, quitBattle: quitBattle, renderMoveButtons: renderMoveButtons,
++      /* 经济闭环：体力药水 / 商店 / 自然回血 / 掉落公式 */
++      usePotion: usePotion, buyItem: buyItem, openShop: openShop, renderShop: renderShop,
++      shopStock: shopStock, shopItems: () => CONFIG.SHOP, SHOP: CONFIG.SHOP,
++      wildCoinReward: wildCoinReward, rollPotionDrop: rollPotionDrop,
++      regen: regen, regenTick: regenTick, petHp: petHp, hudTick: hudTick
+     };
+   }
+ 

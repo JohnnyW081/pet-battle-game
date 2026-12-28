@@ -1,0 +1,36 @@
+    def spans(self, rows, ch='2'):
+        """按行区间填充：rows 为 (y, x0, x1)，闭区间，一行可给多段。"""
+        for (y, x0, x1) in rows:
+            for x in range(x0, x1 + 1):
+                self.px(x, y, ch)
+
+    def eye(self, x, y=EYE_Y, w=4, h=3):
+        """大眼 4×3：上排 4 格眼白，下两排中央 2×2 瞳孔（3/4 视线朝右下）。
+        五只精灵统一尺寸与视平线（EYE_Y），保证并排时五官齐。"""
+        for j in range(h):
+            for i in range(w):
+                ch = '1' if (j >= 1 and 0 < i < w - 1) else '4'
+                self.px(x + i, y + j, ch)
+
+    # ------------------------------------------------------------- 后处理
+    def rim(self, ch='3', top=1, left=1):
+        """左上轮廓高光：沿每列最上方 / 每行最左侧的非空像素打亮 1px。"""
+        for x in range(N):
+            ys = [y for y in range(N) if self.g[y][x] not in '.1']
+            for y in ys[:top]:
+                self.g[y][x] = ch
+        for y in range(N):
+            xs = [x for x in range(N) if self.g[y][x] not in '.1']
+            for x in xs[:left]:
+                self.g[y][x] = ch
+
+    def outline(self):
+        """1px 深色外轮廓：只填与主体**正交**相邻的透明像素。
+        不用 8 邻域（那会把斜边描成 2px 厚、发灰发糊），保证轮廓干净、不半透明。"""
+        body = [(x, y) for y in range(N) for x in range(N) if self.g[y][x] not in '.1']
+        for x, y in body:
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                nx, ny = x + dx, y + dy
+                if 0 <= nx < N and 0 <= ny < N and self.g[ny][nx] == '.':
+                    self.g[ny][nx] = '1'
+

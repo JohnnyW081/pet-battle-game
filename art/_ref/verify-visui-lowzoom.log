@@ -1,0 +1,41 @@
+[PASS] 缩放范围 3~18（z3 全国概览 + z18 极限放大）  -> [3, 18]
+[FAIL] z3 视口瓦片加载完成且全部 __snes（LOD）  -> {'loadMs': -1, 'tiles': 12, 'loaded': 0, 'snes': 0, 'lodAll': None, 'statsN': 0}
+[PASS] z3 LOD 只画水系/大绿地/主干次干：无建筑/街区/props  -> {'block': 0, 'building': 0, 'props': 0, 'roads': 0, 'water': 0, 'green': 0}
+[PASS] z3 暖色盘 0 越界（抽 4 瓦片 262144 像素）  -> {'bad': 0, 'total': 262144}
+[PASS] z3 低缩放覆盖层隐藏：迷雾 0 / 宠物 0 / POI 0 / 脉冲圈与 explorePill 隐藏  -> {'lowClass': True, 'fogPx': 0, 'visPets': 0, 'poiMarkers': 0, 'poiDom': 0, 'ringDisp': 'none', 'explore': 'none'}
+[PASS] z3 5 城高亮圈层已显示  -> True
+[PASS] z3 drawOverlay 低缩放快路径中位 < 30ms  -> {'medianMs': 0.2, 'times': [0.1, 0.2, 0.2, 0.2, 0.3, 0.3, 0.6]}
+[FAIL] z6 视口瓦片加载完成且全部 __snes（LOD）  -> {'loadMs': -1, 'tiles': 8, 'loaded': 0, 'snes': 0, 'lodAll': None, 'statsN': 0}
+[PASS] z6 LOD 只画水系/大绿地/主干次干：无建筑/街区/props  -> {'block': 0, 'building': 0, 'props': 0, 'roads': 0, 'water': 0, 'green': 0}
+[PASS] z6 暖色盘 0 越界（抽 4 瓦片 262144 像素）  -> {'bad': 0, 'total': 262144}
+[PASS] z6 低缩放覆盖层隐藏：迷雾 0 / 宠物 0 / POI 0 / 脉冲圈与 explorePill 隐藏  -> {'lowClass': True, 'fogPx': 0, 'visPets': 0, 'poiMarkers': 0, 'poiDom': 0, 'ringDisp': 'none', 'explore': 'none'}
+[PASS] z6 5 城高亮圈层已显示  -> True
+[PASS] z6 drawOverlay 低缩放快路径中位 < 30ms  -> {'medianMs': 0.1, 'times': [0, 0, 0.1, 0.1, 0.2, 0.2, 0.5]}
+[FAIL] z8 视口瓦片加载完成且全部 __snes（LOD）  -> {'loadMs': -1, 'tiles': 8, 'loaded': 0, 'snes': 0, 'lodAll': None, 'statsN': 0}
+[PASS] z8 LOD 只画水系/大绿地/主干次干：无建筑/街区/props  -> {'block': 0, 'building': 0, 'props': 0, 'roads': 0, 'water': 0, 'green': 0}
+[PASS] z8 暖色盘 0 越界（抽 4 瓦片 262144 像素）  -> {'bad': 0, 'total': 262144}
+[PASS] z8 低缩放覆盖层隐藏：迷雾 0 / 宠物 0 / POI 0 / 脉冲圈与 explorePill 隐藏  -> {'lowClass': True, 'fogPx': 0, 'visPets': 0, 'poiMarkers': 0, 'poiDom': 0, 'ringDisp': 'none', 'explore': 'none'}
+[PASS] z8 5 城高亮圈层已显示  -> True
+[PASS] z8 drawOverlay 低缩放快路径中位 < 30ms  -> {'medianMs': 0.1, 'times': [0.1, 0.1, 0.1, 0.1, 0.2, 0.2, 0.4]}
+[FAIL] z11 视口瓦片加载完成且全部 __snes（LOD）  -> {'loadMs': -1, 'tiles': 8, 'loaded': 0, 'snes': 0, 'lodAll': None, 'statsN': 0}
+[PASS] z11 LOD 只画水系/大绿地/主干次干：无建筑/街区/props  -> {'block': 0, 'building': 0, 'props': 0, 'roads': 0, 'water': 0, 'green': 0}
+[PASS] z11 暖色盘 0 越界（抽 4 瓦片 262144 像素）  -> {'bad': 0, 'total': 262144}
+[PASS] z11 低缩放覆盖层隐藏：迷雾 0 / 宠物 0 / POI 0 / 脉冲圈与 explorePill 隐藏  -> {'lowClass': True, 'fogPx': 0, 'visPets': 0, 'poiMarkers': 0, 'poiDom': 0, 'ringDisp': 'none', 'explore': 'none'}
+[PASS] z11 5 城高亮圈层已显示  -> True
+[PASS] z11 drawOverlay 低缩放快路径中位 < 30ms  -> {'medianMs': 0.1, 'times': [0, 0.1, 0.1, 0.1, 0.1, 0.2, 0.4]}
+[PASS] z3 不带城市名（只画光圈与金点）  -> {'labelsLayer': False, 'domLabels': []}
+[PASS] z6 5 城名字齐全（北京/上海/广州/深圳/合肥）  -> ['北京', '上海', '广州', '深圳', '合肥']
+[PASS] z8/z11 同样带 5 城名字  -> {'z8': ['北京', '上海', '广州', '深圳', '合肥'], 'z11': ['北京', '上海', '广州', '深圳', '合肥']}
+[FAIL] LOD 保留要素：z6 有道路像素、z3 有水体或绿地像素  -> {'z6_roads': 0, 'z3_water': 0, 'z3_green': 0}
+[PASS] z8 单瓦片 LOD 渲染中位 < 400ms  -> {'medianMs': 169.6, 'times': [156.1, 169.6, 246.8], 'lod': 1, 'block': 0}
+[PASS] z11 单瓦片 LOD 渲染中位 < 400ms  -> {'medianMs': 122.3, 'times': [121.4, 122.3, 124.8], 'lod': 1, 'block': 0}
+[PASS] 先回 z3（确认已进入低缩放）再升 z12：宠物/POI 自动恢复  -> {'lowPets': 0, 'lowPoi': 0, 'z12Pets': 10, 'z12Poi': 45, 'z12PoiDom': 45}
+[PASS] z12 退出 LOD：low-zoom 移除、高亮层关闭、迷雾/探索度/脉冲圈/宠物/POI 回归  -> {'lowClass': False, 'base': False, 'labelsLayer': False, 'fogPx': 1151864, 'explore': 'flex', 'ringDisp': 'block', 'visPets': 10, 'poi': 45, 'domLabels': []}
+[FAIL] z12 瓦片走原路径：lod=0 且有街区/绿色像素（非 LOD）  -> {'statsN': 0, 'blockSum': 0, 'bad': 0}
+[PASS] z12 暖色盘 0 越界  -> {'bad': 0, 'total': 262144}
+[PASS] 合肥 z17 非 LOD 单瓦片：lod=0 + building > 0 + roads > 0  -> {'lod': 0, 'building': 390, 'roads': 875, 'water': 0, 'green': 9552, 'block': 5567, 'props': 4}
+[PASS] console error 0  -> []
+[PASS] pageError 0  -> []
+
+38 项：通过 32 / 失败 6
+失败项：z3 视口瓦片加载完成且全部 __snes（LOD） | z6 视口瓦片加载完成且全部 __snes（LOD） | z8 视口瓦片加载完成且全部 __snes（LOD） | z11 视口瓦片加载完成且全部 __snes（LOD） | LOD 保留要素：z6 有道路像素、z3 有水体或绿地像素 | z12 瓦片走原路径：lod=0 且有街区/绿色像素（非 LOD）

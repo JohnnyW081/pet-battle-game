@@ -71,9 +71,9 @@
           "17": 14
         },
         "dataKeys": [
+          "14/13490/6207",
           "14/13490/6208",
           "14/13489/6207",
-          "14/13490/6207",
           "12/3372/1552",
           "14/13489/6208"
         ],
@@ -124,10 +124,6 @@
     "POI 图标按 16×16 字符网格绘制（行宽全等）": {
       "ok": true,
       "detail": {
-        "stop": [
-          16,
-          16
-        ],
         "gym": [
           16,
           16
@@ -137,45 +133,31 @@
     "POI 图标 16×16 → 2× 显示 32×32 + 底部居中锚点 [16,32]": {
       "ok": true,
       "detail": {
-        "stop": [
-          32,
-          32
-        ],
         "gym": [
           32,
           32
         ],
-        "marker": {
-          "iconSize": [
-            32,
-            32
-          ],
-          "iconAnchor": [
-            16,
-            32
-          ]
-        }
+        "marker": null
       }
     },
     "POI 图标含 1px 纯黑外框（黑像素占比 8%~45%）": {
       "ok": true,
       "detail": {
-        "stop": 0.277,
         "gym": 0.373
       }
     },
     "POI 图标颜色 ≤16 色（含黑外框）": {
       "ok": true,
       "detail": {
-        "stop": [
-          4,
-          6
-        ],
         "gym": [
           6,
           6
         ]
       }
+    },
+    "补给站图标资产已移除（POI_ICON.stop 不存在）": {
+      "ok": true,
+      "detail": "stop icon removed"
     },
     "图层 z-order：底图 < overlay(灵域/迷雾/200m圈) < marker(POI/宠物) < popup": {
       "ok": true,
@@ -190,10 +172,10 @@
     "overlay 绘制顺序：灵域交界 → 标签 → 迷雾 → 200m 圈（源码分节有序）": {
       "ok": true,
       "detail": [
-        468758,
-        470786,
-        471557,
-        473840
+        481081,
+        483109,
+        483880,
+        486148
       ]
     },
     "矢量渲染/POI 导出到位（__mapPoc 可验收）": {
@@ -205,7 +187,7 @@
       "detail": {
         "w": 910,
         "h": 1380,
-        "opaquePx": 1173666,
+        "opaquePx": 1174172,
         "colors": 500
       }
     },
@@ -235,69 +217,81 @@
       "ok": true,
       "detail": [
         {
-          "name": "金甲兽",
-          "type": "metal",
-          "dist": 88
-        },
-        {
-          "name": "水泡鱼",
-          "type": "water",
-          "dist": 154
-        },
-        {
-          "name": "木芽灵",
-          "type": "wood",
-          "dist": 101
+          "name": "土壳龟",
+          "type": "earth",
+          "dist": 61
         },
         {
           "name": "土壳龟",
           "type": "earth",
-          "dist": 179
-        },
-        {
-          "name": "金甲兽",
-          "type": "metal",
-          "dist": 94
-        },
-        {
-          "name": "水泡鱼",
-          "type": "water",
-          "dist": 158
-        },
-        {
-          "name": "水泡鱼",
-          "type": "water",
-          "dist": 147
-        },
-        {
-          "name": "金甲兽",
-          "type": "metal",
-          "dist": 167
-        },
-        {
-          "name": "水泡鱼",
-          "type": "water",
-          "dist": 27
+          "dist": 159
         },
         {
           "name": "土壳龟",
           "type": "earth",
-          "dist": 126
+          "dist": 140
+        },
+        {
+          "name": "金甲兽",
+          "type": "metal",
+          "dist": 156
+        },
+        {
+          "name": "金甲兽",
+          "type": "metal",
+          "dist": 144
+        },
+        {
+          "name": "金甲兽",
+          "type": "metal",
+          "dist": 160
+        },
+        {
+          "name": "金甲兽",
+          "type": "metal",
+          "dist": 176
         }
       ]
     },
     "宠物全在玩家 200m 内": {
       "ok": true,
-      "detail": 179
+      "detail": 176
     },
-    "道馆/补给站已生成": {
+    "道馆已生成、补给站为 0（z13 城域视野，POI 只剩道馆）": {
       "ok": true,
-      "detail": 4
+      "detail": {
+        "total": 17,
+        "stop": 0,
+        "gym": 17,
+        "marker": {
+          "size": [
+            32,
+            32
+          ],
+          "anchor": [
+            16,
+            32
+          ]
+        }
+      }
     },
-    "缩放限制 12~18（可缩到 z12 看范围）": {
+    "道馆 marker 用 32×32 图标 + 底部居中锚点": {
+      "ok": true,
+      "detail": {
+        "size": [
+          32,
+          32
+        ],
+        "anchor": [
+          16,
+          32
+        ]
+      }
+    },
+    "缩放限制 3~18（z3 全国概览 + z18 极限放大，低缩放 LOD 见 verify_lowzoom）": {
       "ok": true,
       "detail": [
-        12,
+        3,
         18
       ]
     },
@@ -410,12 +404,13 @@
         "list": "当前区域未开放（仅开放 北京 / 上海 / 广州 / 深圳 / 合肥）"
       }
     },
-    "城内（北京 demo）：恢复刷宠 ≥5 只且 ≤200m、POI 重新生成": {
+    "城内（北京 demo）：恢复刷宠 ≥5 只且 ≤200m、POI 只有道馆（补给站 0）": {
       "ok": true,
       "detail": {
-        "pets": 10,
-        "poi": 4,
-        "maxDist": 182
+        "pets": 7,
+        "poi": 0,
+        "stop": 0,
+        "maxDist": 178
       }
     },
     "城内：HUD 区域名显示「北京」且 banner 已收起": {
@@ -428,16 +423,16 @@
     "灵域不再整块 0.08 填充（alpha≈20 像素 <0.5%，仅像素字抗锯齿残留）": {
       "ok": true,
       "detail": {
-        "weakFillPx": 197,
-        "total": 156905,
-        "ratio": 0.00126
+        "weakFillPx": 231,
+        "total": 158157,
+        "ratio": 0.00146
       }
     },
     "灵域交界 2px 黑缝存在（固定 0.75 档 alpha≈192）": {
       "ok": true,
       "detail": {
-        "seamPx": 1624,
-        "total": 156905
+        "seamPx": 1663,
+        "total": 158157
       }
     },
     "灵域交界阶梯边 1px 属性色存在（固定 0.25 档 alpha≈64）": {
@@ -455,19 +450,19 @@
     "灵域缝隙/阶梯边克制（合计 < 整屏 25%，不抢主体）": {
       "ok": true,
       "detail": {
-        "seam": 1624,
+        "seam": 1663,
         "accent": 212,
-        "total": 156905
+        "total": 158157
       }
     },
     "迷雾=整张暗幕（单一 alpha 占主导）+ 已探索区镂空，且 alpha 落固定档 0.5/0.75": {
       "ok": true,
       "detail": {
         "total": 627900,
-        "holes": 40989,
-        "mode": 128,
-        "modeShare": 0.808,
-        "distinctAlpha": 223
+        "holes": 40718,
+        "mode": 191,
+        "modeShare": 0.806,
+        "distinctAlpha": 249
       }
     },
     "200m 呼吸脉冲是独立 CSS 动画层（不逐帧重绘 overlay）": {
@@ -476,7 +471,7 @@
         "display": "block",
         "size": "437px",
         "anim": "ringPulse",
-        "dur": "2.8s"
+        "dur": "3.2s"
       }
     },
     "200m 圈内填充用固定 0.25 档（alpha≈64，不再出现 0.055 这类随意值）": {
@@ -556,7 +551,7 @@
         "n": 15,
         "loaded": 15,
         "hidden": 0,
-        "cache": 15
+        "cache": 20
       }
     },
     "点宠物能捕捉成功并入库（遭遇 → 投球 → 摇 3 下）": {
@@ -567,18 +562,18 @@
           "pets": 0
         },
         "encOpen": true,
-        "wildLv": 5,
+        "wildLv": 2,
         "res": {
           "success": true,
           "shakes": 3,
-          "chance": 0.27999999999999997
+          "chance": 0.32000000000000006
         },
         "after": {
           "dex": 1,
           "pets": 1
         },
-        "lastLv": 5,
-        "toast": "捕捉成功！水泡鱼 Lv.5",
+        "lastLv": 2,
+        "toast": "捕捉成功！土壳龟 Lv.2",
         "dexText": "1/5",
         "petBadge": "1"
       }
@@ -591,18 +586,18 @@
           "pets": 0
         },
         "encOpen": true,
-        "wildLv": 5,
+        "wildLv": 2,
         "res": {
           "success": true,
           "shakes": 3,
-          "chance": 0.27999999999999997
+          "chance": 0.32000000000000006
         },
         "after": {
           "dex": 1,
           "pets": 1
         },
-        "lastLv": 5,
-        "toast": "捕捉成功！水泡鱼 Lv.5",
+        "lastLv": 2,
+        "toast": "捕捉成功！土壳龟 Lv.2",
         "dexText": "1/5",
         "petBadge": "1"
       }
@@ -612,8 +607,8 @@
       "detail": {
         "modalOpen": true,
         "title": "对战 · 打 AI",
-        "myName": "水泡鱼水",
-        "enemyName": "火兔火"
+        "myName": "土壳龟土",
+        "enemyName": "水泡鱼水"
       }
     },
     "攻击 → 回合结算写进战斗日志": {
@@ -621,12 +616,12 @@
       "detail": {
         "logLines": 3,
         "log": [
-          "野外出现了一只 火兔（Lv.4）！",
-          "火兔 使用 火花！造成 5 伤害 被抵抗…",
-          "水泡鱼 使用 水弹！造成 12 伤害 克制!"
+          "野外出现了一只 水泡鱼（Lv.2）！",
+          "水泡鱼 使用 水弹！造成 4 伤害 被抵抗…",
+          "土壳龟 使用 落石！造成 14 伤害 克制! 暴击!"
         ],
-        "myHp": "78/83",
-        "enemyHp": "53/65"
+        "myHp": "69/73",
+        "enemyHp": "46/60"
       }
     },
     "战斗可正常结束并给出结果按钮": {
@@ -641,28 +636,29 @@
         "names": [
           "???",
           "???",
-          "水泡鱼水",
           "???",
-          "???"
+          "???",
+          "土壳龟土"
         ]
       }
     },
     "拖动地图后宠物仍在玩家 200m 内（修掉拖图抓怪）": {
       "ok": true,
       "detail": {
-        "n": 9,
-        "max": 182
+        "n": 6,
+        "max": 178
       }
     },
     "超出捕捉范围给\"太远了\"提示": {
       "ok": true,
-      "detail": "太远了，走近点（还差 78m）"
+      "detail": "太远了，走近点（还差 115m）"
     },
-    "道馆/补给站可点出名称+类型": {
+    "道馆可点出名称+类型、无补给站领取按钮": {
       "ok": true,
       "detail": {
-        "text": "琥珀补给站补给站 · 领取后 5 分钟内不可再领每次可领：精灵球 x2 + 全队 HP 回满 + 下次捕捉 +15%领取补给",
-        "n": 4,
+        "text": "金锋道场木道馆 · 馆主 Lv.3（木系）挑战馆主",
+        "n": 17,
+        "stopBtn": 0,
         "icon": "data:image/png;base64,iVBORw0K"
       }
     },
@@ -703,32 +699,32 @@
       "ok": true,
       "detail": [
         {
-          "ctr": "平",
-          "expected": "平",
+          "ctr": "克",
+          "expected": "克",
           "tier": "dist mid",
-          "dist": 78,
-          "text": "中 · 78m"
+          "dist": 71,
+          "text": "中 · 71m"
         },
         {
           "ctr": "平",
           "expected": "平",
           "tier": "dist mid",
-          "dist": 81,
-          "text": "中 · 81m"
+          "dist": 106,
+          "text": "中 · 106m"
         },
         {
           "ctr": "平",
           "expected": "平",
           "tier": "dist mid",
-          "dist": 111,
-          "text": "中 · 111m"
+          "dist": 115,
+          "text": "中 · 115m"
         },
         {
-          "ctr": "平",
-          "expected": "平",
+          "ctr": "克",
+          "expected": "克",
           "tier": "dist far",
-          "dist": 132,
-          "text": "远 · 132m"
+          "dist": 126,
+          "text": "远 · 126m"
         }
       ]
     },
@@ -736,32 +732,32 @@
       "ok": true,
       "detail": [
         {
-          "ctr": "平",
-          "expected": "平",
+          "ctr": "克",
+          "expected": "克",
           "tier": "dist mid",
-          "dist": 78,
-          "text": "中 · 78m"
+          "dist": 71,
+          "text": "中 · 71m"
         },
         {
           "ctr": "平",
           "expected": "平",
           "tier": "dist mid",
-          "dist": 81,
-          "text": "中 · 81m"
+          "dist": 106,
+          "text": "中 · 106m"
         },
         {
           "ctr": "平",
           "expected": "平",
           "tier": "dist mid",
-          "dist": 111,
-          "text": "中 · 111m"
+          "dist": 115,
+          "text": "中 · 115m"
         },
         {
-          "ctr": "平",
-          "expected": "平",
+          "ctr": "克",
+          "expected": "克",
           "tier": "dist far",
-          "dist": 132,
-          "text": "远 · 132m"
+          "dist": 126,
+          "text": "远 · 126m"
         }
       ]
     },
@@ -829,15 +825,9 @@
           32,
           32,
           32,
-          32,
-          32,
-          32,
           32
         ],
         "markers": [
-          32,
-          32,
-          32,
           32,
           32,
           32,
@@ -870,7 +860,7 @@
           48
         ],
         "icon": {
-          "iconUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAA40lEQVR4AeyUywnCUBBFn/bhUrAay9GWXLu3AwtwHatwpQhZZsgMl5u8wAkMgZf5ZM4J2bfidTi/vs4ovk4rL1Ad4M5nATfhuf4YmCPkfh4aiP40l+uxOSOaG4EIF4gKejtngbWNYAADIgE+IRGgXI4BGaHYAAMiQLkcAzJCsUHBgDjJVM4CJrDpthhIozIlYsAENt0WA2lUpkQMmMCm22IgjcqUiAET2HTbsoHb49OckX7zMbG8wFjXzY0F1laBgW4NvO+n3VQMz6HNhpAzNfN/FoHiE4rILHWOgaVIR3M2b+AHAAD//5BkpsUAAAAGSURBVAMAU9b2kSMwZ0kAAAAASUVORK5CYII=",
+          "iconUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABGUlEQVR4AexUMQ7CQAw7KiHGMrHxHn7EI/gR72FjoiNiAGWsGqdEIrnSc6UMddo4se/SFeez3fXvyHC2U9wDeAmiv+cA0QrP1acDcwpF56EDaNPc7o8SGYgXCQEHQD8sDecAtR2hA9UdQLcebRrU8OkyFE+gOogX9ckjhJTMwulAltKIpz0H0KZBCiH8V3XacwApWgt3OFCrRZuXA9j6xGfpQLzGNgMdsPWJz9KBeI1tBrcD13NftLBpplmthmDTL23EPYBdLj/LAfI1HzPSgbEe+W/d6zlstDge9kUL1KJsEE+gOhqnYFqPgvEIISWzcDqQpTTiWa8DcsO1kI0wG2CDffOfxilYew6giZeGr/cOLE1p1M/fO/ABAAD//87Z82kAAAAGSURBVAMAFHsu4Jqwx0MAAAAASUVORK5CYII=",
           "iconSize": [
             48,
             48
@@ -911,8 +901,8 @@
     "idle 帧轮播生效（隔 300ms 采样 src 变化）": {
       "ok": true,
       "detail": {
-        "n": 24,
-        "changed": 20,
+        "n": 18,
+        "changed": 14,
         "idleFrames": 4
       }
     },
@@ -998,10 +988,10 @@
       "ok": true,
       "detail": {
         "sample": [
-          "PET-004-8SRU08",
-          "PET-004-KVWK5C",
-          "PET-004-QPKOSE",
-          "PET-004-2HCU3T"
+          "PET-004-Y1TXXE",
+          "PET-004-F5F738",
+          "PET-004-XBQRUO",
+          "PET-004-WEZEJ2"
         ],
         "n": 20,
         "uniq": 20,
@@ -1015,12 +1005,12 @@
       "ok": true,
       "detail": {
         "before": [
-          "PET-004-8PIDOD",
-          "PET-002-MT4RBE"
+          "PET-004-O23VWI",
+          "PET-002-EA8L5Z"
         ],
         "after": [
-          "PET-004-8PIDOD",
-          "PET-002-MT4RBE"
+          "PET-004-O23VWI",
+          "PET-002-EA8L5Z"
         ],
         "kept": 1,
         "newOnes": 2
@@ -1038,7 +1028,7 @@
       "detail": {
         "rows": 1,
         "pid": [
-          "No.003 · ID PET-003-000000"
+          "No.005 · ID PET-005-000000"
         ]
       }
     },
@@ -1069,17 +1059,17 @@
         "imgAnim": "hitFlash",
         "observedHit": true,
         "cls": [
-          "dmg-float"
+          "dmg-float strong"
         ],
         "text": [
-          "-8"
+          "-10"
         ]
       }
     },
     "飘字按克制着色（普通 / 克制 strong / 被抵抗 weak 三档类名）": {
       "ok": true,
       "detail": [
-        "dmg-float"
+        "dmg-float strong"
       ]
     },
     "攻击出手播 attack 帧、受击方出现 hit 剪影帧（结算逻辑不变）": {
@@ -1088,22 +1078,22 @@
         "log": [
           {
             "kind": "hit",
-            "sid": "water",
+            "sid": "earth",
             "shiny": false
           },
           {
             "kind": "attack",
-            "sid": "water",
+            "sid": "earth",
             "shiny": false
           },
           {
             "kind": "hit",
-            "sid": "fire",
+            "sid": "water",
             "shiny": false
           },
           {
             "kind": "attack",
-            "sid": "water",
+            "sid": "earth",
             "shiny": false
           }
         ],
@@ -1121,7 +1111,7 @@
       "ok": true,
       "detail": {
         "bannerCls": "battle-banner show",
-        "banner": "胜利！ +70 EXP",
+        "banner": "胜利！ +40 EXP · +12 金币 · 药水+1",
         "winAnim": "victoryJump",
         "label": "再战一场",
         "disabled": false,
@@ -1133,7 +1123,7 @@
       "ok": true,
       "detail": {
         "bannerCls": "battle-banner show",
-        "banner": "胜利！ +70 EXP",
+        "banner": "胜利！ +40 EXP · +12 金币 · 药水+1",
         "winAnim": "victoryJump",
         "label": "再战一场",
         "disabled": false,
@@ -1141,10 +1131,17 @@
         "movesDisabled": true
       }
     },
+    "战斗胜利后自动退出战斗画面（结果先说清，再自动关闭面板回地图）": {
+      "ok": true,
+      "detail": {
+        "autoClosed": true,
+        "phase": "ENDED"
+      }
+    },
     "道馆 popup 有「挑战馆主」入口": {
       "ok": true,
       "detail": {
-        "text": "金锋道场木道馆 · 馆主 Lv.6（木系）挑战馆主",
+        "text": "金锋道场木道馆 · 馆主 Lv.3（木系）挑战馆主",
         "hasBtn": true
       }
     },
@@ -1155,8 +1152,8 @@
         "title": "道馆战 · 金锋道场",
         "mode": "gym",
         "phase": "IDLE",
-        "enemyLv": 6,
-        "myLv": 5
+        "enemyLv": 3,
+        "myLv": 2
       }
     },
     "道馆胜利记入 state.gyms（持久化）并更新 HUD 徽章": {
@@ -1168,92 +1165,76 @@
             "name": "金锋道场",
             "type": "wood",
             "wins": 1,
-            "firstClear": 1798120047255
+            "firstClear": 1798470709686
           }
         },
         "pill": "徽章 1",
-        "banner": "徽章到手！ +120 EXP · 升级！",
+        "banner": "徽章到手！ +75 EXP · +34 金币 · 升级！",
         "log": [
-          "水泡鱼 使用 水弹！造成 10 伤害 暴击!",
-          "胜利！获得 120 经验。 升到 Lv.6！ 首次攻克 金锋道场，获得徽章！ 道馆额外经验 ×1.5。"
+          "土壳龟 使用 落石！造成 6 伤害 被抵抗… 暴击!",
+          "胜利！获得 75 经验，34 金币。 升到 Lv.3！ 首次攻克 金锋道场，获得徽章！ 道馆额外经验 ×1.5。"
         ],
         "saved": [
           "g:5819,1995"
         ]
       }
     },
-    "补给站「领取补给」→ 捕捉 +15% 小标 + 写入 localStorage": {
+    "补给站已移除：POI 只剩道馆 / 无领取按钮 / 无冷却小标 / API 与 STOP_* 配置删除": {
       "ok": true,
       "detail": {
-        "display": "flex",
-        "text": "补给 +15%",
-        "catchBonus": true,
-        "savedBonus": true,
-        "savedStops": 1,
-        "pop": "流萤补给站补给站 · 领取后 5 分钟内不可再领每次可领：精灵球 x2 + 全队 HP 回满 + 下次捕捉 +15%冷却中 5:00",
-        "hasBtn": false
+        "stop": 0,
+        "gym": 17,
+        "stopBtn": 0,
+        "bonusPill": false,
+        "api": [
+          "undefined",
+          "undefined"
+        ],
+        "cfg": [],
+        "savedStops": 0,
+        "savedBonus": false,
+        "base": 0.4675000000000001,
+        "withLegacy": 0.4675000000000001,
+        "coinPill": true,
+        "coinText": "58"
       }
     },
-    "领取后 popup 变冷却剩余、按钮消失": {
+    "捕捉率不再含补给 +15%（旧存档 catchBonus 字段也不生效）": {
       "ok": true,
-      "detail": {
-        "display": "flex",
-        "text": "补给 +15%",
-        "catchBonus": true,
-        "savedBonus": true,
-        "savedStops": 1,
-        "pop": "流萤补给站补给站 · 领取后 5 分钟内不可再领每次可领：精灵球 x2 + 全队 HP 回满 + 下次捕捉 +15%冷却中 5:00",
-        "hasBtn": false
-      }
+      "detail": 0.4675000000000001
     },
-    "冷却期内重复领取被拒并提示剩余时间": {
+    "新存档不再写 stops / catchBonus；金币 HUD pill 就位": {
       "ok": true,
-      "detail": {
-        "r": false,
-        "toast": "冷却中，还需 5:00",
-        "left": 299500,
-        "ms": 300000
-      }
+      "detail": [
+        0,
+        false,
+        "58"
+      ]
     },
-    "加成提升实际成功率：随机数落在 chance+0.10 仍捕捉成功，且用一次即清": {
+    "捕获率严格等于 catchChanceFor（无补给 +15% 偏移）": {
       "ok": true,
       "detail": {
         "before": 1,
-        "after": 2,
-        "chanceNoBonus": 0.27999999999999997,
-        "success": true,
-        "chance": 0.42999999999999994,
-        "bonusNow": false,
-        "pill": "冷却 4:57",
-        "display": "flex"
+        "after": 1,
+        "chance": 0.22000000000000003,
+        "got": 0.22000000000000003,
+        "success": false
       }
     },
-    "加成用掉后 HUD 转冷却剩余（不再显示 +15%）": {
+    "随机数落在 chance+0.05 时确实捕捉失败（反证没有隐藏加成）": {
       "ok": true,
       "detail": {
         "before": 1,
-        "after": 2,
-        "chanceNoBonus": 0.27999999999999997,
-        "success": true,
-        "chance": 0.42999999999999994,
-        "bonusNow": false,
-        "pill": "冷却 4:57",
-        "display": "flex"
-      }
-    },
-    "无加成时同一随机数确实捕捉失败（A/B 反证 +15% 生效）": {
-      "ok": true,
-      "detail": {
-        "before": 2,
-        "after": 2,
-        "success": false,
-        "toast": "捕捉成功！水泡鱼 Lv.2"
+        "after": 1,
+        "chance": 0.22000000000000003,
+        "got": 0.22000000000000003,
+        "success": false
       }
     },
     "瓦片缓存改存离屏 canvas 引用（不再存 base64 dataURL），LRU 上限 300": {
       "ok": true,
       "detail": {
-        "n": 55,
+        "n": 53,
         "types": [
           "object"
         ],
@@ -1312,11 +1293,11 @@
       "ok": true,
       "detail": {
         "open": true,
-        "wildLvText": "Lv.3 · 强健",
-        "wildHpText": "74/74",
-        "wildLv": 3,
-        "wildHp": 74,
-        "wildMax": 74,
+        "wildLvText": "Lv.1 · 迅捷",
+        "wildHpText": "57/57",
+        "wildLv": 1,
+        "wildHp": 57,
+        "wildMax": 57,
         "rate": "22%",
         "btns": [
           true,
@@ -1330,20 +1311,20 @@
       "ok": true,
       "detail": {
         "before": {
-          "hp": 74,
-          "rate": 0.22000000000000003
+          "hp": 57,
+          "rate": 0.22399999999999998
         },
-        "hpAfter": 65,
-        "rateAfter": 0.28020270270270276,
+        "hpAfter": 52,
+        "rateAfter": 0.2682105263157895,
         "log": 3,
-        "myHp": 51
+        "myHp": 48
       }
     },
     "P1-1 高级球倍率 > 普通球（公式断言）": {
       "ok": true,
       "detail": {
-        "normal": 0.28020270270270276,
-        "great": 0.42030405405405413,
+        "normal": 0.2682105263157895,
+        "great": 0.40231578947368424,
         "mNormal": 1,
         "mGreat": 1.5
       }
@@ -1361,7 +1342,7 @@
         "res": {
           "success": false,
           "shakes": 2,
-          "chance": 0.28020270270270276
+          "chance": 0.3352631578947369
         },
         "after": {
           "normal": 7,
@@ -1372,7 +1353,7 @@
         },
         "phase": "IDLE",
         "log": [
-          "你投出了精灵球！（捕获率 28%）",
+          "你投出了精灵球！（捕获率 34%）",
           "差一点就抓到了！"
         ]
       }
@@ -1382,7 +1363,7 @@
       "detail": {
         "success": false,
         "shakes": 2,
-        "chance": 0.28020270270270276
+        "chance": 0.3352631578947369
       }
     },
     "P1-1 失败后可立刻再投（无 30s 冷却，phase 回 IDLE）": {
@@ -1394,7 +1375,7 @@
       "detail": {
         "success": true,
         "shakes": 3,
-        "chance": 0.28020270270270276
+        "chance": 0.3352631578947369
       }
     },
     "P1-1 成功宠物等级 = 野生等级、dex+1、面板关闭": {
@@ -1403,14 +1384,14 @@
         "res": {
           "success": true,
           "shakes": 3,
-          "chance": 0.28020270270270276
+          "chance": 0.3352631578947369
         },
-        "wildLv": 3,
-        "wildId": "metal",
+        "wildLv": 1,
+        "wildId": "water",
         "pets": 2,
         "dexNow": 1,
-        "lastLv": 3,
-        "lastSid": "metal",
+        "lastLv": 1,
+        "lastSid": "water",
         "lastExp": 0,
         "before": {
           "pets": 1,
@@ -1420,31 +1401,32 @@
         "markerGone": false
       }
     },
-    "P1-1 补给站领球（+2 普通球并持久化，popup 文案同步）": {
+    "补给站已删：球改从补给商店买（扣 15 金币 +1 普通球并持久化）": {
       "ok": true,
       "detail": {
         "before": {
-          "normal": 1
+          "normal": 1,
+          "coins": 100
         },
-        "after": 3,
-        "saved": 3,
-        "bonus": true,
-        "reward": 2,
-        "pop": "<b>琥珀补给站</b><br>补给站 · 领取后 5 分钟内不可再领<br>每次可领：精灵球 x2 + 全队 HP 回满 + 下次捕捉 +15%<br><span class=\"pop-cool\">冷却中 5:00</span>"
+        "r": {
+          "ok": true,
+          "coins": 85,
+          "stock": 2
+        },
+        "after": 2,
+        "coins": 85,
+        "savedBalls": 2,
+        "savedCoins": 85,
+        "price": 15,
+        "stopPoi": 0
       }
     },
-    "P1-1 补给 +15% 计入面板捕获率且投球后消耗": {
+    "P1-1 面板捕获率严格等于 catchChanceFor（补给 +15% 已移除）": {
       "ok": true,
       "detail": {
-        "baseC": 0.22000000000000003,
-        "rateWith": 0.34800000000000003,
-        "bonusAfter": false,
-        "res": {
-          "success": true,
-          "shakes": 3,
-          "chance": 0.37
-        },
-        "delta": 0.128
+        "expect": 0.21760000000000002,
+        "shown": 0.21760000000000002,
+        "ok": true
       }
     },
     "P1-2 音效：AudioContext 已创建 + sfxLog 记录事件": {
@@ -1493,7 +1475,7 @@
         "modalOpen": false,
         "keyGone": true,
         "dbg": {
-          "pets": 5,
+          "pets": 7,
           "me": true,
           "hasCD": 1
         }
@@ -1503,7 +1485,7 @@
       "ok": true,
       "detail": {
         "disabled": true,
-        "text": "精灵球 (x0)",
+        "text": "精灵球 (x0)捕获率 20%",
         "greatDisabled": true,
         "toast": "没有精灵球了"
       }
@@ -1567,14 +1549,14 @@
         },
         "after": {
           "pp": 19,
-          "enemyHp": 908
+          "enemyHp": 907
         },
         "logs": [
-          "野外出现了一只 水泡鱼（Lv.4）！",
-          "火兔 使用 火花！造成 8 伤害 被抵抗… 暴击!",
+          "野外出现了一只 土壳龟（Lv.4）！",
+          "火兔 使用 火花！造成 9 伤害 暴击!",
           "灼烧了！",
-          "水泡鱼 使用 水弹！造成 12 伤害 克制!",
-          "水泡鱼 受到灼烧伤害 -83！"
+          "土壳龟 的 落石 未命中！",
+          "土壳龟 受到灼烧伤害 -83！"
         ],
         "ppText": "PP 19/20"
       }
@@ -1634,8 +1616,8 @@
     "P1-3 真实回合：敌方速度更快时敌方先行动（日志首行是敌方招式）": {
       "ok": true,
       "detail": {
-        "first": "水泡鱼 使用 水弹！造成 15 伤害 <span class=\"mult-strong\">克制!</span> <span class=\"crit-label\">暴击!</span>",
-        "foeMove": "水弹"
+        "first": "土壳龟 使用 落石！造成 9 伤害 <span class=\"crit-label\">暴击!</span>",
+        "foeMove": "落石"
       }
     },
     "P1-3 暴击伤害≈1.5x（同种子 forceCrit vs forceNoCrit）": {
@@ -1675,18 +1657,18 @@
         "btnText": "火花",
         "firstMoveName": "火花",
         "logs": [
-          "火兔 使用 火花！造成 15 伤害 克制! 暴击!",
+          "火兔 使用 火花！造成 8 伤害 暴击!",
           "灼烧了！",
-          "金甲兽 使用 金刃斩！造成 5 伤害 被抵抗…"
+          "土壳龟 使用 落石！造成 8 伤害"
         ],
-        "wildHp": 47
+        "wildHp": 117
       }
     },
     "P1-3 数值约束：10 场采样平均回合 3~7，单发伤害均值 15%~30% maxHP": {
       "ok": true,
       "detail": {
         "turns": [
-          5,
+          4,
           6,
           4,
           5,
@@ -1694,15 +1676,15 @@
           5,
           7,
           4,
-          4,
+          5,
           9
         ],
         "avgTurns": 5.8,
         "minT": 4,
         "maxT": 9,
-        "avgPct": 0.19209816989052375,
+        "avgPct": 0.19428367526193616,
         "minP": 0.1111111111111111,
-        "maxP": 0.34782608695652173
+        "maxP": 0.42857142857142855
       }
     },
     "P1-3 战斗结束清空状态与能力等级": {
@@ -1787,7 +1769,7 @@
         "rate": 0.01475,
         "rateCfg": 0.015625,
         "logHasShiny": true,
-        "before": 8,
+        "before": 7,
         "imgDiff": true
       }
     },
@@ -1799,7 +1781,7 @@
         "rate": 0.01475,
         "rateCfg": 0.015625,
         "logHasShiny": true,
-        "before": 8,
+        "before": 7,
         "imgDiff": true
       }
     },
@@ -1820,7 +1802,7 @@
     },
     "P1-5 newPet 产出合法 iv(0~31)/nature(≥5 种) + 存档往返不丢": {
       "ok": true,
-      "detail": 49
+      "detail": 89
     },
     "P1-5 statsFor 受 iv/nature 影响（A/B：iv31 > iv0，性格 up/down 互换）": {
       "ok": true,
@@ -1878,37 +1860,48 @@
         "max": 72
       }
     },
-    "P1-6 HP=0 禁止开战（对战/道馆给「HP 为 0，先去补给站回复」）": {
+    "P1-6 HP=0 禁止开战（对战/道馆提示先用药水或自然回血）": {
       "ok": true,
       "detail": {
-        "t1": "HP 为 0，先去补给站回复",
-        "t2": "HP 为 0，先去补给站回复",
+        "t1": "HP 为 0，先用药水或走两步自然回血",
+        "t2": "HP 为 0，先用药水或走两步自然回血",
         "modalOpen": false
       }
     },
-    "P1-6 补给站领取后全体宠物 HP 回满（+ popup 文案含全队 HP 回满）": {
+    "P1-6 体力药水：只回目标宠 ceil(maxHp*50%)、HP=0 救回、扣 1 瓶并持久化": {
       "ok": true,
       "detail": {
-        "ok": true,
+        "r": {
+          "ok": true,
+          "healed": 26,
+          "hp": 26,
+          "maxHp": 52,
+          "potions": 0
+        },
         "hps": [
-          63,
-          52
+          1,
+          26
         ],
         "maxs": [
           63,
           52
         ],
-        "pop": "<b>星港补给站</b><br>补给站 · 领取后 5 分钟内不可再领<br>每次可领：精灵球 x2 + 全队 HP 回满 + 下次捕捉 +15%<br><span class=\"pop-cool\">冷却中 5:00</span>"
+        "potions": 0,
+        "savedPotions": 0,
+        "savedHp": 26
       }
     },
-    "P1-6 旧存档迁移：缺 hp 的老宠补满血 + iv/nature 默认": {
+    "P1-6 旧存档迁移：缺 hp 的老宠补满血 + iv/nature 默认 + 补给站字段被忽略（potions→1 / coins→0）": {
       "ok": true,
       "detail": {
         "hp": 61,
         "max": 61,
         "ivOk": true,
         "nat": "balanced",
-        "rar": "common"
+        "rar": "common",
+        "potions": 1,
+        "coins": 0,
+        "legacyKeys": []
       }
     },
     "P1-7 权重归一化（和=1）且每属性 > 0": {
@@ -2008,22 +2001,27 @@
       "ok": true,
       "detail": [
         {
+          "left": 65,
+          "right": 107,
+          "top": 39
+        },
+        {
           "left": 113,
           "right": 155,
           "top": 39
         },
         {
           "left": 161,
-          "right": 203,
+          "right": 214,
           "top": 39
         },
         {
-          "left": 209,
-          "right": 262,
+          "left": 220,
+          "right": 284,
           "top": 39
         },
         {
-          "left": 268,
+          "left": 290,
           "right": 332,
           "top": 39
         },
@@ -2062,11 +2060,11 @@
       "detail": {
         "counts": [
           6,
-          6,
-          7,
+          10,
           8,
           10,
-          9
+          7,
+          7
         ],
         "samples": [
           {
@@ -2076,52 +2074,52 @@
             ],
             "n": 6,
             "maxDist": 179,
-            "minDist": 42
+            "minDist": 90
           },
           {
             "pt": [
               39.91,
               116.4
             ],
-            "n": 6,
-            "maxDist": 166,
-            "minDist": 47
+            "n": 10,
+            "maxDist": 183,
+            "minDist": 45
           },
           {
             "pt": [
               39.9,
               116.415
             ],
-            "n": 7,
-            "maxDist": 167,
-            "minDist": 16
+            "n": 8,
+            "maxDist": 183,
+            "minDist": 89
           },
           {
             "pt": [
               39.916,
               116.412
             ],
-            "n": 8,
-            "maxDist": 157,
-            "minDist": 50
+            "n": 10,
+            "maxDist": 183,
+            "minDist": 94
           },
           {
             "pt": [
               39.897,
               116.398
             ],
-            "n": 10,
+            "n": 7,
             "maxDist": 172,
-            "minDist": 68
+            "minDist": 64
           },
           {
             "pt": [
               39.9085,
               116.4205
             ],
-            "n": 9,
-            "maxDist": 179,
-            "minDist": 70
+            "n": 7,
+            "maxDist": 171,
+            "minDist": 16
           }
         ]
       }

@@ -1,5 +1,5 @@
 # 大地图 POC 无头验收 v2：Playwright + 系统 Chrome（--no-proxy-server，绕开失效的系统代理）
-# 覆盖：像素瓦片 / 灵域 / 迷雾 / 道馆补给站 / 5 只精灵 / 200m 圈 / 捕捉 / 对战 / file:// 模式
+# 覆盖：像素瓦片 / 灵域 / 迷雾 / 道馆（补给站已移除）/ 5 只精灵 / 200m 圈 / 捕捉 / 对战 / file:// 模式
 import io
 import json
 import sys
@@ -271,7 +271,7 @@ with sync_playwright() as pw:
     poi_ic = page.evaluate("""() => {
       const P = window.__mapPoc;
       const res = {};
-      for (const kind of ['stop', 'gym']) {
+      for (const kind of ['gym']) {
         const spec = P.POI_ICON[kind];
         const rows = spec.art.length, cols = spec.art[0].length;
         const lens = spec.art.map(r => r.length);
@@ -291,28 +291,27 @@ with sync_playwright() as pw:
                       palSize: Object.keys(spec.pal).length, size: P.POI_ICON.size,
                       anchor: P.POI_ICON.anchor, scale: P.POI_ICON.scale };
       }
+      res.noStop = !('stop' in P.POI_ICON);
       const mk = P.poiMarkers.length ? P.poiMarkers[0].options.icon.options : null;
       res.marker = mk ? { iconSize: mk.iconSize, iconAnchor: mk.iconAnchor } : null;
       return res;
     }""")
     ic_ok = all(poi_ic[k]['rows'] == 16 and poi_ic[k]['cols'] == 16 and poi_ic[k]['uniformRows']
-                for k in ('stop', 'gym'))
+                for k in ('gym',))
     check('POI 图标按 16×16 字符网格绘制（行宽全等）', ic_ok,
-          {k: [poi_ic[k]['rows'], poi_ic[k]['cols']] for k in ('stop', 'gym')})
+          {k: [poi_ic[k]['rows'], poi_ic[k]['cols']] for k in ('gym',)})
     check('POI 图标 16×16 → 2× 显示 32×32 + 底部居中锚点 [16,32]',
           all(poi_ic[k]['w'] == 32 and poi_ic[k]['h'] == 32 and poi_ic[k]['size'] == 32
-              for k in ('stop', 'gym'))
-          and list(poi_ic['stop']['anchor']) == [16, 32]
-          and poi_ic['marker'] and list(poi_ic['marker']['iconSize']) == [32, 32]
-          and list(poi_ic['marker']['iconAnchor']) == [16, 32],
-          dict({'stop': [poi_ic['stop']['w'], poi_ic['stop']['h']],
-                'gym': [poi_ic['gym']['w'], poi_ic['gym']['h']]}, marker=poi_ic['marker']))
+              for k in ('gym',))
+          and list(poi_ic['gym']['anchor']) == [16, 32],
+          dict({'gym': [poi_ic['gym']['w'], poi_ic['gym']['h']]}, marker=poi_ic['marker']))
     check('POI 图标含 1px 纯黑外框（黑像素占比 8%~45%）',
-          all(0.08 <= poi_ic[k]['blackRatio'] <= 0.45 for k in ('stop', 'gym')),
-          {k: poi_ic[k]['blackRatio'] for k in ('stop', 'gym')})
+          all(0.08 <= poi_ic[k]['blackRatio'] <= 0.45 for k in ('gym',)),
+          {k: poi_ic[k]['blackRatio'] for k in ('gym',)})
     check('POI 图标颜色 ≤16 色（含黑外框）',
-          all(poi_ic[k]['colors'] <= 16 and poi_ic[k]['palSize'] <= 16 for k in ('stop', 'gym')),
-          {k: [poi_ic[k]['colors'], poi_ic[k]['palSize']] for k in ('stop', 'gym')})
+          all(poi_ic[k]['colors'] <= 16 and poi_ic[k]['palSize'] <= 16 for k in ('gym',)),
+          {k: [poi_ic[k]['colors'], poi_ic[k]['palSize']] for k in ('gym',)})
+    check('补给站图标资产已移除（POI_ICON.stop 不存在）', poi_ic['noStop'], 'stop icon removed')
 
     # 图层顺序：底图瓦片 → 特征纹理（内置瓦片）→ 灵域交界/标签 → 迷雾 → 200m 圈 → POI/宠物
     panes = page.evaluate("""() => {
@@ -342,7 +341,26 @@ with sync_playwright() as pw:
     check('宠物按灵域加权刷出', info['petCount'] > 0, info['pets'])
     check('宠物全在玩家 200m 内', info['maxPetDist'] is not None and info['maxPetDist'] <= 200,
           info['maxPetDist'])
-    check('道馆/补给站已生成', info['poiCount'] > 0, info['poiCount'])
+    poi_gen = page.evaluate("""() => {
+      const P = window.__mapPoc, m = P.map();
+      m.setView([39.9042, 116.4074], 13, { animate: false });
+      P.refreshPoi();
+      const kinds = [...P.poiData.values()].map(d => d.kind);
+      const mk = P.poiMarkers.length ? P.poiMarkers[0].options.icon.options : null;
+      const out = { total: kinds.length, stop: kinds.filter(k => k === 'stop').length,
+                    gym: kinds.filter(k => k === 'gym').length,
+                    marker: mk ? { size: mk.iconSize, anchor: mk.iconAnchor } : null };
+      /* 复位到玩家位置 z17，后面的覆盖层/迷雾断言依赖这个视角 */
+      m.setView(P.me() || [39.9042, 116.4074], 17, { animate: false });
+      P.refreshPoi();
+      return out;
+    }""")
+    check('道馆已生成、补给站为 0（z13 城域视野，POI 只剩道馆）',
+          poi_gen['gym'] > 0 and poi_gen['stop'] == 0, poi_gen)
+    check('道馆 marker 用 32×32 图标 + 底部居中锚点',
+          poi_gen['marker'] and list(poi_gen['marker']['size']) == [32, 32]
+          and list(poi_gen['marker']['anchor']) == [16, 32], poi_gen['marker'])
+    page.wait_for_timeout(1200)
     check('缩放限制 3~18（z3 全国概览 + z18 极限放大，低缩放 LOD 见 verify_lowzoom）',
           info['zoomLimits'] == [3, 18], info['zoomLimits'])
     check('五行相克表正确',
@@ -434,6 +452,7 @@ with sync_playwright() as pw:
       const p2 = pillOf();
       const inn = { cur: (P.curRegion() || {}).id || null, pets: P.petMarkers.size,
                     poi: P.poiMarkers.length,
+                    poiStop: [...P.poiData.values()].filter(d => d.kind === 'stop').length,
                     maxDist: dists.length ? Math.max.apply(null, dists) : null,
                     pill: p2.pill, pillOff: p2.pillOff,
                     bannerShown: getComputedStyle(document.getElementById('banner')).display !== 'none',
@@ -459,11 +478,12 @@ with sync_playwright() as pw:
           and '当前区域未开放' in (out_state['listText'] or ''),
           {'pill': out_state['pill'], 'banner': out_state['bannerText'],
            'summary': out_state['summary'], 'list': out_state['listText']})
-    check('城内（北京 demo）：恢复刷宠 ≥5 只且 ≤200m、POI 重新生成',
+    check('城内（北京 demo）：恢复刷宠 ≥5 只且 ≤200m、POI 只有道馆（补给站 0）',
           in_state['cur'] == 'beijing' and in_state['pets'] >= 5
           and in_state['maxDist'] is not None and in_state['maxDist'] <= 200
-          and in_state['poi'] > 0,
-          {'pets': in_state['pets'], 'poi': in_state['poi'], 'maxDist': in_state['maxDist']})
+          and in_state['poiStop'] == 0,
+          {'pets': in_state['pets'], 'poi': in_state['poi'], 'stop': in_state['poiStop'],
+           'maxDist': in_state['maxDist']})
     check('城内：HUD 区域名显示「北京」且 banner 已收起',
           in_state['pill'] == '北京' and not in_state['pillOff'] and not in_state['bannerShown'],
           {'pill': in_state['pill'], 'banner': in_state['bannerShown']})
@@ -786,17 +806,11 @@ with sync_playwright() as pw:
     check('超出捕捉范围给"太远了"提示', '太远' in (toast or ''), toast)
     page.evaluate('() => { window.__mapPoc.CONFIG.CATCH_RADIUS_M = 200; }')
 
-    # ---- 交互：道馆/补给站 popup ----
-    page.evaluate('''() => { const m = window.__mapPoc.map(); m.setView(window.__mapPoc.me(), 17, {animate:false}); }''')
-    page.wait_for_timeout(2500)
-    target = page.evaluate('''() => {
-      const P = window.__mapPoc;
-      if (!P.poiMarkers.length) return null;
-      const ll = P.poiMarkers[0].getLatLng();
-      P.map().setView(ll, 17, {animate:false});
-      return [ll.lat, ll.lng];
-    }''')
-    page.wait_for_timeout(1800)   # moveend → refreshPoi 重建标记
+    # ---- 交互：道馆 popup（补给站已移除） ----
+    page.evaluate('''() => { const P = window.__mapPoc, m = P.map();
+      m.setView([39.9042, 116.4074], 13, {animate:false});
+      P.refreshPoi(); }''')
+    page.wait_for_timeout(1200)
     poi = page.evaluate('''() => {
       const P = window.__mapPoc, m = P.map();
       if (!P.poiMarkers.length) return null;
@@ -809,11 +823,15 @@ with sync_playwright() as pw:
       best.openPopup();
       const el = document.querySelector('.leaflet-popup-content');
       return { text: el ? el.textContent.trim() : null, n: P.poiMarkers.length,
+               stopBtn: document.querySelectorAll('[data-act="stop"]').length,
                icon: best.options.icon.options.iconUrl.slice(0, 30) };
     }''')
-    check('道馆/补给站可点出名称+类型', bool(poi) and bool(poi['text']), poi)
+    check('道馆可点出名称+类型、无补给站领取按钮',
+          bool(poi) and bool(poi['text']) and '道馆' in (poi['text'] or '')
+          and poi['stopBtn'] == 0, poi)
     page.wait_for_timeout(700)
     page.screenshot(path='art/ui-poi.png')
+    print('screenshot -> art/ui-poi.png')
 
     # ======================================================================
     # UI 抛光（第 2 步）新增断言：像素 HUD / 克制小标 / 动效 / 玩法闭环 / 技术债
@@ -1273,109 +1291,65 @@ with sync_playwright() as pw:
     page.evaluate("() => document.getElementById('battleModal').classList.remove('open')")
     page.wait_for_timeout(250)
 
-    # ---- 补给站：领取 → 捕捉 +15% → 冷却 ----
-    stop = page.evaluate('''() => {
-      const P = window.__mapPoc;
-      const sg = P.CONFIG.STOP_GRID_DEG;
-      const me = P.me();
-      const gx0 = Math.floor(me.lng / sg), gy0 = Math.floor(me.lat / sg);
-      for (let r = 0; r <= 4; r++) {
-        for (let dx = -r; dx <= r; dx++) for (let dy = -r; dy <= r; dy++) {
-          if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
-          const gx = gx0 + dx, gy = gy0 + dy;
-          if (P.rand01(gx, gy, 101) >= P.CONFIG.STOP_CHANCE) continue;
-          return { key: 's:' + gx + ',' + gy,
-                   lat: (gy + 0.2 + P.rand01(gx, gy, 103) * 0.6) * sg,
-                   lng: (gx + 0.2 + P.rand01(gx, gy, 107) * 0.6) * sg };
-        }
-      }
-      return null;
-    }''')
-    page.evaluate('(s) => { if (s) window.__mapPoc.map().setView([s.lat, s.lng], 17, {animate:false}); }', stop)
-    page.wait_for_timeout(1800)
-    stop_key = stop['key'] if stop else None
-    page.evaluate('(k) => { const d = window.__mapPoc.poiData.get(k); if (d) d.marker.openPopup(); }', stop_key)
-    page.wait_for_timeout(400)
-    page.click('.leaflet-popup-content [data-act="stop"]')
-    page.wait_for_timeout(400)
-    claim = page.evaluate('''() => {
-      const P = window.__mapPoc;
-      const el = document.getElementById('bonusPill');
-      const pop = document.querySelector('.leaflet-popup-content');
+    # ---- 补给站已移除（经济闭环）：POI 只有道馆 / 无冷却小标 / 捕捉率无 +15% ----
+    removed = page.evaluate('''() => {
+      const P = window.__mapPoc, m = P.map();
+      m.setView([39.9042, 116.4074], 13, {animate:false});
+      P.refreshPoi();
+      const kinds = [...P.poiData.values()].map(d => d.kind);
       const saved = JSON.parse(localStorage.getItem(P.CONFIG.STORAGE_KEY) || '{}');
-      return { display: getComputedStyle(el).display, text: el.textContent,
-               catchBonus: P.state.catchBonus, savedBonus: saved.catchBonus,
+      const sp = P.CONFIG.SPECIES[0];
+      const base = P.catchChanceFor(sp, 10, 20, 1, 'common');
+      P.state.catchBonus = true;                 // 旧存档残留字段也不生效
+      const withLegacy = P.catchChanceFor(sp, 10, 20, 1, 'common');
+      delete P.state.catchBonus;
+      return { stop: kinds.filter(k => k === 'stop').length, gym: kinds.filter(k => k === 'gym').length,
+               stopBtn: document.querySelectorAll('[data-act="stop"]').length,
+               bonusPill: !!document.getElementById('bonusPill'),
+               api: [typeof P.claimStop, typeof P.stopCooldownLeft],
+               cfg: Object.keys(P.CONFIG).filter(k => k.indexOf('STOP_') === 0),
                savedStops: Object.keys(saved.stops || {}).length,
-               pop: pop ? pop.textContent.trim() : null,
-               hasBtn: !!(pop && pop.querySelector('[data-act="stop"]')) };
+               savedBonus: !!saved.catchBonus,
+               base: base, withLegacy: withLegacy,
+               coinPill: !!document.getElementById('coinPill'),
+               coinText: (document.getElementById('coinCount') || {}).textContent };
     }''')
-    check('补给站「领取补给」→ 捕捉 +15% 小标 + 写入 localStorage',
-          claim['catchBonus'] and claim['savedBonus'] and claim['display'] in ('inline-flex', 'flex')
-          and '15' in claim['text'] and claim['savedStops'] >= 1, claim)
-    check('领取后 popup 变冷却剩余、按钮消失', (not claim['hasBtn']) and '冷却' in (claim['pop'] or ''), claim)
-    again = page.evaluate('''() => {
-      const P = window.__mapPoc;
-      const k = Object.keys(P.state.stops)[0];
-      const r = P.claimStop(k);
-      return { r: r, toast: document.getElementById('toast').textContent,
-               left: P.stopCooldownLeft(k), ms: P.CONFIG.STOP_COOLDOWN_MS };
-    }''')
-    check('冷却期内重复领取被拒并提示剩余时间',
-          again['r'] is False and '冷却' in again['toast'] and 0 < again['left'] <= again['ms'], again)
+    check('补给站已移除：POI 只剩道馆 / 无领取按钮 / 无冷却小标 / API 与 STOP_* 配置删除',
+          removed['stop'] == 0 and removed['gym'] > 0 and removed['stopBtn'] == 0
+          and (not removed['bonusPill']) and removed['api'] == ['undefined', 'undefined']
+          and removed['cfg'] == [], removed)
+    check('捕捉率不再含补给 +15%（旧存档 catchBonus 字段也不生效）',
+          removed['base'] == removed['withLegacy'], removed['base'])
+    check('新存档不再写 stops / catchBonus；金币 HUD pill 就位',
+          removed['savedStops'] == 0 and (not removed['savedBonus'])
+          and removed['coinPill'], [removed['savedStops'], removed['savedBonus'], removed['coinText']])
     page.wait_for_timeout(300)
     page.screenshot(path='art/ui-poi.png')
     print('screenshot -> art/ui-poi.png')
 
-    # 加成真的生效：投球判定随机数落在「无加成 chance」与「有加成 chance」之间
-    page.evaluate('() => { const P = window.__mapPoc; P.map().setView(P.me(), 17, {animate:false}); P.refreshPets(); }')
-    page.wait_for_timeout(1200)
-    bonus = page.evaluate('''async () => {
+    # 捕获率严格等于 catchChanceFor（补给 +15% 已移除）：随机数落在 chance 之上必须失败
+    ab = page.evaluate('''async () => {
       const P = window.__mapPoc;
-      const keys = [...P.petMarkers.keys()];
-      if (!keys.length) return { skip: 'no pet' };
-      const k = keys[0];
-      const before = P.state.pets.length;
-      const inf = P.petMarkers.get(k);
-      P.tryCatch(k);
-      const e = P.encounter();
-      const chanceNoBonus = P.CONFIG.SPECIES.find(s => s.id === e.wild.sp.id).chance
-        * (P.CONFIG.CATCH_HP_FULL_MULT + (P.CONFIG.CATCH_HP_ZERO_MULT - P.CONFIG.CATCH_HP_FULL_MULT) * (1 - e.wild.hp / e.wild.maxHp));
-      const rnd = Math.random; Math.random = () => Math.min(0.97, chanceNoBonus + 0.10); // 落在加成区间内
-      const res = await P.throwBall('normal');
-      Math.random = rnd;
-      await new Promise(r => setTimeout(r, 200));
-      return { before: before, after: P.state.pets.length, chanceNoBonus: chanceNoBonus,
-               success: res && res.success, chance: res && res.chance,
-               bonusNow: P.state.catchBonus,
-               pill: document.getElementById('bonusPill').textContent,
-               display: getComputedStyle(document.getElementById('bonusPill')).display };
-    }''')
-    check('加成提升实际成功率：随机数落在 chance+0.10 仍捕捉成功，且用一次即清',
-          (not bonus.get('skip')) and bonus['after'] == bonus['before'] + 1
-          and bonus['bonusNow'] is False, bonus)
-    check('加成用掉后 HUD 转冷却剩余（不再显示 +15%）',
-          '冷却' in bonus['pill'] and bonus['display'] in ('inline-flex', 'flex'), bonus)
-    page.evaluate('() => { window.__mapPoc.refreshPets(); }')
-    page.wait_for_timeout(900)
-    nob = page.evaluate('''async () => {
-      const P = window.__mapPoc;
+      P.map().setView(P.me(), 17, {animate:false});
+      P.refreshPets();
       const keys = [...P.petMarkers.keys()];
       if (!keys.length) return { skip: 'no pet' };
       const k = keys[0];
       const before = P.state.pets.length;
       P.tryCatch(k);
       const e = P.encounter();
-      const chanceNoBonus = P.CONFIG.SPECIES.find(s => s.id === e.wild.sp.id).chance
-        * (P.CONFIG.CATCH_HP_FULL_MULT + (P.CONFIG.CATCH_HP_ZERO_MULT - P.CONFIG.CATCH_HP_FULL_MULT) * (1 - e.wild.hp / e.wild.maxHp));
-      const rnd = Math.random; Math.random = () => Math.min(0.97, chanceNoBonus + 0.10);
+      const chance = P.catchChanceFor(e.wild.sp, e.wild.hp, e.wild.maxHp, 1);
+      const rnd = Math.random; Math.random = () => Math.min(0.97, chance + 0.05);
       const res = await P.throwBall('normal');
       Math.random = rnd;
       await new Promise(r => setTimeout(r, 200));
-      return { before: before, after: P.state.pets.length, success: res && res.success,
-               toast: document.getElementById('toast').textContent };
+      return { before: before, after: P.state.pets.length, chance: chance,
+               got: res && res.chance, success: res && res.success };
     }''')
-    check('无加成时同一随机数确实捕捉失败（A/B 反证 +15% 生效）',
-          (not nob.get('skip')) and nob['after'] == nob['before'], nob)
+    check('捕获率严格等于 catchChanceFor（无补给 +15% 偏移）',
+          (not ab.get('skip')) and ab['got'] == ab['chance'], ab)
+    check('随机数落在 chance+0.05 时确实捕捉失败（反证没有隐藏加成）',
+          (not ab.get('skip')) and ab['success'] is False and ab['after'] == ab['before'], ab)
 
     # ---- 技术债 ----
     cache = page.evaluate('''() => {
@@ -1422,7 +1396,7 @@ with sync_playwright() as pw:
       const P = window.__mapPoc;
       if (P.encounter()) P.fleeEncounter();
       P.state.balls = { normal: 8, great: 2 };
-      P.state.catchBonus = false;
+
       P.state.sound = true;
       P.state.dex = {}; P.state.pets = [{ uid: 'ptestp1', sid: 'fire', level: 3, exp: 0 }];
       P.state.active = 'ptestp1';
@@ -1549,61 +1523,53 @@ with sync_playwright() as pw:
     page.screenshot(path='art/p1-catch-win.png')
     print('screenshot -> art/p1-catch-win.png')
 
-    # --- 6) 补给站领球 + 加成被投球消耗 ---
-    page.evaluate('''() => { const P = window.__mapPoc; if (P.encounter()) P.fleeEncounter(); P.state.balls.normal = 1; }''')
+    # --- 6) 补给站已移除：球改从补给商店买（新经济替代） ---
+    page.evaluate('''() => { const P = window.__mapPoc;
+      if (P.encounter()) P.fleeEncounter();
+      P.state.balls.normal = 1; P.state.coins = 100; P.saveState(); }''')
     page.wait_for_timeout(200)
-    stop2 = page.evaluate('''() => {
+    shop_buy = page.evaluate('''() => {
       const P = window.__mapPoc;
-      const keys = [...P.poiData.keys()].filter(k => P.poiData.get(k).kind === 'stop');
-      const k = keys.find(x => P.stopCooldownLeft(x) === 0) || keys[0];
-      if (!k) return {skip: 'no stop'};
-      const before = { normal: P.state.balls.normal };
-      P.claimStop(k);
+      const before = { normal: P.state.balls.normal, coins: P.state.coins };
+      const r = P.buyItem('normal');
       const saved = JSON.parse(localStorage.getItem(P.CONFIG.STORAGE_KEY) || '{}');
-      return { before: before, after: P.state.balls.normal,
-               saved: saved.balls && saved.balls.normal,
-               bonus: P.state.catchBonus, reward: P.CONFIG.STOP_BALL_REWARD,
-               pop: (P.encounter(), P.popupHtml(k)) };
+      return { before: before, r: r, after: P.state.balls.normal, coins: P.state.coins,
+               savedBalls: saved.balls && saved.balls.normal, savedCoins: saved.coins,
+               price: P.CONFIG.SHOP.normal.price,
+               stopPoi: [...P.poiData.values()].filter(d => d.kind === 'stop').length };
     }''')
-    check('P1-1 补给站领球（+2 普通球并持久化，popup 文案同步）',
-          stop2 and not stop2.get('skip')
-          and stop2['after'] == stop2['before']['normal'] + stop2['reward']
-          and stop2['saved'] == stop2['after'] and stop2['bonus'] is True
-          and ('精灵球 x' in stop2['pop']), stop2)
-    # 补给站领球后截图（popup 冷却中 + HUD 到来）
-    page.evaluate('''() => {
-      const P = window.__mapPoc;
-      const keys = [...P.poiData.keys()].filter(k => P.poiData.get(k).kind === 'stop');
-      const k = keys[0];
-      if (k) { const d = P.poiData.get(k); P.map().setView(d.marker.getLatLng(), 17, {animate:false});
-               setTimeout(() => d.marker.openPopup(), 400); }
-    }''')
-    page.wait_for_timeout(2200)
-    page.screenshot(path='art/p1-stop-balls.png')
-    print('screenshot -> art/p1-stop-balls.png')
+    check('补给站已删：球改从补给商店买（扣 15 金币 +1 普通球并持久化）',
+          shop_buy['r']['ok'] and shop_buy['after'] == shop_buy['before']['normal'] + 1
+          and shop_buy['coins'] == shop_buy['before']['coins'] - shop_buy['price']
+          and shop_buy['savedBalls'] == shop_buy['after'] and shop_buy['savedCoins'] == shop_buy['coins']
+          and shop_buy['stopPoi'] == 0, shop_buy)
+    page.evaluate('''() => { const P = window.__mapPoc;
+      P.state.coins = 100; P.saveState(); P.openShop(); }''')
+    page.wait_for_timeout(800)
+    page.screenshot(path='art/p1-shop-balls.png')
+    print('screenshot -> art/p1-shop-balls.png')
+    page.evaluate("() => document.getElementById('btnCloseShop').click()")
+    page.wait_for_timeout(200)
 
-    # --- 7) 补给 +15% 在投球时生效并消耗 ---
+    # --- 7) 面板捕获率 = catchChanceFor（补给加成已移除） ---
     page.evaluate('''() => { const P = window.__mapPoc; P.map().setView(P.me(), 17, {animate:false}); P.refreshPets(); }''')
     page.wait_for_timeout(900)
-    bonus2 = page.evaluate('''async () => {
+    rate = page.evaluate('''async () => {
       const P = window.__mapPoc;
       const k = [...P.petMarkers.keys()][0];
       if (!k) return {skip: 'no pet'};
       P.tryCatch(k);
       const e = P.encounter();
-      const baseC = e.wild.sp.chance * (P.CONFIG.CATCH_HP_FULL_MULT +
-        (P.CONFIG.CATCH_HP_ZERO_MULT - P.CONFIG.CATCH_HP_FULL_MULT) * (1 - e.wild.hp / e.wild.maxHp));
-      const rateWith = P.curCatchChance('normal');
+      const expect = P.catchChanceFor(e.wild.sp, e.wild.hp, e.wild.maxHp, 1, e.wild.rarity || 'common');
+      const shown = P.curCatchChance('normal');
       const rnd = Math.random; Math.random = () => 0.001;
       const res = await P.throwBall('normal');
       Math.random = rnd;
       await new Promise(r => setTimeout(r, 100));
-      return { baseC: baseC, rateWith: rateWith, bonusAfter: P.state.catchBonus,
-               res: res, delta: rateWith - baseC };
+      return { expect: expect, shown: shown, ok: !!(res && res.success) };
     }''')
-    check('P1-1 补给 +15% 计入面板捕获率且投球后消耗',
-          bonus2 and not bonus2.get('skip')
-          and bonus2['delta'] > 0.05 and bonus2['bonusAfter'] is False, bonus2)
+    check('P1-1 面板捕获率严格等于 catchChanceFor（补给 +15% 已移除）',
+          rate and not rate.get('skip') and abs(rate['shown'] - rate['expect']) < 1e-9, rate)
 
     # --- 8) 音效：AudioContext / sfxLog / 静音开关持久化 ---
     sound = page.evaluate('''() => {
@@ -2203,7 +2169,7 @@ with sync_playwright() as pw:
       const t2 = document.getElementById('toast').textContent;
       return { t1, t2, modalOpen: document.getElementById('battleModal').classList.contains('open') };
     }""")
-    check('P1-6 HP=0 禁止开战（对战/道馆给「HP 为 0，先去补给站回复」）',
+    check('P1-6 HP=0 禁止开战（对战/道馆提示先用药水或自然回血）',
           'HP 为 0' in (hp3['t1'] or '') and 'HP 为 0' in (hp3['t2'] or '') and hp3['modalOpen'] is False, hp3)
 
     hp4 = page.evaluate("""() => {
@@ -2212,19 +2178,19 @@ with sync_playwright() as pw:
                         shiny: false, iv: {hp:0,atk:0,def:0,spd:0}, nature: 'balanced', hp: 1 },
                       { uid: 'php3', sid: 'water', level: 2, exp: 0, rarity: 'common',
                         shiny: false, iv: {hp:0,atk:0,def:0,spd:0}, nature: 'balanced', hp: 0 }];
-      P.state.stops = {};
-      P.state.catchBonus = false;
-      const keys = [...P.poiData.keys()].filter(k => P.poiData.get(k).kind === 'stop');
-      const k = keys[0];
-      if (!k) return { skip: 'no stop' };
-      const ok = P.claimStop(k);
-      return { ok: ok, hps: P.state.pets.map(p => p.hp),
+      P.state.potions = 1;
+      P.saveState();
+      const r = P.usePotion('php3');
+      const saved = JSON.parse(localStorage.getItem(P.CONFIG.STORAGE_KEY) || '{}');
+      return { r: r, hps: P.state.pets.map(p => p.hp),
                maxs: P.state.pets.map(p => P.statsFor(p).hp),
-               pop: P.popupHtml(k) };
+               potions: P.state.potions, savedPotions: saved.potions,
+               savedHp: saved.pets.find(p => p.uid === 'php3').hp };
     }""")
-    check('P1-6 补给站领取后全体宠物 HP 回满（+ popup 文案含全队 HP 回满）',
-          hp4 and not hp4.get('skip') and hp4['ok'] is True
-          and hp4['hps'] == hp4['maxs'] and '全队 HP 回满' in hp4['pop'], hp4)
+    check('P1-6 体力药水：只回目标宠 ceil(maxHp*50%)、HP=0 救回、扣 1 瓶并持久化',
+          hp4['r']['ok'] and hp4['hps'][0] == 1 and hp4['hps'][1] > 0
+          and hp4['hps'][1] == min(hp4['maxs'][1], -(-hp4['maxs'][1] // 2))
+          and hp4['potions'] == 0 and hp4['savedPotions'] == 0 and hp4['savedHp'] == hp4['hps'][1], hp4)
 
     hp5 = page.evaluate("""() => {
       const P = window.__mapPoc;
@@ -2241,10 +2207,13 @@ with sync_playwright() as pw:
     mig = page.evaluate("""() => {
       const P = window.__mapPoc;
       const p = P.state.pets[0];
-      return { hp: p.hp, max: P.statsFor(p).hp, ivOk: !!p.iv, nat: p.nature, rar: p.rarity };
+      return { hp: p.hp, max: P.statsFor(p).hp, ivOk: !!p.iv, nat: p.nature, rar: p.rarity,
+               potions: P.state.potions, coins: P.state.coins,
+               legacyKeys: ['stops', 'catchBonus'].filter(k => k in P.state) };
     }""")
-    check('P1-6 旧存档迁移：缺 hp 的老宠补满血 + iv/nature 默认',
-          mig['hp'] == mig['max'] and mig['ivOk'] is True and mig['nat'] == 'balanced', mig)
+    check('P1-6 旧存档迁移：缺 hp 的老宠补满血 + iv/nature 默认 + 补给站字段被忽略（potions→1 / coins→0）',
+          mig['hp'] == mig['max'] and mig['ivOk'] is True and mig['nat'] == 'balanced'
+          and mig['potions'] == 1 and mig['coins'] == 0 and mig['legacyKeys'] == [], mig)
 
     # --- P1-7 时间 + 地形权重 ---
     wts = page.evaluate("""() => {

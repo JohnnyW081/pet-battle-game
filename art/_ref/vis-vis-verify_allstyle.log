@@ -1,0 +1,16 @@
+[PASS] 五城统一 SNES：北京 视口瓦片全 __snes  -> {'tiles': 12, 'snes': 12, 'vec': 12}
+[PASS] 五城统一 SNES：上海 视口瓦片全 __snes  -> {'tiles': 8, 'snes': 8, 'vec': 8}
+[PASS] 五城统一 SNES：广州 视口瓦片全 __snes  -> {'tiles': 12, 'snes': 12, 'vec': 12}
+[PASS] 五城统一 SNES：深圳 视口瓦片全 __snes  -> {'tiles': 8, 'snes': 8, 'vec': 8}
+[PASS] 五城统一 SNES：合肥 视口瓦片全 __snes  -> {'tiles': 12, 'snes': 12, 'vec': 12}
+[PASS] 真实几何结合：合肥 z17 瓦片有真实建筑块 building > 0  -> {'water': 0, 'green': 9552, 'block': 5567, 'building': 390, 'roads': 875, 'props': 4, 'wallBlocks': 0, 'blocks': 16384, 'lod': 0}
+[PASS] 真实几何结合：合肥 z17 瓦片有真实路网 roads > 0  -> {'water': 0, 'green': 9552, 'block': 5567, 'building': 390, 'roads': 875, 'props': 4, 'wallBlocks': 0, 'blocks': 16384, 'lod': 0}
+[PASS] 真实地名/道路名标注层 canvas.map-labels 存在且有像素  -> {'nz': 11796, 'w': 390, 'h': 844, 'z': '450'}
+[PASS] 全国地图面板：按钮可开、34 省边界有像素、5 城标记齐全  -> {'provs': 34, 'marks': ['北京', '上海', '广州', '深圳', '合肥'], 'nz': 108900}
+[PASS] 全国地图面板：回全局/关闭可用  -> True
+[PASS] 野生宠随机散点：重刷后位置不同（不再绑定固定格子）  -> {'n1': 8, 'n2': 9, 'd1': [120, 176, 184, 178, 49, 159, 98, 110], 'd2': [109, 176, 163, 154, 150, 164, 22, 135, 160], 'same': False, 'snapped': True}
+[PASS] 野生宠随机散点：数量 6~10 只且全部 ≤200m  -> {'n1': 8, 'n2': 9, 'max': 184}
+[PASS] console error 0  -> []
+[PASS] pageError 0  -> []
+
+14 项：通过 14 / 失败 0

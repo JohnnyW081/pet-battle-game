@@ -1,0 +1,51 @@
+HEAD index.html: 562696 bytes / 4914 lines
+WORK index.html: 569126 bytes / 5034 lines
+
+=== CONFIG (39 keys in HEAD, 40 in WORK) ===
+REMOVED  GYM_GRID_DEG                 0.02
+REMOVED  STOP_CATCH_BONUS             0.15
+REMOVED  BALLS_INIT                   { normal: 8, great: 2 }
+REMOVED  STOP_BALL_REWARD             2
+ADDED    COIN_RARITY_MULT             { common: 1, rare: 1.5, epic: 2, legend: 3 }
+ADDED    GYM_COIN_BASE                30
+ADDED    POTION_DROP_CHANCE           0.35
+ADDED    REGEN_DISTANCE_M             100
+ADDED    SHAKE_MS                     500
+
+=== CORE FUNCTIONS ===
+SAME   haversine        (315 chars)
+SAME   typeMult         (208 chars)
+SAME   calcDamage       (209 chars)
+SAME   moveDamage       (833 chars)
+DIFF   catchChanceFor   (463 -> 407 chars)
+SAME   curCatchChance   (240 chars)
+SAME   tryCatch         (486 chars)
+SAME   statsFor         (826 chars)
+ADDED  petHp            (106 chars)
+SKIP  gainExp          (not found in either)
+SKIP  rollWildPet      (not found in either)
+SAME   spawnWildPet     (2328 chars)
+SKIP  spawnPetsNear    (not found in either)
+SKIP  refreshSpawns    (not found in either)
+SAME   onPosition       (94 chars)
+SKIP  startGeo         (not found in either)
+DIFF   openEncounter    (1685 -> 1690 chars)
+DIFF   openBattle       (263 -> 268 chars)
+SKIP  endBattle        (not found in either)
+
+=== PHASE / GPS / SPAWN TOUCHPOINTS ===
+watchPosition            HEAD=1    WORK=1    
+getCurrentPosition       HEAD=0    WORK=0    
+\.phase\s*=              HEAD=17   WORK=17   
+SPAWN_                   HEAD=13   WORK=13   
+RARITY\[                 HEAD=10   WORK=11   <-- count differs
+
+=== VERDICT ===
+changed core items: 7
+  - CONFIG.GYM_GRID_DEG removed
+  - CONFIG.STOP_CATCH_BONUS removed
+  - CONFIG.BALLS_INIT removed
+  - CONFIG.STOP_BALL_REWARD removed
+  - function catchChanceFor changed
+  - function openEncounter changed
+  - function openBattle changed

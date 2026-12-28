@@ -1,0 +1,8 @@
+-> D:\Agent\pet-battle-game\art\frames.json
+metal  idle=4 attack=4 hit=1 合计=9
+wood   idle=4 attack=4 hit=1 合计=9
+water  idle=4 attack=4 hit=1 合计=9
+fire   idle=4 attack=4 hit=1 合计=9
+earth  idle=4 attack=4 hit=1 合计=9
+总帧数: 45
+[html] -> D:\Agent\pet-battle-game\art\preview-frames.html

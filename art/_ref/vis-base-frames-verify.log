@@ -1,0 +1,163 @@
+校验文件: D:\Agent\pet-battle-game\art\frames.json
+[OK] JSON 解析成功
+[OK] 顶层含 5 个 id: metal, wood, water, fire, earth
+[OK] metal: anchor=[16, 30]
+[OK] metal: 帧数 idle=4 attack=4 hit=1
+[OK] metal: palette 与规范 5 色一致
+[FAIL] metal.idle_0: 像素数 471 != 基础帧 534（疑似越界裁切）
+[note] metal.idle_0: 宽度 21 与基础帧 26 不同
+[FAIL] metal.idle_1: 像素数 471 != 基础帧 534（疑似越界裁切）
+[note] metal.idle_1: 宽度 21 与基础帧 26 不同
+[FAIL] metal.idle_2: 像素数 471 != 基础帧 534（疑似越界裁切）
+[note] metal.idle_2: 宽度 21 与基础帧 26 不同
+[FAIL] metal.idle_3: 像素数 471 != 基础帧 534（疑似越界裁切）
+[note] metal.idle_3: 宽度 21 与基础帧 26 不同
+[FAIL] metal.attack_0: 像素数 471 != 基础帧 534（疑似越界裁切）
+[note] metal.attack_0: 宽度 21 与基础帧 26 不同
+[FAIL] metal.attack_1: 像素数 471 != 基础帧 534（疑似越界裁切）
+[note] metal.attack_1: 宽度 21 与基础帧 26 不同
+[FAIL] metal.attack_2: 像素数 471 != 基础帧 534（疑似越界裁切）
+[note] metal.attack_2: 宽度 21 与基础帧 26 不同
+[FAIL] metal.attack_3: 像素数 471 != 基础帧 534（疑似越界裁切）
+[note] metal.attack_3: 宽度 21 与基础帧 26 不同
+[FAIL] metal.hit_0: 像素数 471 != 基础帧 534（疑似越界裁切）
+[note] metal.hit_0: 宽度 21 与基础帧 26 不同
+[OK] metal: 9 帧网格/基线/调色盘检查完成
+[OK] wood: anchor=[16, 30]
+[OK] wood: 帧数 idle=4 attack=4 hit=1
+[OK] wood: palette 与规范 5 色一致
+[FAIL] wood.idle_0: 像素数 505 != 基础帧 471（疑似越界裁切）
+[note] wood.idle_0: 宽度 25 与基础帧 24 不同
+[FAIL] wood.idle_1: 像素数 505 != 基础帧 471（疑似越界裁切）
+[note] wood.idle_1: 宽度 25 与基础帧 24 不同
+[FAIL] wood.idle_2: 像素数 505 != 基础帧 471（疑似越界裁切）
+[note] wood.idle_2: 宽度 25 与基础帧 24 不同
+[FAIL] wood.idle_3: 像素数 505 != 基础帧 471（疑似越界裁切）
+[note] wood.idle_3: 宽度 25 与基础帧 24 不同
+[FAIL] wood.attack_0: 像素数 505 != 基础帧 471（疑似越界裁切）
+[note] wood.attack_0: 宽度 25 与基础帧 24 不同
+[FAIL] wood.attack_1: 像素数 505 != 基础帧 471（疑似越界裁切）
+[note] wood.attack_1: 宽度 25 与基础帧 24 不同
+[FAIL] wood.attack_2: 像素数 505 != 基础帧 471（疑似越界裁切）
+[note] wood.attack_2: 宽度 25 与基础帧 24 不同
+[FAIL] wood.attack_3: 像素数 505 != 基础帧 471（疑似越界裁切）
+[note] wood.attack_3: 宽度 25 与基础帧 24 不同
+[FAIL] wood.hit_0: 像素数 505 != 基础帧 471（疑似越界裁切）
+[note] wood.hit_0: 宽度 25 与基础帧 24 不同
+[OK] wood: 9 帧网格/基线/调色盘检查完成
+[OK] water: anchor=[16, 30]
+[OK] water: 帧数 idle=4 attack=4 hit=1
+[OK] water: palette 与规范 5 色一致
+[FAIL] water.idle_0: 像素数 437 != 基础帧 375（疑似越界裁切）
+[note] water.idle_0: 宽度 25 与基础帧 24 不同
+[FAIL] water.idle_1: 像素数 437 != 基础帧 375（疑似越界裁切）
+[note] water.idle_1: 宽度 25 与基础帧 24 不同
+[FAIL] water.idle_2: 像素数 437 != 基础帧 375（疑似越界裁切）
+[note] water.idle_2: 宽度 25 与基础帧 24 不同
+[FAIL] water.idle_3: 像素数 437 != 基础帧 375（疑似越界裁切）
+[note] water.idle_3: 宽度 25 与基础帧 24 不同
+[FAIL] water.attack_0: 像素数 437 != 基础帧 375（疑似越界裁切）
+[note] water.attack_0: 宽度 25 与基础帧 24 不同
+[FAIL] water.attack_1: 像素数 437 != 基础帧 375（疑似越界裁切）
+[note] water.attack_1: 宽度 25 与基础帧 24 不同
+[FAIL] water.attack_2: 像素数 437 != 基础帧 375（疑似越界裁切）
+[note] water.attack_2: 宽度 25 与基础帧 24 不同
+[FAIL] water.attack_3: 像素数 437 != 基础帧 375（疑似越界裁切）
+[note] water.attack_3: 宽度 25 与基础帧 24 不同
+[FAIL] water.hit_0: 像素数 437 != 基础帧 375（疑似越界裁切）
+[note] water.hit_0: 宽度 25 与基础帧 24 不同
+[OK] water: 9 帧网格/基线/调色盘检查完成
+[OK] fire: anchor=[16, 30]
+[OK] fire: 帧数 idle=4 attack=4 hit=1
+[OK] fire: palette 与规范 5 色一致
+[FAIL] fire.idle_0: 像素数 495 != 基础帧 420（疑似越界裁切）
+[note] fire.idle_0: 宽度 24 与基础帧 20 不同
+[FAIL] fire.idle_1: 像素数 495 != 基础帧 420（疑似越界裁切）
+[note] fire.idle_1: 宽度 24 与基础帧 20 不同
+[FAIL] fire.idle_2: 像素数 495 != 基础帧 420（疑似越界裁切）
+[note] fire.idle_2: 宽度 24 与基础帧 20 不同
+[FAIL] fire.idle_3: 像素数 495 != 基础帧 420（疑似越界裁切）
+[note] fire.idle_3: 宽度 24 与基础帧 20 不同
+[FAIL] fire.attack_0: 像素数 495 != 基础帧 420（疑似越界裁切）
+[note] fire.attack_0: 宽度 24 与基础帧 20 不同
+[FAIL] fire.attack_1: 像素数 495 != 基础帧 420（疑似越界裁切）
+[note] fire.attack_1: 宽度 24 与基础帧 20 不同
+[FAIL] fire.attack_2: 像素数 495 != 基础帧 420（疑似越界裁切）
+[note] fire.attack_2: 宽度 24 与基础帧 20 不同
+[FAIL] fire.attack_3: 像素数 495 != 基础帧 420（疑似越界裁切）
+[note] fire.attack_3: 宽度 24 与基础帧 20 不同
+[FAIL] fire.hit_0: 像素数 495 != 基础帧 420（疑似越界裁切）
+[note] fire.hit_0: 宽度 24 与基础帧 20 不同
+[OK] fire: 9 帧网格/基线/调色盘检查完成
+[OK] earth: anchor=[16, 30]
+[OK] earth: 帧数 idle=4 attack=4 hit=1
+[OK] earth: palette 与规范 5 色一致
+[FAIL] earth.idle_0: 像素数 379 != 基础帧 555（疑似越界裁切）
+[note] earth.idle_0: 宽度 29 与基础帧 28 不同
+[FAIL] earth.idle_1: 像素数 379 != 基础帧 555（疑似越界裁切）
+[note] earth.idle_1: 宽度 29 与基础帧 28 不同
+[FAIL] earth.idle_2: 像素数 379 != 基础帧 555（疑似越界裁切）
+[note] earth.idle_2: 宽度 29 与基础帧 28 不同
+[FAIL] earth.idle_3: 像素数 379 != 基础帧 555（疑似越界裁切）
+[note] earth.idle_3: 宽度 29 与基础帧 28 不同
+[FAIL] earth.attack_0: 像素数 379 != 基础帧 555（疑似越界裁切）
+[note] earth.attack_0: 宽度 29 与基础帧 28 不同
+[FAIL] earth.attack_1: 像素数 379 != 基础帧 555（疑似越界裁切）
+[note] earth.attack_1: 宽度 29 与基础帧 28 不同
+[FAIL] earth.attack_2: 像素数 379 != 基础帧 555（疑似越界裁切）
+[note] earth.attack_2: 宽度 29 与基础帧 28 不同
+[FAIL] earth.attack_3: 像素数 379 != 基础帧 555（疑似越界裁切）
+[note] earth.attack_3: 宽度 29 与基础帧 28 不同
+[FAIL] earth.hit_0: 像素数 379 != 基础帧 555（疑似越界裁切）
+[note] earth.hit_0: 宽度 29 与基础帧 28 不同
+[OK] earth: 9 帧网格/基线/调色盘检查完成
+[FAIL] 不可复现: build_frames.py 重算结果与 frames.json 不一致
+[OK] preview-frames.html 存在且内联 frames 数据 + image-rendering: pixelated
+----------------------------------------------------
+结果: 失败 46 项
+  - metal.idle_0: 像素数 471 != 基础帧 534（疑似越界裁切）
+  - metal.idle_1: 像素数 471 != 基础帧 534（疑似越界裁切）
+  - metal.idle_2: 像素数 471 != 基础帧 534（疑似越界裁切）
+  - metal.idle_3: 像素数 471 != 基础帧 534（疑似越界裁切）
+  - metal.attack_0: 像素数 471 != 基础帧 534（疑似越界裁切）
+  - metal.attack_1: 像素数 471 != 基础帧 534（疑似越界裁切）
+  - metal.attack_2: 像素数 471 != 基础帧 534（疑似越界裁切）
+  - metal.attack_3: 像素数 471 != 基础帧 534（疑似越界裁切）
+  - metal.hit_0: 像素数 471 != 基础帧 534（疑似越界裁切）
+  - wood.idle_0: 像素数 505 != 基础帧 471（疑似越界裁切）
+  - wood.idle_1: 像素数 505 != 基础帧 471（疑似越界裁切）
+  - wood.idle_2: 像素数 505 != 基础帧 471（疑似越界裁切）
+  - wood.idle_3: 像素数 505 != 基础帧 471（疑似越界裁切）
+  - wood.attack_0: 像素数 505 != 基础帧 471（疑似越界裁切）
+  - wood.attack_1: 像素数 505 != 基础帧 471（疑似越界裁切）
+  - wood.attack_2: 像素数 505 != 基础帧 471（疑似越界裁切）
+  - wood.attack_3: 像素数 505 != 基础帧 471（疑似越界裁切）
+  - wood.hit_0: 像素数 505 != 基础帧 471（疑似越界裁切）
+  - water.idle_0: 像素数 437 != 基础帧 375（疑似越界裁切）
+  - water.idle_1: 像素数 437 != 基础帧 375（疑似越界裁切）
+  - water.idle_2: 像素数 437 != 基础帧 375（疑似越界裁切）
+  - water.idle_3: 像素数 437 != 基础帧 375（疑似越界裁切）
+  - water.attack_0: 像素数 437 != 基础帧 375（疑似越界裁切）
+  - water.attack_1: 像素数 437 != 基础帧 375（疑似越界裁切）
+  - water.attack_2: 像素数 437 != 基础帧 375（疑似越界裁切）
+  - water.attack_3: 像素数 437 != 基础帧 375（疑似越界裁切）
+  - water.hit_0: 像素数 437 != 基础帧 375（疑似越界裁切）
+  - fire.idle_0: 像素数 495 != 基础帧 420（疑似越界裁切）
+  - fire.idle_1: 像素数 495 != 基础帧 420（疑似越界裁切）
+  - fire.idle_2: 像素数 495 != 基础帧 420（疑似越界裁切）
+  - fire.idle_3: 像素数 495 != 基础帧 420（疑似越界裁切）
+  - fire.attack_0: 像素数 495 != 基础帧 420（疑似越界裁切）
+  - fire.attack_1: 像素数 495 != 基础帧 420（疑似越界裁切）
+  - fire.attack_2: 像素数 495 != 基础帧 420（疑似越界裁切）
+  - fire.attack_3: 像素数 495 != 基础帧 420（疑似越界裁切）
+  - fire.hit_0: 像素数 495 != 基础帧 420（疑似越界裁切）
+  - earth.idle_0: 像素数 379 != 基础帧 555（疑似越界裁切）
+  - earth.idle_1: 像素数 379 != 基础帧 555（疑似越界裁切）
+  - earth.idle_2: 像素数 379 != 基础帧 555（疑似越界裁切）
+  - earth.idle_3: 像素数 379 != 基础帧 555（疑似越界裁切）
+  - earth.attack_0: 像素数 379 != 基础帧 555（疑似越界裁切）
+  - earth.attack_1: 像素数 379 != 基础帧 555（疑似越界裁切）
+  - earth.attack_2: 像素数 379 != 基础帧 555（疑似越界裁切）
+  - earth.attack_3: 像素数 379 != 基础帧 555（疑似越界裁切）
+  - earth.hit_0: 像素数 379 != 基础帧 555（疑似越界裁切）
+  - 不可复现: build_frames.py 重算结果与 frames.json 不一致

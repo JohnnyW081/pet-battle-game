@@ -12,7 +12,11 @@
   7. 每只精灵主体四周留边 ≥ 1px（32x32 内不贴边）
   8. 锚点：底部居中 (16, 30) —— bbox 底边 30±1、水平中心 |cx-16| ≤ 1；
      若带 anchor 字段则必须等于 [16,30]（或 {x:16,y:30}）
-附加提示（不判失败）：palette 里有颜色未被使用、主体色与其它精灵重复。
+  9. （VIS-ART 加严）描边干净：不存在 2×2 纯描边块（没有 2px 粗/糊描边）
+ 10. （VIS-ART 加严）描边对比度：描边色亮度必须明显低于主体色（≥30）
+ 11. （VIS-ART 加严）五只眼睛视平线一致（眼白 '4' 的最高行相同）
+ 12. （VIS-ART 加严）5 色必须全部被使用（未使用即失败，不再只是提示）
+附加提示（不判失败）：主体色与其它精灵重复。
 """
 import json
 import os
@@ -83,6 +87,7 @@ def main():
         bad('id 不符合要求（应为 %s，实际 %s）' % (IDS, ids))
 
     main_colors = {}
+    eye_tops = {}
     for i, sp in enumerate(data):
         tag = sp.get('id') or ('#%d' % i)
         if not isinstance(sp, dict):
@@ -142,7 +147,7 @@ def main():
                             counts[ch] += 1
             unused = [c for c, n in counts.items() if n == 0]
             if unused:
-                note('%s: palette 有未使用的颜色 %s' % (tag, unused))
+                bad('%s: palette 有未使用的颜色 %s' % (tag, unused))
             else:
                 ok('%s: 5 色全部被使用 (1:%d 2:%d 3:%d 4:%d 5:%d)' %
                    (tag, counts['1'], counts['2'], counts['3'], counts['4'], counts['5']))
@@ -191,6 +196,46 @@ def main():
                 bad('%s: anchor 字段 %r 与规范 %s 不一致' % (tag, anc, ANCHOR))
             else:
                 ok('%s: anchor 字段 = %r' % (tag, anc))
+
+        # --- VIS-ART 加严：描边干净 / 对比度 / 视平线
+        if all(isinstance(r, str) and len(r) == N for r in grid):
+            # 描边厚度检查：贴透明的描边像素必须同时紧贴主体（四邻域），
+            # 否则说明外轮廓是 2px 粗（旧版 8 邻域描边的典型毛病）
+            thick = []
+            for y in range(N):
+                for x in range(N):
+                    if grid[y][x] != '1':
+                        continue
+                    nb = [grid[y + dy][x + dx] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))
+                          if 0 <= x + dx < N and 0 <= y + dy < N]
+                    if '.' in nb and not any(c in '2345' for c in nb):
+                        thick.append((x, y))
+            if thick:
+                bad('%s: 描边厚度 >1px %s（外轮廓发糊）' % (tag, thick[:6]))
+            else:
+                ok('%s: 外轮廓描边干净 1px' % tag)
+            if isinstance(pal, dict) and '1' in pal and '2' in pal:
+                def lum(h):
+                    h = h.lstrip('#')
+                    r, g, b = (int(h[i:i + 2], 16) for i in (0, 2, 4))
+                    return 0.299 * r + 0.587 * g + 0.114 * b
+                l1, l2 = lum(pal['1']), lum(pal['2'])
+                if l1 < l2 - 30:
+                    ok('%s: 描边比主体暗（%.0f < %.0f）' % (tag, l1, l2))
+                else:
+                    bad('%s: 描边与主体对比不足（%.0f vs %.0f）' % (tag, l1, l2))
+            ey = [y for y, r in enumerate(grid) for ch in r if ch == '4']
+            if ey:
+                eye_tops[tag] = min(ey)
+
+    # --- 5 只眼睛视平线一致
+    if len(eye_tops) == 5:
+        if len(set(eye_tops.values())) == 1:
+            ok('5 只眼睛视平线一致: y=%d' % list(eye_tops.values())[0])
+        else:
+            bad('眼睛视平线不一致: %s' % eye_tops)
+    elif eye_tops:
+        note('部分精灵无眼白(4)，跳过视平线检查: %s' % eye_tops)
 
     # --- 5 只主色互不相同（色调区分）
     vals = [v for v in main_colors.values() if v]

@@ -1,0 +1,53 @@
+校验文件: D:\Agent\pet-battle-game\art\sprites.json
+[OK] JSON 解析成功
+[OK] 顶层为数组，共 5 个对象
+[OK] id 齐全且顺序正确: metal, wood, water, fire, earth
+[OK] metal: 网格 32 行 × 32 字符
+[OK] metal: 字符仅含 . 1 2 3 4 5
+[OK] metal: palette 5 色且均为合法 #RRGGBB
+[OK] metal: 5 色全部被使用 (1:130 2:313 3:45 4:16 5:30)
+[OK] metal: 四周留边 ≥1px, bbox=(3, 1, 28, 30)
+[OK] metal: 锚点对齐 底部居中 bottom=30 cx=15.5
+[OK] metal: anchor 字段 = [16, 30]
+[OK] metal: 外轮廓描边干净 1px
+[OK] metal: 描边比主体暗（40 < 161）
+[OK] wood: 网格 32 行 × 32 字符
+[OK] wood: 字符仅含 . 1 2 3 4 5
+[OK] wood: palette 5 色且均为合法 #RRGGBB
+[OK] wood: 5 色全部被使用 (1:120 2:280 3:47 4:16 5:8)
+[OK] wood: 四周留边 ≥1px, bbox=(4, 1, 27, 30)
+[OK] wood: 锚点对齐 底部居中 bottom=30 cx=15.5
+[OK] wood: anchor 字段 = [16, 30]
+[OK] wood: 外轮廓描边干净 1px
+[OK] wood: 描边比主体暗（60 < 167）
+[OK] water: 网格 32 行 × 32 字符
+[OK] water: 字符仅含 . 1 2 3 4 5
+[OK] water: palette 5 色且均为合法 #RRGGBB
+[OK] water: 5 色全部被使用 (1:93 2:127 3:45 4:8 5:102)
+[OK] water: 四周留边 ≥1px, bbox=(4, 2, 27, 30)
+[OK] water: 锚点对齐 底部居中 bottom=30 cx=15.5
+[OK] water: anchor 字段 = [16, 30]
+[OK] water: 外轮廓描边干净 1px
+[OK] water: 描边比主体暗（60 < 156）
+[OK] fire: 网格 32 行 × 32 字符
+[OK] fire: 字符仅含 . 1 2 3 4 5
+[OK] fire: palette 5 色且均为合法 #RRGGBB
+[OK] fire: 5 色全部被使用 (1:107 2:238 3:46 4:16 5:28)
+[OK] fire: 四周留边 ≥1px, bbox=(4, 1, 27, 30)
+[OK] fire: 锚点对齐 底部居中 bottom=30 cx=15.5
+[OK] fire: anchor 字段 = [16, 30]
+[OK] fire: 外轮廓描边干净 1px
+[OK] fire: 描边比主体暗（66 < 144）
+[OK] earth: 网格 32 行 × 32 字符
+[OK] earth: 字符仅含 . 1 2 3 4 5
+[OK] earth: palette 5 色且均为合法 #RRGGBB
+[OK] earth: 5 色全部被使用 (1:107 2:274 3:147 4:8 5:10)
+[OK] earth: 四周留边 ≥1px, bbox=(2, 5, 29, 30)
+[OK] earth: 锚点对齐 底部居中 bottom=30 cx=15.5
+[OK] earth: anchor 字段 = [16, 30]
+[OK] earth: 外轮廓描边干净 1px
+[OK] earth: 描边比主体暗（45 < 133）
+[OK] 5 只眼睛视平线一致: y=15
+[OK] 5 只主体色互不相同: metal=#94a3b8, wood=#4ade80, water=#38bdf8, fire=#f97316, earth=#b07d3f
+----------------------------------------------------
+结果: 全部校验通过（5/5 只精灵）

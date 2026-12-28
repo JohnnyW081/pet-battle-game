@@ -1,0 +1,72 @@
+A = HEAD  (562696 chars / 4914 lines)
+B = WORK  (580495 chars / 5196 lines)
+
+=== CONFIG (97 keys in HEAD, 105 in WORK) ===
+CHANGED  POI_PALETTES                
+    HEAD: { stop: { '1': '#0b3d63', '2': '#2b7fa8', '3': '#67e8f9', '4': '#e0f7ff', '5': '#ffffff', '#': '#000000' }, gym: { '1': '#2a1030', '2': '#a855f7', '3': '#f0abfc', '4': '#fff7ff', '5': '#fbbf24', '#': 
+    WORK: { gym: { '1': '#2a1030', '2': '#a855f7', '3': '#f0abfc', '4': '#fff7ff', '5': '#fbbf24', '#': '#000000' } }
+CHANGED  FOG_VEIL_ALPHA              
+    HEAD: 0.5
+    WORK: 0.75
+REMOVED  STOP_GRID_DEG                0.005
+REMOVED  STOP_CHANCE                  0.3
+REMOVED  STOP_COOLDOWN_MS             5 * 60 * 1000
+REMOVED  STOP_CATCH_BONUS             0.15
+REMOVED  BALLS_INIT                   { normal: 8, great: 2 }
+REMOVED  STOP_BALL_REWARD             2
+ADDED    COIN_BASE                    8
+ADDED    COIN_PER_LEVEL               2
+ADDED    COIN_RARITY_MULT             { common: 1, rare: 1.5, epic: 2, legend: 3 }
+ADDED    GYM_COIN_BASE                30
+ADDED    GYM_COIN_PER_LEVEL           2
+ADDED    POTION_DROP_CHANCE           0.35
+ADDED    POTION_PITY                  3
+ADDED    POTION_HEAL_PCT              0.5
+ADDED    INITIAL_POTIONS              2
+ADDED    INITIAL_BALLS                { normal: 5, great: 1 }
+ADDED    SHOP                         { potion: { name: '体力药水', price: 20, kind: 'potion' }, normal: { name: '精灵球', price: 15, kind: 'normal' }, great: { name: '高级球', price: 45, kind: 'great' } }
+ADDED    REGEN_DISTANCE_M             100
+ADDED    REGEN_INTERVAL_MS            90000
+ADDED    REGEN_HP_PER_TICK            1
+
+=== CORE FUNCTIONS ===
+SAME   haversine        (315 chars)
+SAME   typeMult         (208 chars)
+SAME   calcDamage       (209 chars)
+SAME   moveDamage       (833 chars)
+DIFF   catchChanceFor   (463 -> 407 chars)
+SAME   curCatchChance   (240 chars)
+SAME   tryCatch         (486 chars)
+SAME   statsFor         (826 chars)
+ADDED  petHp            (106 chars)
+SKIP  gainExp          (not found in either)
+SKIP  rollWildPet      (not found in either)
+SAME   spawnWildPet     (2328 chars)
+SKIP  spawnPetsNear    (not found in either)
+SKIP  refreshSpawns    (not found in either)
+SAME   onPosition       (94 chars)
+SKIP  startGeo         (not found in either)
+DIFF   openEncounter    (1685 -> 1690 chars)
+DIFF   openBattle       (263 -> 268 chars)
+SKIP  endBattle        (not found in either)
+
+=== PHASE / GPS / SPAWN TOUCHPOINTS ===
+watchPosition            HEAD=1    WORK=1    
+getCurrentPosition       HEAD=0    WORK=0    
+\.phase\s*=              HEAD=17   WORK=18   <-- count differs
+SPAWN_                   HEAD=13   WORK=13   
+RARITY\[                 HEAD=10   WORK=11   <-- count differs
+
+=== VERDICT ===
+changed core items: 11
+  - CONFIG.POI_PALETTES changed
+  - CONFIG.FOG_VEIL_ALPHA changed
+  - CONFIG.STOP_GRID_DEG removed
+  - CONFIG.STOP_CHANCE removed
+  - CONFIG.STOP_COOLDOWN_MS removed
+  - CONFIG.STOP_CATCH_BONUS removed
+  - CONFIG.BALLS_INIT removed
+  - CONFIG.STOP_BALL_REWARD removed
+  - function catchChanceFor changed
+  - function openEncounter changed
+  - function openBattle changed

@@ -1,0 +1,543 @@
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>像素宠物 LBS · 视觉翻修指导文档</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --panel: #131b2f;
+    --panel2: #0f1628;
+    --text: #eaf1ff;
+    --muted: #9fb4d4;
+    --dim: #6b7fa8;
+    --line: #1a2542;
+    --accent: #fbbf24;
+    --accent2: #67e8f9;
+    --code-bg: #05070f;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 15px;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 28px 18px 80px; }
+  header {
+    border: 1px solid var(--line);
+    background: linear-gradient(180deg, #161d33, #0f1628);
+    padding: 22px 20px;
+    margin-bottom: 22px;
+  }
+  header h1 {
+    margin: 0 0 8px;
+    font-size: 1.55rem;
+    letter-spacing: .5px;
+    color: var(--accent);
+  }
+  header .meta { color: var(--muted); font-size: .92rem; }
+  header .meta a { color: var(--accent2); text-decoration: none; }
+  header .meta a:hover { text-decoration: underline; }
+  nav {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    padding: 14px 16px;
+    margin-bottom: 24px;
+  }
+  nav strong { color: var(--accent); }
+  nav ol { margin: 8px 0 0; padding-left: 1.2rem; }
+  nav a { color: var(--accent2); text-decoration: none; }
+  nav a:hover { text-decoration: underline; }
+  section {
+    background: var(--panel2);
+    border: 1px solid var(--line);
+    padding: 18px 16px 16px;
+    margin-bottom: 18px;
+  }
+  h2 {
+    margin: 0 0 12px;
+    font-size: 1.2rem;
+    color: var(--accent);
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 8px;
+  }
+  h3 { margin: 18px 0 8px; font-size: 1.05rem; color: #fde68a; }
+  h4 { margin: 14px 0 6px; font-size: .98rem; color: #cbd5e1; }
+  .muted { color: var(--muted); }
+  ul, ol { padding-left: 1.25rem; }
+  li { margin: 4px 0; }
+  a { color: var(--accent2); }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .9em;
+    background: var(--code-bg);
+    border: 1px solid #1a2542;
+    padding: 1px 5px;
+  }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--line);
+    padding: 12px 14px;
+    overflow-x: auto;
+    line-height: 1.55;
+    font-size: 12.5px;
+    color: #dbe7ff;
+  }
+  pre code { background: none; border: none; padding: 0; font-size: inherit; }
+  .box {
+    border: 1px solid var(--line);
+    background: #0b1324;
+    padding: 12px 14px;
+    margin: 10px 0;
+  }
+  .box.tip { border-color: #245b3a; background: #0c1a14; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0 14px;
+    font-size: 14px;
+  }
+  th, td {
+    border: 1px solid var(--line);
+    padding: 8px 10px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: #161d33; color: #fde68a; }
+  tr:nth-child(even) td { background: rgba(255,255,255,.02); }
+  .checklist li { list-style: none; margin-left: -0.4rem; }
+  .checklist li::before { content: "☐ "; color: var(--accent); }
+  .copy-hint { font-size: 12px; color: var(--dim); margin: 6px 0 8px; }
+  .toc-note { color: var(--muted); font-size: 13px; margin-top: 6px; }
+  footer {
+    margin-top: 28px;
+    color: var(--dim);
+    font-size: 12px;
+    text-align: center;
+  }
+  .btn-top {
+    position: fixed;
+    right: 14px;
+    bottom: 14px;
+    background: #1f2b4d;
+    color: #fde68a;
+    border: 1px solid #05070f;
+    padding: 8px 12px;
+    text-decoration: none;
+    font-size: 13px;
+  }
+  @media (max-width: 640px) {
+    header h1 { font-size: 1.25rem; }
+    pre { font-size: 11.5px; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>像素宠物 LBS · 视觉翻修指导文档</h1>
+      <div class="meta">
+        项目：JohnnyW081/pet-battle-game<br>
+        线上：<a href="https://johnnyw081.github.io/pet-battle-game/" target="_blank" rel="noopener">https://johnnyw081.github.io/pet-battle-game/</a><br>
+        仓库：<a href="https://github.com/JohnnyW081/pet-battle-game" target="_blank" rel="noopener">https://github.com/JohnnyW081/pet-battle-game</a><br>
+        用途：一次性丢给智能体执行，并作为验收标准<br>
+        风格锁定：16-bit / SNES 感像素风<br>
+        更新日期：2026-12-28
+      </div>
+    </header>
+
+    <nav id="top">
+      <strong>目录</strong>
+      <ol>
+        <li><a href="#s1">怎么用这份文档</a></li>
+        <li><a href="#s2">直接贴给智能体的完整指令</a></li>
+        <li><a href="#s3">三大问题定义与达标线</a></li>
+        <li><a href="#s4">改造顺序</a></li>
+        <li><a href="#s5">智能体工作协议</a></li>
+        <li><a href="#s6">验收清单</a></li>
+        <li><a href="#s7">不合格时的打回话术</a></li>
+        <li><a href="#s8">分模块短指令（可选）</a></li>
+        <li><a href="#s9">完成定义</a></li>
+      </ol>
+      <p class="toc-note">使用建议：先复制第 2 节整段指令给智能体，再用第 6 节清单验收。</p>
+    </nav>
+
+    <section id="s1">
+      <h2>1. 怎么用这份文档</h2>
+      <h3>推荐流程</h3>
+      <ol>
+        <li>复制本文 <strong>第 2 节整段指令</strong>，直接发给编码/美术智能体。</li>
+        <li>智能体按顺序改：<strong>精灵 → 战斗面板 → 地图</strong>。</li>
+        <li>你用 <strong>第 6 节验收清单</strong> 逐条点收。</li>
+        <li>某一块不通过，只用 <strong>第 7 节对应打回句</strong>，不要整包重做。</li>
+        <li>若想分三次控制质量，改用 <strong>第 8 节分模块短指令</strong>。</li>
+      </ol>
+      <h3>明确不做</h3>
+      <ul>
+        <li>不改捕捉率、伤害、克制、刷宠半径、冷却等数值</li>
+        <li>不改定位与战斗状态机核心逻辑</li>
+        <li>不引入 React / Vue 等新框架</li>
+        <li>不把画风改成写实、厚涂、3D、赛博霓虹、现代扁平、毛玻璃、大圆角</li>
+      </ul>
+    </section>
+
+    <section id="s2">
+      <h2>2. 直接贴给智能体的完整指令</h2>
+      <p class="copy-hint">从下面代码块第一行复制到最后一行，整段粘贴给智能体。</p>
+<pre><code>【强制任务｜视觉翻修，不许糊弄】
+
+你现在负责美化项目 JohnnyW081/pet-battle-game（线上 https://johnnyw081.github.io/pet-battle-game/ ）。
+用户判定当前画面有三大硬伤：
+1）精灵丑
+2）地图脏
+3）战斗面板土
+
+这不是“轻微 polish”，是必须把观感拉到“可展示、可分享”的水平。
+风格锁定：16-bit / SNES 感像素风。禁止做成现代扁平、毛玻璃、大圆角、拟物炫光、3D、抗锯齿糊边。
+
+====================
+硬约束（违反即失败）
+====================
+- 主交付仍以单文件 index.html 为主；可同步更新 art/ 下资源与文档，但不要引入 React/Vue/新框架。
+- 不改玩法数值：捕捉率、伤害公式、克制表、刷宠距离、冷却、CONFIG 数值逻辑一律不动。
+- 不改定位/刷宠/战斗状态机核心逻辑；只允许改“显示层、资源、CSS、轻量动画反馈”。
+- 精灵必须 32×32（显示可用 64 整数倍）、透明底、最近邻、image-rendering:pixelated。
+- 保持手机竖屏可用；不要破坏 Leaflet 交互、全国地图、定位按钮、底部抽屉。
+- 先改再解释：允许先给极短计划（≤10行），然后立刻动手改；不要长篇空谈。
+- 严格参考仓库已有 DESIGN.md、ART-RESEARCH.md 的像素规范与五行设定。
+
+====================
+目标 A：精灵不再丑（最高优先级）
+====================
+问题定义：
+- 剪影弱、五官糊、颜色脏、站姿不齐、属性辨识度低、放大后像噪点。
+
+必须达到：
+1. 五行 5 只（金/木/水/火/土）风格统一：同一套描边规则、同一视平线、脚底对齐、眼睛高度接近。
+2. 每只必须“3 米外认得出属性”：
+   - 金：金属棱角、硬边高光、冷金/钢色
+   - 木：叶/藤元素、翠绿主色
+   - 水：圆润流体感、青蓝主色
+   - 火：火焰剪影、橙红主色
+   - 土：石壳/厚重、黄褐主色
+3. 技术规范：
+   - 32×32 网格
+   - 干净 1px 深色外轮廓（禁止灰糊描边）
+   - 有限色盘：每只 5~7 色（含描边/眼睛）
+   - 无抗锯齿、无半透明脏边、无文字水印
+   - 透明背景
+4. 若已有多帧（idle/attack/hit）：
+   - 先保证 idle 主帧极好看且统一
+   - 再修 attack/hit，动作可读，不要抽搐糊帧
+5. 替换路径写清楚：改了 index.html 内联 sprite 还是 art/sprites.json / frames；保证地图 marker、图鉴、我的宠物、战斗四套显示一致。
+
+验收标准（精灵）：
+- 32px 和 64px 都清晰
+- 5 只并排时风格像同一套游戏
+- 去掉名字只看图，也能猜出五行属性
+
+====================
+目标 B：地图不再脏
+====================
+问题定义：
+- 对比混乱、信息糊成一团、迷雾脏、捕捉圈弱、标记廉价、整体像“半成品调试图”。
+
+必须达到：
+1. 层次清晰：底图 &lt; 地形色 &lt; 道路/建筑 &lt; 迷雾 &lt; 捕捉圈 &lt; 宠物/POI 标记 &lt; HUD。
+2. 200m 捕捉圈：远看就能发现，但不刺眼；脉冲存在但克制。
+3. 迷雾：未探索足够暗，已探索干净可读；边缘允许像素阶梯，禁止大面积脏噪声。
+4. 宠物 marker / 道馆 / 补给站：图标要“可点击、可识别”，不要小黑点。
+5. 低缩放（全国视角）与高缩放风格连续，不要一个精致一个垃圾。
+6. 保持像素暖色 SNES 方向与现有 attribution；不要换成写实地图皮肤。
+
+验收标准（地图）：
+- 打开页面 3 秒内能看懂：我在哪、附近有宠、圈在哪
+- 手机上标记不糊、不叠成一团
+- 不再有“灰蒙脏、对比崩、调试感”
+
+====================
+目标 C：战斗面板不再土
+====================
+问题定义：
+- 像临时表单：信息挤、层级弱、按钮丑、反馈闷、缺少“对战仪式感”。
+
+必须达到：
+1. 信息层级：
+   - 谁 vs 谁（名字/等级/属性）一眼可见
+   - HP 条最醒目
+   - 招式区可点、可懂（名称/属性/PP/威力）
+   - 战斗日志次要但不丢
+2. 组件质感（保持像素风）：
+   - 面板、按钮、血条、经验条全部统一像素描边与内高光
+   - 主操作按钮（攻击/招式）视觉权重大于次要按钮
+   - 禁用态、选中态、危险态（残血）有明确区分
+3. 反馈强化（不改数值，只加强表现）：
+   - 出手时有攻击位移/闪白/震动中的至少两种可读反馈
+   - 受击有短促抖动或闪烁
+   - 伤害/克制强弱用颜色区分（已有 class 可增强，不改公式）
+   - 捕捉摇球过程更有“悬念节奏”
+4. 布局：手机竖屏优先，战斗弹窗不溢出、不挡死关键按钮。
+
+验收标准（战斗面板）：
+- 不懂玩法的人也能看出“我该点哪里”
+- 残血、克制、胜负反馈在 0.5 秒内可感知
+- 不再像后台管理表单
+
+====================
+执行顺序（必须按此顺序）
+====================
+Step 1：极短诊断（≤10行）指出当前三块最丑的具体原因
+Step 2：先做「精灵主帧统一」
+Step 3：再做「战斗面板 UI + 反馈」
+Step 4：最后做「地图层次与标记/圈/雾」
+Step 5：自检清单并给出变更摘要
+
+每完成一块就汇报：
+- 改了哪些文件/选择器/资源
+- 如何本地/线上验收
+- 还剩什么风险
+
+====================
+自检清单（你必须逐项过）
+====================
+[ ] 五行精灵 32/64 清晰且属性可辨
+[ ] 地图 3 秒可读：位置、圈、附近宠
+[ ] 战斗面板主次分明，按钮可点可读
+[ ] 攻击/受击/残血/克制有明显反馈
+[ ] 未改 CONFIG 数值与核心玩法逻辑
+[ ] 竖屏手机布局未坏
+[ ] 仍是像素风，没有现代 UI 回潮
+
+====================
+输出格式
+====================
+1) 10 行内计划
+2) 直接修改
+3) 变更摘要 + 验收步骤
+4) 若某资源无法自动重画，给出可立即执行的替补方案（程序化像素/色盘重整/描边修复），不要停工空等
+
+现在开始。先 Step 1，然后立刻进入 Step 2。</code></pre>
+    </section>
+
+    <section id="s3">
+      <h2>3. 三大问题定义与达标线</h2>
+
+      <h3>3.1 精灵丑 → 达标线</h3>
+      <h4>丑的典型表现</h4>
+      <ul>
+        <li>剪影弱，缩成 32px 后像色块噪声</li>
+        <li>五只不像同一套游戏</li>
+        <li>属性颜色脏、高光乱、描边发灰</li>
+        <li>站姿 / 眼睛 / 脚底不齐</li>
+      </ul>
+      <h4>必须达到</h4>
+      <ul>
+        <li>5 只统一：描边规则、视平线、脚底对齐</li>
+        <li>属性 3 秒可辨（金金属 / 木叶藤 / 水圆润青蓝 / 火焰橙红 / 土石壳褐）</li>
+        <li>32×32，5~7 色，1px 干净深色描边，透明底，无抗锯齿脏边</li>
+        <li>地图 32、卡片/战斗 64 都清晰</li>
+      </ul>
+      <h4>生图提示词模板</h4>
+<pre><code>16-bit pixel art game sprite, &lt;element&gt; creature, &lt;silhouette keywords&gt;,
+32x32 pixel grid, clean 1px dark outline, limited 5-7 color palette,
+single creature centered, transparent background, no text, no anti-aliasing, no blur, no 3D</code></pre>
+
+      <h4>五行造型方向</h4>
+      <table>
+        <thead>
+          <tr><th>属性</th><th>暂定名</th><th>造型关键词</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>金</td><td>金甲兽</td><td>尖锐、金属光泽、棱角、冷金/钢色</td></tr>
+          <tr><td>木</td><td>木芽灵</td><td>叶耳、藤蔓尾、翠绿</td></tr>
+          <tr><td>水</td><td>水泡鱼</td><td>圆润水滴/鱼、青蓝</td></tr>
+          <tr><td>火</td><td>火苗兔</td><td>长耳、火焰尾、橙红</td></tr>
+          <tr><td>土</td><td>土壳龟</td><td>石壳、圆胖、黄褐</td></tr>
+        </tbody>
+      </table>
+
+      <h4>后处理必做</h4>
+      <ol>
+        <li>最近邻缩到 32×32</li>
+        <li>限色到 5~7 色</li>
+        <li>去脏边、抠透明</li>
+        <li>统一脚底与中线</li>
+        <li>同步替换所有引用点（地图 / 图鉴 / 队伍 / 战斗）</li>
+      </ol>
+
+      <h3>3.2 地图脏 → 达标线</h3>
+      <h4>脏的典型表现</h4>
+      <ul>
+        <li>对比崩：雾、地、路、标点糊成一层</li>
+        <li>捕捉圈弱，找不到可抓范围</li>
+        <li>marker 太小或太花，像调试点</li>
+        <li>低缩放与高缩放两套观感割裂</li>
+      </ul>
+      <h4>必须达到</h4>
+      <ul>
+        <li>层次：底图 &lt; 地形 &lt; 路网建筑 &lt; 雾 &lt; 圈 &lt; 标记 &lt; HUD</li>
+        <li>3 秒内看懂：我在哪、圈在哪、附近有没有宠</li>
+        <li>圈有存在感但不刺眼；雾干净；POI/宠可点可识</li>
+        <li>保持像素暖色，不转写实地图</li>
+      </ul>
+      <h4>优先改动点</h4>
+      <ul>
+        <li>200m 圈线宽 / 虚线节奏 / 脉冲透明度</li>
+        <li>迷雾浓度与已探索对比</li>
+        <li>pet / POI icon 的像素可读性</li>
+        <li>低缩放时的信息减负（少即是多）</li>
+      </ul>
+
+      <h3>3.3 战斗面板土 → 达标线</h3>
+      <h4>土的典型表现</h4>
+      <ul>
+        <li>像后台表单：信息平铺、主次不分</li>
+        <li>按钮同权，不知道先点哪</li>
+        <li>受击 / 出手 / 残血反馈弱</li>
+        <li>日志抢戏或布局拥挤</li>
+      </ul>
+      <h4>必须达到</h4>
+      <ul>
+        <li>第一眼：对战双方 + HP</li>
+        <li>第二眼：可点招式</li>
+        <li>第三眼：日志 / 补充信息</li>
+        <li>主按钮权重大；残血、禁用、选中态分明</li>
+        <li>出手 / 受击至少两种可读反馈（位移、闪白、短抖等）</li>
+        <li>竖屏不溢出、不挡关键操作</li>
+      </ul>
+    </section>
+
+    <section id="s4">
+      <h2>4. 改造顺序</h2>
+      <table>
+        <thead>
+          <tr><th>顺序</th><th>模块</th><th>原因</th><th>价值</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>精灵主帧</td><td>角色是第一印象</td><td>极高</td></tr>
+          <tr><td>2</td><td>战斗面板 + 反馈</td><td>核心互动场面</td><td>高</td></tr>
+          <tr><td>3</td><td>地图层次与标记</td><td>改善“脏”和可读性</td><td>高</td></tr>
+          <tr><td>4</td><td>多帧动画精修</td><td>锦上添花</td><td>中</td></tr>
+        </tbody>
+      </table>
+      <div class="box tip">原则：<strong>先静态统一，再动效；先可读，再华丽。</strong></div>
+    </section>
+
+    <section id="s5">
+      <h2>5. 智能体工作协议</h2>
+      <h3>5.1 每次输出必须包含</h3>
+      <ul>
+        <li>改了哪些文件 / CSS 类 / 资源键</li>
+        <li>对应哪条达标线</li>
+        <li>你如何 1 分钟验收</li>
+        <li>未动哪些逻辑（防止偷改数值）</li>
+      </ul>
+      <h3>5.2 允许的改动</h3>
+      <ul>
+        <li>CSS（HUD、按钮、面板、血条、层级、间距、状态色）</li>
+        <li>精灵与图标像素资源</li>
+        <li>轻量动画（transform、opacity、steps 帧、短震动）</li>
+        <li>地图叠加层视觉参数（圈、雾、marker 样式）</li>
+      </ul>
+      <h3>5.3 禁止的改动</h3>
+      <ul>
+        <li>CONFIG 数值与概率</li>
+        <li>捕获 / 伤害计算公式</li>
+        <li>地理位置判定逻辑</li>
+        <li>大规模重构架构</li>
+      </ul>
+    </section>
+
+    <section id="s6">
+      <h2>6. 验收清单</h2>
+      <h3>精灵</h3>
+      <ul class="checklist">
+        <li>5 只并排风格统一</li>
+        <li>32px / 64px 都清晰</li>
+        <li>不看名字能猜属性</li>
+        <li>无脏边、无糊描边</li>
+        <li>地图 / 图鉴 / 队伍 / 战斗显示一致</li>
+      </ul>
+      <h3>地图</h3>
+      <ul class="checklist">
+        <li>3 秒内看懂位置、圈、附近宠</li>
+        <li>迷雾不再脏灰一片</li>
+        <li>标记可识别、可点</li>
+        <li>手机上不糊成点阵噪声</li>
+        <li>仍是像素风格地图</li>
+      </ul>
+      <h3>战斗面板</h3>
+      <ul class="checklist">
+        <li>HP 与双方信息最醒目</li>
+        <li>招式区可懂可点</li>
+        <li>主按钮明显强于次按钮</li>
+        <li>出手 / 受击 / 残血有反馈</li>
+        <li>竖屏布局稳定</li>
+      </ul>
+      <h3>回归</h3>
+      <ul class="checklist">
+        <li>定位仍可用</li>
+        <li>抓宠 / 战斗流程未坏</li>
+        <li>数值手感无明显异常（若异常，立即回滚显示层以外的改动）</li>
+      </ul>
+    </section>
+
+    <section id="s7">
+      <h2>7. 不合格时的打回话术</h2>
+      <h3>精灵不合格</h3>
+<pre><code>精灵仍不达标：剪影弱/不统一/属性不可辨。只重做精灵主帧，统一描边、色盘、脚底对齐，32/64 双尺寸验收，禁止改玩法代码。</code></pre>
+      <h3>地图不合格</h3>
+<pre><code>地图仍脏：层次和捕捉圈/迷雾对比不够。只调显示层（圈、雾、marker、对比），不改刷宠与定位逻辑。目标是 3 秒可读。</code></pre>
+      <h3>战斗面板不合格</h3>
+<pre><code>战斗面板仍土：主次不分、反馈弱。加强信息层级、主按钮权重、受击/出手反馈；不改伤害与捕捉公式。</code></pre>
+      <h3>偷改数值时</h3>
+<pre><code>检测到玩法数值或核心逻辑被改动。立即回滚数值与状态机相关变更，只保留纯显示层修改，并列出回滚项。</code></pre>
+    </section>
+
+    <section id="s8">
+      <h2>8. 分模块短指令（可选）</h2>
+      <p class="muted">若你想分三次投喂、更好控质量，用下面三段。</p>
+      <h3>8.1 只改精灵</h3>
+<pre><code>只优化 pet-battle-game 的五行精灵美术，不改玩法代码。
+要求：32×32、透明底、1px 深色描边、每只 5~7 色；金木水火土造型可辨；五只脚底与视平线统一；先出 idle 主帧，地图/图鉴/队伍/战斗四处显示一致。
+先改 1 只样例（火），确认风格后再做其余 4 只。完成后列出替换位置与验收方式。</code></pre>
+      <h3>8.2 只改战斗面板</h3>
+<pre><code>只优化战斗面板视觉与反馈，不改数值公式与状态机。
+要求：双方信息+HP 最醒目；招式区可懂可点；主按钮权重大于次按钮；出手/受击至少两种可读反馈；残血/禁用/选中态分明；竖屏不溢出。保持像素风，禁止现代扁平。</code></pre>
+      <h3>8.3 只改地图</h3>
+<pre><code>只优化地图显示层，不改刷宠与定位逻辑。
+要求：层次为底图&lt;地形&lt;路建&lt;雾&lt;圈&lt;标记&lt;HUD；200m 圈清晰但不刺眼；迷雾干净；宠物/道馆/补给图标可识别；3 秒内看懂我在哪、圈在哪、附近有没有宠。保持像素暖色，不转写实地图。</code></pre>
+    </section>
+
+    <section id="s9">
+      <h2>9. 完成定义</h2>
+      <p>同时满足以下条件才算完成：</p>
+      <ol>
+        <li>主观上不再觉得“精灵丑、地图脏、面板土”</li>
+        <li>第 6 节验收清单三块全部勾完</li>
+        <li>核心玩法与数值未被改动</li>
+        <li>手机竖屏可完整走通：定位 → 遇宠 → 战斗/捕捉 → 回图鉴</li>
+      </ol>
+      <h3>最短复述（给智能体）</h3>
+<pre><code>只做视觉。先统一五行 32×32 精灵，再重做战斗面板层级与反馈，最后清理地图层次（圈/雾/标记）。保持像素风，不改数值与核心逻辑。每块改完对照验收清单。</code></pre>
+      <h3>附录：相关仓库文档</h3>
+      <ul>
+        <li><code>DESIGN.md</code>：玩法与技术现状</li>
+        <li><code>ART-RESEARCH.md</code>：精灵美术调研与提示词</li>
+        <li><code>PROGRESS.md</code>：进度与待办</li>
+        <li><code>ROADMAP.md</code>：后续路线</li>
+      </ul>
+      <div class="box">
+        建议放入仓库根目录：<br>
+        <code>VISUAL-UPGRADE.html</code>
+      </div>
+    </section>
+
+    <footer>VISUAL-UPGRADE · pet-battle-game · 2026-12-28</footer>
+  </div>
+  <a class="btn-top" href="#top">回顶部</a>
+</body>
+</html>

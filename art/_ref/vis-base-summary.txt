@@ -1,0 +1,8 @@
+verify_battle_exit     PASS         PASS=24 FAIL=0 49.5s
+verify_econ_shop       PASS         PASS=73 FAIL=0 75.6s
+verify_lowzoom         FAIL(rc=1)   PASS=74 FAIL=2 108.4s
+verify_hefei_style     PASS         PASS=30 FAIL=0 60.3s
+verify_allstyle        FAIL(rc=1)   PASS=22 FAIL=6 77.2s
+species-db-verify      PASS         PASS=29 FAIL=0 1.5s
+verify                 PASS         PASS=0 FAIL=0 1.6s
+frames-verify          FAIL(rc=1)   PASS=0 FAIL=92 2.2s
