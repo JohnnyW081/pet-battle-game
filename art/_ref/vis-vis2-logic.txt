@@ -1,0 +1,41 @@
+A = index.html.bak-vis2-sell  (580374 chars / 5196 lines)
+B = WORK  (583967 chars / 5275 lines)
+
+=== CONFIG (105 keys in HEAD, 109 in WORK) ===
+ADDED    SELL_BASE                    10
+ADDED    SELL_LEVEL_COEF              3
+ADDED    SELL_RARITY_MULT             { common: 1, rare: 1.5, epic: 2.5, legend: 4 }
+ADDED    SELL_SHINY_MULT              1.5
+(no numeric CONFIG value changed)
+
+=== CORE FUNCTIONS ===
+SAME   haversine        (315 chars)
+SAME   typeMult         (208 chars)
+SAME   calcDamage       (209 chars)
+SAME   moveDamage       (833 chars)
+SAME   catchChanceFor   (407 chars)
+SAME   curCatchChance   (240 chars)
+SAME   tryCatch         (486 chars)
+SAME   statsFor         (826 chars)
+SAME   petHp            (106 chars)
+SKIP  gainExp          (not found in either)
+SKIP  rollWildPet      (not found in either)
+SAME   spawnWildPet     (2328 chars)
+SKIP  spawnPetsNear    (not found in either)
+SKIP  refreshSpawns    (not found in either)
+SAME   onPosition       (94 chars)
+SKIP  startGeo         (not found in either)
+SAME   openEncounter    (1690 chars)
+DIFF   openBattle       (268 -> 322 chars)
+SKIP  endBattle        (not found in either)
+
+=== PHASE / GPS / SPAWN TOUCHPOINTS ===
+watchPosition            HEAD=1    WORK=1    
+getCurrentPosition       HEAD=0    WORK=0    
+\.phase\s*=              HEAD=18   WORK=18   
+SPAWN_                   HEAD=13   WORK=13   
+RARITY\[                 HEAD=11   WORK=11   
+
+=== VERDICT ===
+changed core items: 1
+  - function openBattle changed

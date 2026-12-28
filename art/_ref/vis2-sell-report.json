@@ -1,0 +1,254 @@
+{
+ "url": "http://127.0.0.1:8099/index.html",
+ "checks": {
+  "S1 CONFIG 含卖宠常量 SELL_BASE=10 / SELL_LEVEL_COEF=3 / 稀有度 1·1.5·2.5·4 / 闪光 ×1.5": {
+   "ok": true,
+   "detail": {
+    "base": 10,
+    "coef": 3,
+    "mult": {
+     "common": 1,
+     "rare": 1.5,
+     "epic": 2.5,
+     "legend": 4
+    },
+    "shiny": 1.5
+   }
+  },
+  "S2 sellPrice 40 格价目表与 NOTES 表完全一致（Lv1~5 × 4 稀有度 × 闪/不闪）": {
+   "ok": true,
+   "detail": []
+  },
+  "S3 我的宠物每行都有「卖出 +N」按钮（3 行）": {
+   "ok": true,
+   "detail": [
+    {
+     "uid": "PET-004-AA7H2A",
+     "has": true,
+     "text": "卖出 +29",
+     "disabled": true,
+     "title": "出战中不能卖，先换宠再卖"
+    },
+    {
+     "uid": "PET-004-RSX8EG",
+     "has": true,
+     "text": "卖出 +60",
+     "disabled": false,
+     "title": "卖出这只宠物（永久移除、图鉴已抓 -1，不可恢复）"
+    },
+    {
+     "uid": "PET-004-UFYF4K",
+     "has": true,
+     "text": "卖出 +13",
+     "disabled": false,
+     "title": "卖出这只宠物（永久移除、图鉴已抓 -1，不可恢复）"
+    }
+   ]
+  },
+  "S4 卖出按钮文案 = 卖出 +公式价（稀有 Lv.3=29 / 闪光史诗 Lv.2=60 / 普通 Lv.1=13）": {
+   "ok": true,
+   "detail": {
+    "PET-004-AA7H2A": "卖出 +29",
+    "PET-004-RSX8EG": "卖出 +60",
+    "PET-004-UFYF4K": "卖出 +13"
+   }
+  },
+  "S5 出战中那行卖出按钮禁用且有 title 说明": {
+   "ok": true,
+   "detail": {
+    "PET-004-AA7H2A": {
+     "disabled": true,
+     "title": "出战中不能卖，先换宠再卖"
+    },
+    "PET-004-RSX8EG": {
+     "disabled": false,
+     "title": "卖出这只宠物（永久移除、图鉴已抓 -1，不可恢复）"
+    },
+    "PET-004-UFYF4K": {
+     "disabled": false,
+     "title": "卖出这只宠物（永久移除、图鉴已抓 -1，不可恢复）"
+    }
+   }
+  },
+  "S6 第一次点击只是进入二次确认（金币/宠物数/图鉴计数不变，按钮文案变为确认卖出）": {
+   "ok": true,
+   "detail": {
+    "before": {
+     "coins": 0,
+     "n": 3,
+     "dex": {
+      "dex": 3,
+      "shiny": 1,
+      "hasKey": true
+     }
+    },
+    "after_first_click": {
+     "coins": 0,
+     "n": 3,
+     "dex": {
+      "dex": 3,
+      "shiny": 1,
+      "hasKey": true
+     },
+     "text": "确认卖出 +60?（再点一次）"
+    }
+   }
+  },
+  "S7 二次确认后卖出：金币 +60（闪光史诗 Lv.2）、宠物数 -1、该 uid 已从 state.pets 消失": {
+   "ok": true,
+   "detail": {
+    "coins_before": 0,
+    "coins_after": 60,
+    "pets_left": 2
+   }
+  },
+  "S8 卖掉的个体 ID 永久移除（不留 sold 标记、宠物列表 DOM 里没有该行）": {
+   "ok": true,
+   "detail": {
+    "dom_rows_for_sold_uid": 0
+   }
+  },
+  "S9 卖宠不影响出战宠（state.active 仍是原出战 uid）": {
+   "ok": true,
+   "detail": "PET-004-AA7H2A"
+  },
+  "S10 【修订】卖后图鉴已抓计数 -1（fire 3 → 2）": {
+   "ok": true,
+   "detail": {
+    "before": {
+     "dex": 3,
+     "shiny": 1,
+     "hasKey": true
+    },
+    "after": {
+     "dex": 2,
+     "shiny": 0,
+     "hasKey": true
+    }
+   }
+  },
+  "S11 【修订】卖掉闪光宠 → 闪光计数也 -1（fire ✦ 1 → 0）": {
+   "ok": true,
+   "detail": {
+    "before": 1,
+    "after": 0
+   }
+  },
+  "S12 刷新后仍生效（localStorage 持久化）：金币/宠物数/图鉴计数都保持": {
+   "ok": true,
+   "detail": {
+    "coins": 60,
+    "pets": 2,
+    "dex": {
+     "dex": 2,
+     "shiny": 0,
+     "hasKey": true
+    }
+   }
+  },
+  "S13 出战中调用 sellPet 被拒（ok=false / why=active）、宠物仍在、金币与图鉴计数不变": {
+   "ok": true,
+   "detail": {
+    "r": {
+     "ok": false,
+     "why": "active",
+     "msg": "出战中不能卖，先换宠再卖"
+    },
+    "still": true,
+    "coins": 60,
+    "dex": 2
+   }
+  },
+  "S14 【约束】战斗中调用 sellPet 被拒（why=busy，提示战斗中不能卖宠）、宠物仍在": {
+   "ok": true,
+   "detail": {
+    "r": {
+     "ok": false,
+     "why": "busy",
+     "msg": "战斗中不能卖宠"
+    },
+    "blocked": "战斗中不能卖宠",
+    "phase": "IDLE",
+    "still": true
+   }
+  },
+  "S15 【修订】卖到 0：state.dex.fire 归零且键被移除（不留 0 值脏键）": {
+   "ok": true,
+   "detail": {
+    "dex": 0,
+    "shiny": 0,
+    "hasKey": false
+   }
+  },
+  "S16 【修订】图鉴该物种回未发现：卡片 locked、名字 ???、文案「未发现」": {
+   "ok": true,
+   "detail": {
+    "before": {
+     "idx": 3,
+     "locked": false,
+     "name": "火兔火",
+     "count": "已抓 1",
+     "hud": "1/5"
+    },
+    "after": {
+     "idx": 3,
+     "locked": true,
+     "name": "???",
+     "count": "未发现",
+     "hud": "0/5"
+    }
+   }
+  },
+  "S17 【修订】HUD 图鉴徽章计数同步减少（x/5）": {
+   "ok": true,
+   "detail": {
+    "before": "1/5",
+    "after": "0/5"
+   }
+  },
+  "S18 【修订】归零后刷新仍生效：dex 仍为 0、图鉴仍显示未发现": {
+   "ok": true,
+   "detail": {
+    "dex": {
+     "dex": 0,
+     "shiny": 0,
+     "hasKey": false
+    },
+    "dom": {
+     "idx": 3,
+     "locked": true,
+     "name": "???",
+     "count": "未发现",
+     "hud": "0/5"
+    }
+   }
+  },
+  "S19 卖空后 activePet() 返回 null、openBattle() 不抛错（toast 提示先抓宠）": {
+   "ok": true,
+   "detail": {
+    "before": 0,
+    "ap": null,
+    "pets": 0,
+    "err": null
+   }
+  },
+  "S20 卖空后点「对战」按钮不产生 pageError": {
+   "ok": true,
+   "detail": []
+  },
+  "S21 全程 console error = 0": {
+   "ok": true,
+   "detail": []
+  },
+  "S22 全程 pageError = 0": {
+   "ok": true,
+   "detail": []
+  }
+ },
+ "console": [
+  "[warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "[warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "[warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+ ],
+ "pageErrors": []
+}

@@ -30,7 +30,7 @@
      切角用 clip-path 阶梯缺角，全部直角无圆角、无毛玻璃。 */
   .px-edge {
     border:2px solid #05070f;
-    box-shadow:inset 0 0 0 2px #5b7099, inset 0 0 0 4px #0b1020;
+    box-shadow:inset 0 0 0 2px #4a5b80, inset 0 0 0 4px #0b1020;
     clip-path:polygon(4px 0, calc(100% - 4px) 0, 100% 4px, 100% calc(100% - 4px),
                       calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px), 0 4px);
   }
@@ -43,13 +43,13 @@
     background:#05070f; border-bottom:2px solid #1a2542;
     box-shadow:inset 0 -2px 0 #0b1020;
   }
-  .hud-title { color:#eaf1ff; font-size:13px; letter-spacing:1px; text-shadow:none; }
-  .hud-title small { opacity:.6; font-size:11px; margin-left:4px; }
+  .hud-title { color:#eaf1ff; font-size:12px; letter-spacing:1px; text-shadow:none; }
+  .hud-title small { opacity:.6; font-size:12px; margin-left:4px; }
   .hud-pill {
     display:inline-flex; align-items:center; gap:4px; padding:4px 7px;
-    font-size:11px; letter-spacing:.5px; color:#dbe7ff;
+    font-size:12px; letter-spacing:.5px; color:#dbe7ff;
     background:#131b2f; border:2px solid #05070f;
-    box-shadow:inset 0 0 0 1px #5b7099;
+    box-shadow:inset 0 0 0 1px #4a5b80;
   }
   .hud-pill .dot { width:8px; height:8px; background:#6b7fa8; box-shadow:0 0 4px currentColor; }
   .hud-pill#coinPill { color:#fde68a; box-shadow:inset 0 0 0 1px #d8a53a; }
@@ -63,7 +63,7 @@
     pointer-events:auto; cursor:pointer; font-family:inherit;
     background:#131b2f; color:#eaf1ff;
     border:2px solid #05070f; border-radius:0;
-    box-shadow:inset 0 0 0 2px #6b7fa8, inset 0 -3px 0 rgba(0,0,0,.45);
+    box-shadow:inset 0 0 0 2px #4a5b80, inset 0 -3px 0 rgba(0,0,0,.45);
     clip-path:polygon(3px 0, calc(100% - 3px) 0, 100% 3px, 100% calc(100% - 3px),
                       calc(100% - 3px) 100%, 3px 100%, 0 calc(100% - 3px), 0 3px);
     padding:7px 10px; font-size:12px; line-height:1.2;
@@ -76,14 +76,18 @@
     background:#1f2b4d; color:#fde68a;
     box-shadow:inset 0 0 0 2px #d8a53a, inset 0 -3px 0 rgba(0,0,0,.45);
   }
-  .btn.small { padding:4px 7px; font-size:11px; }
+  .btn.small { padding:4px 7px; font-size:12px; }
+  /* 卖宠按钮：次要样式（青灰字 + 蓝灰内高光），与出战(金色 primary)/药水区分；确认态转金色 */
+  .btn.sell { background:#0f1628; color:#9fb4d4; box-shadow:inset 0 0 0 2px #2c3a5a, inset 0 -3px 0 rgba(0,0,0,.45); }
+  .btn.sell:hover { color:#e2e8f0; }
+  .btn.sell.confirming { background:#1f2b4d; color:#fde68a; box-shadow:inset 0 0 0 2px #d8a53a, inset 0 -3px 0 rgba(0,0,0,.45); }
   .btn:disabled { opacity:.45; cursor:default; transform:none; }
   .badge { font-variant-numeric:tabular-nums; }
 
   #locateBtn {
     position:absolute; right:10px; bottom:calc(126px + env(safe-area-inset-bottom));
     z-index:1000; width:42px; height:42px; padding:0;
-    display:flex; align-items:center; justify-content:center; font-size:18px;
+    display:flex; align-items:center; justify-content:center; font-size:12px;
   }
 
   /* ---------- 底部抽屉 ---------- */
@@ -95,13 +99,13 @@
   }
   .bottom-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; }
   .bottom-head h3 { color:#eaf1ff; font-size:12px; letter-spacing:1px; }
-  .bottom-head span { color:#8fa9d6; font-size:11px; }
+  .bottom-head span { color:#8fa9d6; font-size:12px; }
   #nearbyList { display:flex; gap:6px; overflow-x:auto; padding-bottom:2px; scrollbar-width:none; }
   #nearbyList::-webkit-scrollbar { display:none; }
   .pet-card {
     flex:0 0 auto; display:flex; align-items:center; gap:6px;
     background:#0b1020; border:2px solid #05070f;
-    box-shadow:inset 0 0 0 1px #5b7099;
+    box-shadow:inset 0 0 0 1px #4a5b80;
     padding:5px 8px; cursor:pointer;
   }
   .pet-card:active { transform:translate(1px, 1px); }
@@ -109,21 +113,21 @@
   .pet-card img { width:32px; height:32px; image-rendering:pixelated; }
   .pet-card .meta { display:flex; flex-direction:column; line-height:1.35; }
   .pet-card .name { color:#eaf1ff; font-size:12px; }
-  .pet-card .dist { font-size:11px; font-variant-numeric:tabular-nums; }
+  .pet-card .dist { font-size:12px; font-variant-numeric:tabular-nums; }
   .dist.near { color:#eaf1ff; }
   .dist.mid  { color:#9fb4d4; }
   .dist.far  { color:#6b7fa8; }
   .dist .tier { opacity:.7; }
 
   /* 克制小标 */
-  .ctr { display:inline-block; font-size:10px; line-height:1.2; padding:0 3px; margin-left:4px;
+  .ctr { display:inline-block; font-size:12px; line-height:1.2; padding:0 3px; margin-left:4px;
          border:1px solid currentColor; vertical-align:middle; }
   .ctr.up { color:#4ade80; }
   .ctr.down { color:#f87171; }
   .ctr.even { color:#7c8db3; }
 
-  .type-tag { display:inline-block; font-size:10px; padding:0 3px; color:#fff; vertical-align:middle;
-              margin-left:4px; border:1px solid #05070f; }
+  .type-tag { display:inline-block; font-size:12px; padding:0 3px; color:#fff; vertical-align:middle;
+              margin-left:4px; border:2px solid #05070f; }
   .t-metal{background:#a16207} .t-wood{background:#15803d} .t-water{background:#0369a1}
   .t-fire{background:#b91c1c} .t-earth{background:#8a5a20}
 
@@ -131,15 +135,15 @@
   .nation-sheet { max-width: 520px; }
   .nation-wrap { position: relative; width: 100%; aspect-ratio: 1 / 1; max-height: 62vh;
                  background: #0b1020; border: 2px solid #05070f;
-                 box-shadow: inset 0 0 0 1px #5b7099; overflow: hidden; touch-action: none; }
+                 box-shadow: inset 0 0 0 1px #4a5b80; overflow: hidden; touch-action: none; }
   #nationCanvas { display: block; width: 100%; height: 100%; cursor: grab; image-rendering: pixelated; }
   #nationCanvas:active { cursor: grabbing; }
   .nation-tip { position: absolute; left: 8px; top: 8px; pointer-events: none;
-                background: rgba(5,7,15,.72); color: #9fb4d4; font-size: 10px; padding: 3px 7px;
-                border: 1px solid #1a2542; }
+                background: rgba(5,7,15,.72); color: #9fb4d4; font-size: 12px; padding: 3px 7px;
+                border: 2px solid #05070f; box-shadow: inset 0 0 0 1px #4a5b80; }
   .nation-reset { position: absolute; right: 8px; top: 8px; }
   .nation-legend { display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
-                   margin-top: 8px; color: #9fb4d4; font-size: 11px; }
+                   margin-top: 8px; color: #9fb4d4; font-size: 12px; }
   .nation-legend .dot { display: inline-block; width: 8px; height: 8px; margin-right: 4px; }
   .nation-legend .dot.open { background: #fbbf24; }
   .nation-legend .dot.me { background: #3b82f6; }
@@ -155,20 +159,20 @@
   .sheet {
     width:100%; max-width:440px; max-height:86vh; overflow:auto;
     background:#0b1020; border:2px solid #05070f; border-radius:0;
-    box-shadow:inset 0 0 0 2px #5b7099, inset 0 0 0 4px #0b1020;
+    box-shadow:inset 0 0 0 2px #4a5b80, inset 0 0 0 4px #0b1020;
     clip-path:polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px),
                       calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px);
     padding:14px;
   }
-  .sheet h2 { color:#eaf1ff; font-size:14px; letter-spacing:1px; margin-bottom:10px;
+  .sheet h2 { color:#eaf1ff; font-size:12px; letter-spacing:1px; margin-bottom:10px;
               display:flex; justify-content:space-between; align-items:center; }
   .dex-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(88px,1fr)); gap:8px; }
   .dex-item { background:#0f1628; border:2px solid #05070f; box-shadow:inset 0 0 0 1px #4a5b80;
               padding:8px 6px; text-align:center; }
   .dex-item img { width:64px; height:64px; image-rendering:pixelated; }
   .dex-item.locked img { filter:brightness(0) opacity(.35); animation:none; }
-  .dex-item .dn { color:#eaf1ff; font-size:11px; margin-top:4px; }
-  .dex-item .dc { color:#8fa9d6; font-size:10px; }
+  .dex-item .dn { color:#eaf1ff; font-size:12px; margin-top:4px; }
+  .dex-item .dc { color:#8fa9d6; font-size:12px; }
 
   .pet-row { display:flex; align-items:center; gap:10px; background:#0f1628; border:2px solid #05070f;
              box-shadow:inset 0 0 0 1px #4a5b80; padding:8px 10px; margin-bottom:8px; }
@@ -176,24 +180,24 @@
   .pet-row img { width:64px; height:64px; image-rendering:pixelated; }
   .pet-row .info { flex:1; line-height:1.5; }
   .pet-row .pname { color:#eaf1ff; font-size:12px; }
-  .pet-row .pstat { color:#9fb4d4; font-size:11px; }
-  .pet-row .pid { color:#7dd3fc; font-size:10px; letter-spacing:.3px; }
+  .pet-row .pstat { color:#9fb4d4; font-size:12px; }
+  .pet-row .pid { color:#7dd3fc; font-size:12px; letter-spacing:.3px; }
   /* 我的宠物：右侧操作列（出战 / 药水） */
   .pet-row .pact { display:flex; flex-direction:column; gap:6px; align-items:stretch; }
-  .pet-row .pact .btn { padding:5px 8px; font-size:11px; white-space:nowrap; }
+  .pet-row .pact .btn { padding:5px 8px; font-size:12px; white-space:nowrap; }
 
   /* ---------- 补给商店 ---------- */
   .shop-head { color:#fde68a; font-size:12px; margin-bottom:8px; }
-  .shop-head b { font-size:14px; font-variant-numeric:tabular-nums; }
+  .shop-head b { font-size:12px; font-variant-numeric:tabular-nums; }
   .shop-item { display:flex; align-items:center; gap:10px; background:#0f1628; border:2px solid #05070f;
                box-shadow:inset 0 0 0 1px #4a5b80; padding:8px 10px; margin-bottom:8px; }
   .shop-item .sinfo { flex:1; line-height:1.5; }
   .shop-item .sname { color:#eaf1ff; font-size:12px; }
-  .shop-item .sdesc { color:#9fb4d4; font-size:11px; }
-  .shop-item .sprice { color:#fde68a; font-size:11px; }
-  .shop-item .btn { padding:6px 10px; font-size:11px; white-space:nowrap; }
-  .dex-item .dno { color:#7dd3fc; font-size:10px; margin-top:3px; }
-  .expbar { height:6px; background:#1a2542; border:1px solid #05070f; overflow:hidden; margin-top:4px; }
+  .shop-item .sdesc { color:#9fb4d4; font-size:12px; }
+  .shop-item .sprice { color:#fde68a; font-size:12px; }
+  .shop-item .btn { padding:6px 10px; font-size:12px; white-space:nowrap; }
+  .dex-item .dno { color:#7dd3fc; font-size:12px; margin-top:3px; }
+  .expbar { height:6px; background:#1a2542; border:2px solid #05070f; overflow:hidden; margin-top:4px; }
   .expbar > i { display:block; height:100%; background:#34d399;
                 background-image:repeating-linear-gradient(90deg,#34d399 0 6px,#22d3ee 6px 8px); }
 
@@ -202,26 +206,26 @@
   /* 顶栏：标题 + 阶段提示 + 次要按钮（逃跑/退出） */
   .battle-head { margin:-14px -14px 10px; padding:9px 12px;
                  background:#1b2440; border-bottom:2px solid #05070f;
-                 box-shadow:inset 0 2px 0 #3d5280, inset 0 -2px 0 #0b1020;
-                 color:#fde68a; font-size:13px; letter-spacing:1px; text-shadow:none;
+                 box-shadow:inset 0 2px 0 #4a5b80, inset 0 -2px 0 #0b1020;
+                 color:#fde68a; font-size:12px; letter-spacing:1px; text-shadow:none;
                  display:flex; align-items:center; justify-content:space-between; gap:6px; }
   .battle-head .bh-right { display:flex; align-items:center; gap:6px; }
-  .turn-hint { font-size:10px; letter-spacing:0; color:#9fb4d4; text-shadow:none; }
+  .turn-hint { font-size:12px; letter-spacing:0; color:#9fb4d4; text-shadow:none; }
   .turn-hint.wait { color:#fbbf24; animation:hintBlink .6s steps(1) infinite; }
   @keyframes hintBlink { 0% { opacity:1; } 50% { opacity:.35; } }
 
   .battle-arena { position:relative; display:grid; grid-template-columns:1fr 18px 1fr; gap:6px;
                   align-items:stretch; margin-bottom:10px; }
   .arena-vs { display:flex; align-items:center; justify-content:center; color:#5b7099;
-              font-size:11px; letter-spacing:0; text-shadow:none; }
+              font-size:12px; letter-spacing:0; text-shadow:none; }
   .fighter { position:relative; overflow:visible; background:#101a30; border:2px solid #05070f;
-             box-shadow:inset 0 0 0 2px #3d5280, inset 0 0 0 4px #101a30, inset 0 -10px 0 rgba(0,0,0,.3);
+             box-shadow:inset 0 0 0 2px #4a5b80, inset 0 0 0 4px #101a30, inset 0 -10px 0 rgba(0,0,0,.3);
              padding:6px 6px 8px; text-align:center; }
   .fighter::after { content:''; position:absolute; inset:0; z-index:3; pointer-events:none; background:transparent; }
   .fighter .fhead { display:flex; align-items:center; justify-content:center; flex-wrap:wrap;
                     gap:2px; height:40px; overflow:hidden; line-height:1.15; }
-  .fighter .fname { color:#eaf1ff; font-size:11px; text-shadow:none; }
-  .fighter .flv { color:#9fb4d4; font-size:9px; white-space:nowrap; }
+  .fighter .fname { color:#eaf1ff; font-size:12px; text-shadow:none; }
+  .fighter .flv { color:#9fb4d4; font-size:12px; white-space:nowrap; }
   .fighter .fstage { position:relative; display:flex; align-items:flex-end; justify-content:center;
                      height:64px; margin:4px 0 2px; }
   .fighter .fstage::after { content:''; position:absolute; left:50%; bottom:-2px; width:52px; height:6px;
@@ -246,15 +250,15 @@
                        100% { box-shadow:0 0 0 0 rgba(239,68,68,.9); } }
   .fighter.lowhp { box-shadow:inset 0 0 0 2px #7f1d1d, inset 0 0 0 4px #101a30, inset 0 -10px 0 rgba(0,0,0,.3); }
   .fighter.lowhp .hptext { color:#fca5a5; }
-  .hptext { color:#eaf1ff; font-size:11px; margin-top:2px; font-variant-numeric:tabular-nums;
+  .hptext { color:#eaf1ff; font-size:12px; margin-top:2px; font-variant-numeric:tabular-nums;
             text-shadow:none; }
-  .battle-log { background:#05070f; border:2px solid #05070f; box-shadow:inset 0 0 0 1px #3a4a6b;
+  .battle-log { background:#05070f; border:2px solid #05070f; box-shadow:inset 0 0 0 1px #4a5b80;
                 padding:8px; height:104px; overflow:auto; color:#cbd5e1; font-size:12px; line-height:1.6; }
   .battle-log div { margin-bottom:2px; }
   .battle-log div:last-child { color:#fde68a; }
   .battle-actions { display:flex; gap:8px; margin-top:8px; }
   .battle-actions .btn { flex:1; padding:9px 0; font-size:12px; color:#9fb4d4;
-                         box-shadow:inset 0 0 0 2px #3d5280, inset 0 -3px 0 rgba(0,0,0,.45); }
+                         box-shadow:inset 0 0 0 2px #4a5b80, inset 0 -3px 0 rgba(0,0,0,.45); }
   .battle-actions .btn:disabled { opacity:.35; }
   .mult-strong { color:#4ade80; }
   .mult-weak { color:#f87171; }
@@ -262,23 +266,23 @@
   /* ---------- P1-1 遭遇面板 ---------- */
   .enc-rate-row { color:#9fb4d4; font-size:12px; margin-top:8px; display:flex;
                   align-items:center; justify-content:space-between; gap:8px; }
-  .enc-rate-row b { color:#fde68a; font-size:14px; font-variant-numeric:tabular-nums; }
+  .enc-rate-row b { color:#fde68a; font-size:12px; font-variant-numeric:tabular-nums; }
   .catch-gauge { height:10px; margin-top:5px; background:#141d33; border:2px solid #05070f;
-                 box-shadow:inset 0 0 0 1px #3a4a6b; overflow:hidden; }
+                 box-shadow:inset 0 0 0 1px #4a5b80; overflow:hidden; }
   .catch-gauge > i { display:block; height:100%; width:0;
                      background:#fde68a; background-image:repeating-linear-gradient(90deg,#fde68a 0 5px,#fbbf24 5px 7px);
                      box-shadow:inset 0 2px 0 rgba(255,255,255,.4); transition:width .2s steps(4); }
   .enc-actions { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:8px; }
-  .enc-actions .btn { padding:9px 6px; font-size:13px; display:flex; flex-direction:column;
+  .enc-actions .btn { padding:9px 6px; font-size:12px; display:flex; flex-direction:column;
                       align-items:center; justify-content:center; gap:1px; }
-  .enc-actions #btnEncAttack { grid-column:1 / -1; font-size:15px; padding:11px 6px;
+  .enc-actions #btnEncAttack { grid-column:1 / -1; font-size:12px; padding:11px 6px;
                                letter-spacing:1px; }
   /* 主按钮的副标题用 attr() 渲染：不污染 textContent（验收脚本断言按钮文本 = 招式名） */
-  .enc-actions #btnEncAttack::after { content:attr(data-sub); font-size:10px; color:#cbd5e1;
+  .enc-actions #btnEncAttack::after { content:attr(data-sub); font-size:12px; color:#cbd5e1;
                                       letter-spacing:0; }
   .enc-actions #btnEncAttack:disabled::after { content:none; }
-  .enc-actions .act-main { font-size:13px; }
-  .enc-actions .act-sub { font-size:10px; color:#9fb4d4; letter-spacing:0; }
+  .enc-actions .act-main { font-size:12px; }
+  .enc-actions .act-sub { font-size:12px; color:#9fb4d4; letter-spacing:0; }
   .enc-actions .btn:disabled .act-sub { color:#6b7fa8; }
   /* 摇球：球落到场地中央，带悬念节奏（摇晃→停顿→再晃）+ 三格计数 */
   .enc-ball-stage { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
@@ -300,8 +304,8 @@
     100% { transform:rotate(0deg) translateY(0); }
   }
   .ball-pips { display:flex; gap:3px; justify-content:center; margin-top:6px; }
-  .ball-pips i { width:6px; height:6px; background:#1a2542; border:1px solid #05070f;
-                 box-shadow:inset 0 0 0 1px #3d5280; }
+  .ball-pips i { width:6px; height:6px; background:#1a2542; border:2px solid #05070f;
+                 box-shadow:inset 0 0 0 1px #4a5b80; }
   .ball-pips i.on { background:#fde68a; box-shadow:inset 0 0 0 1px #fde68a, 0 0 4px #fbbf24; }
   #btnSound.off { color:#6b7fa8; }
 
@@ -310,11 +314,11 @@
   .move-btn { position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:2px;
               padding:8px 8px 8px 12px; font-size:12px; text-align:left; min-height:54px; }
   .move-btn.empty { visibility:hidden; }
-  .move-btn .mv-name { color:#eaf1ff; font-size:13px; text-shadow:none; }
+  .move-btn .mv-name { color:#eaf1ff; font-size:12px; text-shadow:none; }
   .move-btn .mv-meta { display:flex; gap:6px; align-items:center; }
-  .move-btn .mv-tag { font-size:10px; padding:0 4px; border:1px solid; background:#05070f; }
-  .move-btn .mv-pp { color:#9fb4d4; font-size:10px; font-variant-numeric:tabular-nums; }
-  .move-btn .mv-pow { color:#cbd5e1; font-size:11px; }
+  .move-btn .mv-tag { font-size:12px; padding:0 4px; border:1px solid; background:#05070f; }
+  .move-btn .mv-pp { color:#9fb4d4; font-size:12px; font-variant-numeric:tabular-nums; }
+  .move-btn .mv-pow { color:#cbd5e1; font-size:12px; }
   .move-btn.is-status .mv-pow { color:#a5b4fc; }
   /* 属性色条：按钮左侧 4px 竖条（背景图，不吃 box-shadow） */
   .move-btn.el-metal { background-image:linear-gradient(90deg,#fbbf24 0 4px, transparent 4px); }
@@ -336,7 +340,7 @@
   .move-btn:disabled .mv-name { color:#7c8db3; }
   .move-btn:disabled .mv-pp { color:#f87171; }
   .status-chips { min-height:14px; margin-top:4px; display:flex; flex-wrap:wrap; gap:3px; }
-  .st-chip { font-size:10px; padding:0 3px; border:1px solid; line-height:1.4; }
+  .st-chip { font-size:12px; padding:0 3px; border:1px solid; line-height:1.4; }
   .st-burn { color:#fb923c; border-color:#9a3412; }
   .st-para { color:#fde047; border-color:#854d0e; }
   .st-up { color:#4ade80; border-color:#166534; }
@@ -344,11 +348,11 @@
   .crit-label { color:#fde047; }
 
   /* ---------- P1-4 / P1-5 / P1-6 UI ---------- */
-  .rarity-badge { font-size:9px; padding:0 3px; margin-left:3px; border:1px solid; }
+  .rarity-badge { font-size:12px; padding:0 3px; margin-left:3px; border:1px solid; }
   .rarity-badge.r-rare   { color:#cbd5e1; border-color:#6b7fa8; }
   .rarity-badge.r-epic   { color:#c084fc; border-color:#6b21a8; }
   .rarity-badge.r-legend { color:#fbbf24; border-color:#8a6420; }
-  .shiny-mark { color:#fde047; font-size:11px; margin-left:3px; text-shadow:0 0 3px #f59e0b; }
+  .shiny-mark { color:#fde047; font-size:12px; margin-left:3px; text-shadow:0 0 3px #f59e0b; }
   /* 闪光/稀有宠物行：金色脉冲边 */
   .pet-card.shiny { border-color:#fbbf24; }
   .pet-card.r-legend { border-color:#fbbf24; box-shadow:inset 0 0 0 1px #8a6420; }
@@ -357,7 +361,7 @@
   .pet-row .hpbar { margin-top:4px; }
   .pet-row .hpbar > i { display:block; height:100%; background:#22c55e; }
   .pet-row .hpbar.low > i { background:#ef4444; }
-  #myStatus .shiny-mark { font-size:10px; }
+  #myStatus .shiny-mark { font-size:12px; }
 
   /* 受击：闪白 120ms + 容器位移震动 + 红色叠层闪烁 */
   .fighter.hit img { animation:hitFlash .12s steps(1) 1; }
@@ -393,11 +397,11 @@
     animation:dmgFloat .9s steps(9) forwards;
   }
   .dmg-float.strong { color:#fbbf24; font-size:19px; }
-  .dmg-float.strong::after { content:'克制!'; display:block; font-size:10px; color:#fde68a; margin-top:-2px; }
+  .dmg-float.strong::after { content:'克制!'; display:block; font-size:12px; color:#fde68a; margin-top:-2px; }
   .dmg-float.weak { color:#94a3b8; font-size:14px; }
-  .dmg-float.weak::after { content:'抵抗'; display:block; font-size:10px; color:#7c8db3; }
+  .dmg-float.weak::after { content:'抵抗'; display:block; font-size:12px; color:#7c8db3; }
   .dmg-float.crit { color:#fde047; font-size:22px; text-shadow:0 0 3px #f59e0b; }
-  .dmg-float.crit::after { content:'暴击!'; display:block; font-size:11px; color:#fde047; }
+  .dmg-float.crit::after { content:'暴击!'; display:block; font-size:12px; color:#fde047; }
   .dmg-float.miss { color:#93c5fd; font-size:15px; }
   @keyframes dmgFloat {
     0% { opacity:1; transform:translate(-50%, 0); }
@@ -408,7 +412,7 @@
     display:none; margin:0 0 8px; padding:8px 6px; text-align:center;
     background:#2a1e05; color:#fde68a; border:2px solid #05070f;
     box-shadow:inset 0 0 0 2px #d8a53a, inset 0 -2px 0 #7a5a12;
-    letter-spacing:1px; font-size:14px; text-shadow:none;
+    letter-spacing:1px; font-size:12px; text-shadow:none;
     animation:bannerIn .3s steps(1) 1;
   }
   .battle-banner.show { display:block; }
@@ -431,7 +435,7 @@
     position:absolute; left:50%; top:76px; transform:translateX(-50%) translateY(-10px);
     z-index:3000; padding:7px 14px; font-size:12px;
     background:#0b1020; border:2px solid #05070f;
-    box-shadow:inset 0 0 0 2px #6b7fa8; color:#eaf1ff;
+    box-shadow:inset 0 0 0 2px #4a5b80; color:#eaf1ff;
     opacity:0; pointer-events:none; transition:opacity .12s steps(1), transform .12s steps(1);
     white-space:nowrap;
   }
@@ -475,9 +479,9 @@
   .lowzoom-region-label { background:none; border:none; pointer-events:none; }
   .lowzoom-region-label span {
     position:absolute; left:0; top:0; transform:translate(-50%, -150%);
-    white-space:nowrap; font-family:"FusionPixel",ui-monospace,monospace; font-size:11px; line-height:1;
+    white-space:nowrap; font-family:"FusionPixel",ui-monospace,monospace; font-size:12px; line-height:1;
     color:#fff3c4; background:rgba(20,15,7,.82); padding:2px 4px 1px;
-    border:1px solid #1c1408; box-shadow:inset 0 0 0 1px #ffd36b;
+    border:2px solid #05070f; box-shadow:inset 0 0 0 1px #ffd36b;
     text-shadow:none;
   }
   .pulse-ring > i {
@@ -497,15 +501,15 @@
   .leaflet-pane.leaflet-popup-pane { z-index:1200; }
   .leaflet-popup-content-wrapper, .leaflet-popup-tip {
     background:#0b1020; color:#eaf1ff; border-radius:0;
-    border:2px solid #05070f; box-shadow:inset 0 0 0 2px #6b7fa8;
+    border:2px solid #05070f; box-shadow:inset 0 0 0 2px #4a5b80;
   }
   .leaflet-popup-content { font-size:12px; line-height:1.6; margin:9px 11px; font-family:inherit; }
   .leaflet-popup-content b { color:#fbbf24; }
-  .leaflet-popup-content .pop-cool { color:#8fa9d6; font-size:11px; }
+  .leaflet-popup-content .pop-cool { color:#8fa9d6; font-size:12px; }
   .leaflet-popup-content .pop-btn { margin-top:6px; }
-  .leaflet-popup-content .pop-badge { color:#fbbf24; font-size:11px; }
+  .leaflet-popup-content .pop-badge { color:#fbbf24; font-size:12px; }
   .leaflet-container a.leaflet-popup-close-button { color:#8fa9d6; }
-  .leaflet-control-attribution { background:rgba(5,7,15,.7) !important; color:#6b7fa8 !important; font-size:9px; }
+  .leaflet-control-attribution { background:rgba(5,7,15,.7) !important; color:#6b7fa8 !important; font-size:12px; }
   .leaflet-control-attribution a { color:#8fa9d6 !important; }
 
   /* 礼仪：系统要求减弱动效时，全部静止 */
@@ -521,8 +525,8 @@
 
   @media (max-width:440px) {
     .hud-title small { display:none; }
-    .hud-pill { font-size:10px; padding:3px 5px; }
-    .btn { padding:6px 8px; font-size:11px; }
+    .hud-pill { font-size:12px; padding:3px 5px; }
+    .btn { padding:6px 8px; font-size:12px; }
   }
 </style>
 <!--PX-FONT-START-->
@@ -794,6 +798,14 @@ if (!window.L) {
     REGEN_DISTANCE_M: 100,     // 自然回血：累计行走 ≥100m 触发一次
     REGEN_INTERVAL_MS: 90000,  // 或距上次回血 ≥90s
     REGEN_HP_PER_TICK: 1,      // 每次全队 +1 HP
+
+    /* ---------- 卖宠（art/VIS2-BRIEF-LEAD.md + art/VIS2-SELL-NOTES.md）：按稀有度 + 等级综合计价 ----------
+       price = round((SELL_BASE + SELL_LEVEL_COEF * level) * SELL_RARITY_MULT * (shiny ? SELL_SHINY_MULT : 1))
+       平衡：Lv.1 普通 13 < 普通球 15，抓了再卖不能套利 */
+    SELL_BASE: 10,             // 普通 Lv.1 保底价
+    SELL_LEVEL_COEF: 3,        // 每级 +3 基础值
+    SELL_RARITY_MULT: { common: 1, rare: 1.5, epic: 2.5, legend: 4 },
+    SELL_SHINY_MULT: 1.5,      // 闪光额外 ×1.5（与稀有度叠加）
 
     /* 定位节流：位移 >15m 或距上次 >3s 才重算附近刷宠 / POI / 覆盖层 */
     POS_REFRESH_MIN_M: 15,
@@ -4019,6 +4031,7 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
       const need = expNeed(p.level);
       const pct = Math.min(100, Math.round(p.exp / need * 100));
       const isActive = ap && ap.uid === p.uid;
+      const sellWhy = sellBlocked(p);
       const rk = CONFIG.RARITY[p.rarity || 'common'] || CONFIG.RARITY.common;
       const nat = CONFIG.NATURES[p.nature] || CONFIG.NATURES.balanced;
       const ivT = ivTotal(p.iv);
@@ -4029,20 +4042,24 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
           <div class="pid" data-petid="${p.uid}">${sp.code || ''} · ID ${p.uid}</div>
           <div class="pstat">HP ${curHp}/${st.hp} · 攻 ${st.atk} · 防 ${st.def} · 速 ${st.spd}</div>
           <div class="hpbar"><i style="width:${hpPct}%"></i></div>
-          <div class="pstat" style="font-size:10px">性格 ${nat.name}${nat.up ? '（' + nat.up + '+ / ' + nat.down + '−）' : ''} · 个体 ${ivT}/${CONFIG.IV_TOTAL_MAX}${ivT >= 90 ? ' ✦极品' : ''}</div>
+          <div class="pstat" style="font-size:12px">性格 ${nat.name}${nat.up ? '（' + nat.up + '+ / ' + nat.down + '−）' : ''} · 个体 ${ivT}/${CONFIG.IV_TOTAL_MAX}${ivT >= 90 ? ' ✦极品' : ''}</div>
           <div class="expbar"><i style="width:${pct}%"></i></div>
-          <div class="pstat" style="font-size:10px">EXP ${p.exp}/${need}</div>
+          <div class="pstat" style="font-size:12px">EXP ${p.exp}/${need}</div>
         </div>
         <div class="pact">
           ${isActive ? '<span class="btn small" style="border-color:#60a5fa;color:#93c5fd">出战中</span>'
                      : `<button class="btn small" data-uid="${p.uid}"${curHp <= 0 ? ' disabled title="HP 为 0，先用药水或走两步自然回血"' : ''}>${curHp <= 0 ? 'HP 0' : '出战'}</button>`}
           <button class="btn small" data-pot="${p.uid}"${(curHp >= st.hp || !(state.potions > 0)) ? ' disabled' : ''}
             title="${curHp >= st.hp ? 'HP 已满' : ((state.potions > 0) ? '回复 maxHp 的 ' + Math.round(CONFIG.POTION_HEAL_PCT * 100) + '%' : '没有体力药水')}">药水 ${state.potions || 0}</button>
+          <button class="btn small sell" data-sell="${p.uid}"${sellWhy ? ' disabled title="' + sellWhy + '"' : ' title="卖出这只宠物（永久移除、图鉴已抓 -1，不可恢复）"'}>卖出 +${sellPrice(p)}</button>
         </div>
       </div>`;
     }).join('');
     el.querySelectorAll('button[data-pot]').forEach(b => {
       b.addEventListener('click', () => { usePotion(b.dataset.pot); });
+    });
+    el.querySelectorAll('button[data-sell]').forEach(b => {
+      b.addEventListener('click', () => { onSellClick(b); });
     });
     el.querySelectorAll('button[data-uid]').forEach(b => {
       b.addEventListener('click', () => {
@@ -4061,6 +4078,77 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
   /* ======================================================================
      14a-2. 经济闭环：体力药水使用 / 补给商店
      ====================================================================== */
+
+  /* ---------- 卖宠（VIS2）：按稀有度 + 等级综合卖金币，卖掉 = 永久移除该个体 ID ---------- */
+  let sellArm = { uid: null, until: 0 };   // 二次确认：第一次点击仅进入确认态，4s 内再点才真卖
+
+  /* 卖价 = round((SELL_BASE + SELL_LEVEL_COEF*level) * 稀有度倍率 * 闪光倍率) */
+  function sellPrice(p) {
+    if (!p) return 0;
+    const rk = CONFIG.SELL_RARITY_MULT[p.rarity || 'common'];
+    const mult = (typeof rk === 'number' && isFinite(rk) && rk > 0) ? rk : 1;
+    const lv = Math.max(1, Math.floor(p.level || 1));
+    const shiny = p.shiny ? CONFIG.SELL_SHINY_MULT : 1;
+    return Math.round((CONFIG.SELL_BASE + CONFIG.SELL_LEVEL_COEF * lv) * mult * shiny);
+  }
+
+  /* 不能卖的时机：出战中（先换宠） / 战斗中 / 遭遇结算中 */
+  function sellBlocked(p) {
+    if (!p) return '宠物不存在';
+    if (state.active === p.uid) return '出战中不能卖，先换宠再卖';
+    if (battle && battle.phase !== 'ENDED') return '战斗中不能卖宠';
+    if (encounter && encounter.phase && encounter.phase !== 'IDLE') return '遭遇结算中不能卖宠';
+    return null;
+  }
+
+  /* 二次确认按钮：第一次点击只进入确认态，第二次（4s 内）才真的卖 */
+  function onSellClick(btn) {
+    const uid = btn.dataset.sell;
+    const p = state.pets.find(x => x.uid === uid);
+    if (!p) return;
+    const why = sellBlocked(p);
+    if (why) { toast(why, 'warn'); return; }
+    if (sellArm.uid !== uid || Date.now() > sellArm.until) {
+      sellArm = { uid: uid, until: Date.now() + 4000 };
+      btn.textContent = '确认卖出 +' + sellPrice(p) + '?（再点一次）';
+      btn.classList.add('confirming');
+      return;
+    }
+    sellArm = { uid: null, until: 0 };
+    sellPet(uid);
+  }
+
+  /* 卖出：从 state.pets 永久移除该个体（不留 sold 标记、ID 不回收）、图鉴已抓计数 -1（到 0 回未发现）、金币 + 价、存档、刷新、toast */
+  function sellPet(uid) {
+    const idx = state.pets.findIndex(x => x.uid === uid);
+    if (idx < 0) return { ok: false, why: 'no-pet' };
+    const p = state.pets[idx];
+    const why = sellBlocked(p);
+    if (why) { toast(why, 'warn'); return { ok: false, why: (state.active === uid ? 'active' : 'busy'), msg: why }; }
+    const price = sellPrice(p);
+    const sid = p.sid;
+    state.pets.splice(idx, 1);
+    if (!state.pets.length) state.active = null;
+    /* 卖到商店就没有了：图鉴已抓计数 -1（到 0 则该物种回到未发现 ???），闪光计数同样 -1 */
+    if (state.dex[sid] > 0) {
+      state.dex[sid] -= 1;
+      if (!state.dex[sid]) delete state.dex[sid];
+    }
+    if (p.shiny && state.dexShiny[sid] > 0) {
+      state.dexShiny[sid] -= 1;
+      if (!state.dexShiny[sid]) delete state.dexShiny[sid];
+    }
+    state.coins = (state.coins || 0) + price;
+    saveState();
+    updateCoinHud();
+    updateBadges();
+    renderPets();
+    const dm = document.getElementById('dexModal');
+    if (dm && dm.classList.contains('open')) renderDex();
+    toast('卖出获得 ' + price + ' 金币', 'ok');
+    return { ok: true, price: price, coins: state.coins, uid: uid, left: state.pets.length, dex: state.dex[sid] || 0 };
+  }
+
   /* 不能用药水的时机：战斗中（含结算中）或遭遇结算中 */
   function potionBlocked() {
     if (battle && battle.phase !== 'ENDED') return '战斗中不能用药水';
@@ -4240,6 +4328,7 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
   function openBattle() {
     if (!state.pets.length) { toast('先去抓一只宠物再对战', 'warn'); return; }
     const ap = activePet();
+    if (!ap) { toast('先去抓一只宠物再对战', 'warn'); return; }
     const mx = statsFor(ap).hp;
     if ((ap.hp === undefined ? mx : ap.hp) <= 0) { toast('HP 为 0，先用药水或走两步自然回血', 'warn'); return; }
     startBattle({ mode: 'wild' });
@@ -4787,6 +4876,7 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
     if (!d) return;
     if (!state.pets.length) { toast('先去抓一只宠物再来挑战道馆', 'warn'); return; }
     const ap = activePet();
+    if (!ap) { toast('先去抓一只宠物再来挑战道馆', 'warn'); return; }
     const mx = statsFor(ap).hp;
     if ((ap.hp === undefined ? mx : ap.hp) <= 0) { toast('HP 为 0，先用药水或走两步自然回血', 'warn'); return; }
     map.closePopup();
@@ -5181,6 +5271,8 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
       finishBattle: finishBattle, quitBattle: quitBattle, renderMoveButtons: renderMoveButtons,
       /* 经济闭环：体力药水 / 商店 / 自然回血 / 掉落公式 */
       usePotion: usePotion, buyItem: buyItem, openShop: openShop, renderShop: renderShop,
+      /* VIS2 卖宠 */
+      sellPrice: sellPrice, sellPet: sellPet, sellBlocked: sellBlocked, activePet: activePet,
       shopStock: shopStock, shopItems: () => CONFIG.SHOP, SHOP: CONFIG.SHOP,
       wildCoinReward: wildCoinReward, rollPotionDrop: rollPotionDrop,
       regen: regen, regenTick: regenTick, petHp: petHp, hudTick: hudTick

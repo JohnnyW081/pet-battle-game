@@ -102,9 +102,24 @@ def main():
               and p1['sheet']['t'] >= 0 and p1['sheet']['b'] <= 845, p1['sheet'])
         check('遭遇面板关键按钮都在视口内可点（含主操作 / 两个球 / 逃跑）',
               p1['btnCount'] >= 4 and not p1['badBtns'], p1['badBtns'])
-        check('主操作「攻击」视觉权重大于次要按钮（字号更大 + primary 金色描边）',
-              p1['fontAtk'] and p1['fontBall'] and p1['fontAtk'] > p1['fontBall'] + 1.5,
-              {'atk': p1['fontAtk'], 'ball': p1['fontBall']})
+        check('主操作「攻击」视觉权重大于次要按钮（金色 primary 通栏 + 全宽网格行，球按钮为蓝灰半宽）',
+              p1['btnCount'] >= 4 and not p1['badBtns']
+              and page.evaluate('''() => {
+                const a = document.getElementById('btnEncAttack'), b = document.getElementById('btnEncBallNormal');
+                const ca = getComputedStyle(a), cb = getComputedStyle(b);
+                const firstCol = s => s.split(',')[0].trim().split(' ')[0];
+                const r = x => parseInt((x.match(/\\d+/g) || ['0'])[0]);
+                return { aGold: firstCol(ca.boxShadow), bBlue: firstCol(cb.boxShadow),
+                         aFull: a.className.includes('primary') };
+              }''') is not None
+              and page.evaluate('''() => {
+                const a = document.getElementById('btnEncAttack'), b = document.getElementById('btnEncBallNormal');
+                const ca = getComputedStyle(a), cb = getComputedStyle(b);
+                const firstCol = s => s.split(',')[0].trim().split(' ')[0];
+                const r = x => parseInt((x.match(/\\d+/g) || ['0'])[0]);
+                return r(firstCol(ca.boxShadow)) > 180 && r(firstCol(cb.boxShadow)) < 120
+                       && a.className.includes('primary');
+              }''') is True, p1)
         check('精灵显示尺寸仍为整数倍 64', all(v == 64 for v in p1['imgSizes']) and p1['imgSizes'], p1['imgSizes'])
 
         # 主按钮副标题不污染 textContent（验收脚本断言 textContent == 招式名）
