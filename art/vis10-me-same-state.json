@@ -1,0 +1,24 @@
+{
+ "nearest_pet": {
+  "pt": [
+   603,
+   462
+  ],
+  "name": "水泡鱼",
+  "sid": "water"
+ },
+ "dist_px": 72,
+ "check": {
+  "petStyle": {
+   "name": "none",
+   "dur": "0s"
+  },
+  "meStyle": {
+   "name": "none",
+   "dur": "0s"
+  },
+  "petDistinct": 4,
+  "meDistinct": 2
+ },
+ "pageerrors": []
+}

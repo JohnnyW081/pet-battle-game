@@ -11,7 +11,7 @@
   "z3 视口瓦片加载完成且全部 __snes（LOD）": {
    "ok": true,
    "detail": {
-    "loadMs": 9935,
+    "loadMs": 7728,
     "tiles": 12,
     "loaded": 12,
     "snes": 12,
@@ -60,18 +60,18 @@
     "times": [
      0.1,
      0.1,
+     0.1,
      0.2,
-     0.2,
-     0.2,
-     0.2,
-     0.7
+     0.3,
+     0.3,
+     1
     ]
    }
   },
   "z6 视口瓦片加载完成且全部 __snes（LOD）": {
    "ok": true,
    "detail": {
-    "loadMs": 6569,
+    "loadMs": 5412,
     "tiles": 8,
     "loaded": 8,
     "snes": 8,
@@ -118,12 +118,12 @@
    "detail": {
     "medianMs": 0.2,
     "times": [
-     0.1,
-     0.1,
+     0,
+     0,
      0.1,
      0.2,
      0.2,
-     0.5,
+     0.2,
      0.5
     ]
    }
@@ -131,7 +131,7 @@
   "z8 视口瓦片加载完成且全部 __snes（LOD）": {
    "ok": true,
    "detail": {
-    "loadMs": 6901,
+    "loadMs": 5676,
     "tiles": 8,
     "loaded": 8,
     "snes": 8,
@@ -176,22 +176,22 @@
   "z8 drawOverlay 低缩放快路径中位 < 30ms": {
    "ok": true,
    "detail": {
-    "medianMs": 0.2,
+    "medianMs": 0.1,
     "times": [
      0.1,
      0.1,
+     0.1,
+     0.1,
      0.2,
      0.2,
-     0.2,
-     0.3,
-     0.6
+     0.4
     ]
    }
   },
   "z11 视口瓦片加载完成且全部 __snes（LOD）": {
    "ok": true,
    "detail": {
-    "loadMs": 6001,
+    "loadMs": 7464,
     "tiles": 8,
     "loaded": 8,
     "snes": 8,
@@ -238,11 +238,11 @@
    "detail": {
     "medianMs": 0.1,
     "times": [
+     0,
+     0,
      0.1,
      0.1,
      0.1,
-     0.1,
-     0.2,
      0.2,
      0.6
     ]
@@ -295,11 +295,11 @@
   "z8 单瓦片 LOD 渲染中位 < 400ms": {
    "ok": true,
    "detail": {
-    "medianMs": 164.4,
+    "medianMs": 174.2,
     "times": [
-     162.7,
-     164.4,
-     242.3
+     123.3,
+     174.2,
+     195.9
     ],
     "lod": 1,
     "block": 0
@@ -308,11 +308,11 @@
   "z11 单瓦片 LOD 渲染中位 < 400ms": {
    "ok": true,
    "detail": {
-    "medianMs": 124,
+    "medianMs": 93.3,
     "times": [
-     122,
-     124,
-     132.9
+     80.5,
+     93.3,
+     96.6
     ],
     "lod": 1,
     "block": 0
@@ -385,25 +385,25 @@
  "pageErrors": [],
  "measure": {
   "z3": {
-   "loadMs": 9935,
+   "loadMs": 7728,
    "overlayMedianMs": 0.2,
    "tiles": 12,
    "badPalettePx": 0
   },
   "z6": {
-   "loadMs": 6569,
+   "loadMs": 5412,
    "overlayMedianMs": 0.2,
    "tiles": 8,
    "badPalettePx": 0
   },
   "z8": {
-   "loadMs": 6901,
-   "overlayMedianMs": 0.2,
+   "loadMs": 5676,
+   "overlayMedianMs": 0.1,
    "tiles": 8,
    "badPalettePx": 0
   },
   "z11": {
-   "loadMs": 6001,
+   "loadMs": 7464,
    "overlayMedianMs": 0.1,
    "tiles": 8,
    "badPalettePx": 0
@@ -411,11 +411,11 @@
   "singleTile": {
    "z8": {
     "times": [
-     162.7,
-     164.4,
-     242.3
+     123.3,
+     174.2,
+     195.9
     ],
-    "median": 164.4,
+    "median": 174.2,
     "stats": {
      "water": 560,
      "green": 5628,
@@ -430,11 +430,11 @@
    },
    "z11": {
     "times": [
-     122,
-     124,
-     132.9
+     80.5,
+     93.3,
+     96.6
     ],
-    "median": 124,
+    "median": 93.3,
     "stats": {
      "water": 1176,
      "green": 6863,
@@ -449,8 +449,8 @@
    }
   },
   "z12": {
-   "loadMs": 10942,
-   "overlayMedianMs": 64.1,
+   "loadMs": -1,
+   "overlayMedianMs": 68,
    "tiles": 12,
    "badPalettePx": 0
   },

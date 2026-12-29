@@ -72,11 +72,11 @@
   "点击当下就出反馈（同步快照：我方 atk 出手 + 野生 hit 受击 + 伤害飘字）": {
    "ok": true,
    "detail": {
-    "t": 965,
+    "t": 1318,
     "my": "fighter atk",
     "wild": "fighter hit",
     "floats": [
-     "dmg-float|-7"
+     "dmg-float weak|-6"
     ]
    }
   },
@@ -84,16 +84,16 @@
    "ok": true,
    "detail": {
     "lunge": [
-     967,
-     1651
+     1320,
+     2011
     ],
     "hit": [
-     967,
-     1651
+     1320,
+     2011
     ],
     "float": [
-     968,
-     1651
+     1321,
+     2012
     ]
    }
   },
@@ -103,32 +103,42 @@
     {
      "id": "encMyFighter",
      "cls": "fighter atk",
-     "t": 967
+     "t": 1320
     },
     {
      "id": "encWildFighter",
      "cls": "fighter hit",
-     "t": 967
+     "t": 1320
     },
     {
      "id": "encMyFighter",
      "cls": "fighter",
-     "t": 1076
+     "t": 1417
     },
     {
      "id": "encWildFighter",
      "cls": "fighter",
-     "t": 1076
+     "t": 1418
     },
     {
      "id": "encMyFighter",
      "cls": "fighter hit",
-     "t": 1651
+     "t": 2011
     },
     {
      "id": "encWildFighter",
      "cls": "fighter atk",
-     "t": 1651
+     "t": 2011
+    },
+    {
+     "id": "encWildFighter",
+     "cls": "fighter",
+     "t": 2299
+    },
+    {
+     "id": "encMyFighter",
+     "cls": "fighter",
+     "t": 2346
     }
    ]
   },
@@ -136,12 +146,12 @@
    "ok": true,
    "detail": [
     {
-     "anim": "hitShake",
-     "dur": "0.28s"
+     "anim": "none",
+     "dur": "0s"
     },
     {
-     "anim": "atkLungeL",
-     "dur": "0.26s"
+     "anim": "none",
+     "dur": "0s"
     }
    ]
   },
@@ -230,8 +240,8 @@
     "barCls": "hpbar low",
     "anim": "hpPulse",
     "dur": "0.8s",
-    "fill": "15%",
-    "txt": "11/74",
+    "fill": "14%",
+    "txt": "12/83",
     "txtColor": "rgb(252, 165, 165)",
     "fighterCls": "fighter lowhp"
    }
@@ -240,7 +250,7 @@
    "ok": true,
    "detail": {
     "cls": "battle-banner show",
-    "txt": "胜利！ +30 EXP · +15 金币",
+    "txt": "胜利！ +60 EXP · +24 金币",
     "disp": "block",
     "anim": "bannerIn",
     "dur": "0.3s"
@@ -291,66 +301,76 @@
   },
   "hit": {
    "sync": {
-    "t": 965,
+    "t": 1318,
     "my": "fighter atk",
     "wild": "fighter hit",
     "floats": [
-     "dmg-float|-7"
+     "dmg-float weak|-6"
     ]
    },
    "log": [
     {
      "id": "encMyFighter",
      "cls": "fighter atk",
-     "t": 967
+     "t": 1320
     },
     {
      "id": "encWildFighter",
      "cls": "fighter hit",
-     "t": 967
+     "t": 1320
     },
     {
      "id": "encMyFighter",
      "cls": "fighter",
-     "t": 1076
+     "t": 1417
     },
     {
      "id": "encWildFighter",
      "cls": "fighter",
-     "t": 1076
+     "t": 1418
     },
     {
      "id": "encMyFighter",
      "cls": "fighter hit",
-     "t": 1651
+     "t": 2011
     },
     {
      "id": "encWildFighter",
      "cls": "fighter atk",
-     "t": 1651
+     "t": 2011
+    },
+    {
+     "id": "encWildFighter",
+     "cls": "fighter",
+     "t": 2299
+    },
+    {
+     "id": "encMyFighter",
+     "cls": "fighter",
+     "t": 2346
     }
    ],
    "floats": [
     {
-     "cls": "dmg-float",
-     "txt": "-7",
-     "t": 968,
-     "color": "rgb(255, 255, 255)"
+     "cls": "dmg-float weak",
+     "txt": "-6",
+     "t": 1321,
+     "color": "rgb(148, 163, 184)"
     },
     {
-     "cls": "dmg-float",
-     "txt": "-6",
-     "t": 1651,
-     "color": "rgb(255, 255, 255)"
+     "cls": "dmg-float strong",
+     "txt": "-10",
+     "t": 2012,
+     "color": "rgb(251, 191, 36)"
     }
    ],
    "animMy": {
-    "anim": "hitShake",
-    "dur": "0.28s"
+    "anim": "none",
+    "dur": "0s"
    },
    "animWild": {
-    "anim": "atkLungeL",
-    "dur": "0.26s"
+    "anim": "none",
+    "dur": "0s"
    }
   },
   "float_colors": {
@@ -387,7 +407,7 @@
    "fontAtk": 12,
    "fontBall": 12,
    "fontMove": 12,
-   "hint": "选择行动",
+   "hint": "行动中…",
    "imgSizes": [
     64,
     64,
@@ -428,14 +448,14 @@
    "barCls": "hpbar low",
    "anim": "hpPulse",
    "dur": "0.8s",
-   "fill": "15%",
-   "txt": "11/74",
+   "fill": "14%",
+   "txt": "12/83",
    "txtColor": "rgb(252, 165, 165)",
    "fighterCls": "fighter lowhp"
   },
   "win": {
    "cls": "battle-banner show",
-   "txt": "胜利！ +30 EXP · +15 金币",
+   "txt": "胜利！ +60 EXP · +24 金币",
    "disp": "block",
    "anim": "bannerIn",
    "dur": "0.3s"

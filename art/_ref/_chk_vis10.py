@@ -1,0 +1,12 @@
+import io, re, hashlib
+s = io.open(r'D:\Agent\pet-battle-game\index.html', encoding='utf-8').read()
+b = open(r'D:\Agent\pet-battle-game\index.html', 'rb').read()
+print('lines', s.count('\n'), 'bytes', len(b), 'sha', hashlib.sha256(b).hexdigest()[:8])
+print('chongwu count:', s.count('\u5ba0\u7269'))
+print('tap count:', s.count("'tap'"), 'gymCount', s.count('gymCount'))
+m = re.search(r'\.hud-pill \{[^}]*\}', s)
+print('hud-pill:', m.group(0).replace('\n', ' ')[:150] if m else None)
+m2 = re.search(r'<div class="hud-pill" id="coinPill"[^>]*>.*?</div>', s)
+print('coinPill:', m2.group(0)[:140] if m2 else 'n/a')
+m3 = re.search(r'<div class="hud-pill" id="gymPill"[^>]*>.*?</div>', s)
+print('gymPill:', m3.group(0)[:140] if m3 else 'n/a')

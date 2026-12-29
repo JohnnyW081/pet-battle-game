@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect width='8' height='8' fill='%230b1020'/%3E%3Crect x='2' y='2' width='4' height='4' fill='%23fbbf24'/%3E%3C/svg%3E">
-<title>像素宠物 · LBS</title>
+<title>像素精灵 · LBS</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
       integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <style>
@@ -47,9 +47,11 @@
   .hud-pill {
     display:inline-flex; align-items:center; gap:4px; padding:4px 7px;
     font-size:12px; letter-spacing:.5px; line-height:1; color:#dbe7ff;
-    background:#131b2f; border:2px solid #05070f;
-    box-shadow:inset 0 0 0 1px #4a5b80;
+    background:#131b2f; border:1px solid #1a2542;
+    box-shadow:none;
   }
+  /* VIS10：金币/徽章用像素风符号代替文字标签 */
+  .hud-pill .ico { font-style:normal; font-size:12px; line-height:1; }
   .hud-pill .dot { width:8px; height:8px; background:#6b7fa8; box-shadow:0 0 4px currentColor; }
   .hud-pill#coinPill { color:#fde68a; box-shadow:inset 0 0 0 1px #d8a53a; }
   .hud-pill.badge-on { color:#fbbf24; box-shadow:inset 0 0 0 1px #d8a53a; }
@@ -574,12 +576,12 @@
 <div id="map"></div>
 
 <div class="hud-top">
-  <div class="hud-title">像素宠物<small>LBS</small></div>
+  <div class="hud-title">像素精灵<small>LBS</small></div>
   <div class="hud-pill" id="regionPill" title="开放区域"><span id="regionName">区域</span></div>
   <div class="hud-pill" id="domainPill"><i class="dot" id="domainDot"></i><span id="domainName">灵域</span></div>
   <div class="hud-pill" id="explorePill">探索 0%</div>
-  <div class="hud-pill" id="gymPill">徽章 0</div>
-  <div class="hud-pill" id="coinPill" title="金币">金币 <span id="coinCount">0</span></div>
+  <div class="hud-pill" id="gymPill" title="徽章"><i class="ico">★</i><span class="num" id="gymCount">0</span></div>
+  <div class="hud-pill" id="coinPill" title="金币"><i class="ico">◆</i><span class="num" id="coinCount">0</span></div>
   <div class="spacer"></div>
   <div class="hud-actions">
     <button class="btn" id="btnNation" title="看全国地图">全国</button>
@@ -596,7 +598,7 @@
 
 <div class="hud-bottom">
   <div class="bottom-head">
-    <h3>附近宠物</h3>
+    <h3>附近精灵</h3>
     <span id="nearbySummary">等待定位…</span>
   </div>
   <div id="nearbyList"></div>
@@ -627,7 +629,7 @@
 
 <div class="modal" id="petsModal">
   <div class="sheet">
-    <h2>我的宠物 <button class="btn small" id="btnClosePets">关闭</button></h2>
+    <h2>我的精灵 <button class="btn small" id="btnClosePets">关闭</button></h2>
     <div id="petsList"></div>
   </div>
 </div>
@@ -643,7 +645,7 @@
   <div class="sheet menu-sheet">
     <h2>菜单 <button class="btn small" id="btnCloseMenu">关闭</button></h2>
     <div class="menu-items">
-      <button class="btn menu-item" id="menuPets">宠物 <span class="badge" id="petCount">0</span></button>
+      <button class="btn menu-item" id="menuPets">精灵 <span class="badge" id="petCount">0</span></button>
       <button class="btn menu-item" id="menuDex">图鉴 <span class="badge" id="dexCount">0/0</span></button>
       <button class="btn menu-item" id="menuRole">角色</button>
     </div>
@@ -659,7 +661,7 @@
 
 <div class="modal" id="encModal">
   <div class="sheet battle-sheet">
-    <div class="battle-head"><span id="encTitle">遭遇 · 野生宠物</span>
+    <div class="battle-head"><span id="encTitle">遭遇 · 野生精灵</span>
       <span class="bh-right"><span class="turn-hint" id="encHint">选择行动</span>
       <button class="btn small" id="btnEncFlee">逃跑</button></span></div>
     <div class="battle-banner" id="encBanner"></div>
@@ -2572,7 +2574,7 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
     if (REDUCED_MOTION) return;             // 系统要求减弱动效 → 固定 idle_0
     setInterval(function () {
       if (document.visibilityState !== 'visible') return;
-      if (!document.querySelector('img[data-sid]')) return;
+      if (!document.querySelector('img[data-sid]') && !meWalkEl()) return;
       idleFrame = (idleFrame + 1) % IDLE_FRAMES;
       const nodes = document.querySelectorAll('img[data-sid]');
       for (let i = 0; i < nodes.length; i++) setIdleFrame(nodes[i]);
@@ -2584,6 +2586,8 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
         const opt = info.marker.options && info.marker.options.icon && info.marker.options.icon.options;
         if (opt) opt.iconUrl = spriteFrameURL(info.species.id, 'idle', idleFrame, !!info.shiny);
       });
+      /* VIS10：玩家定位点复用同一个 tick（同 4fps、同节奏） */
+      meIdleTick();
     }, Math.round(1000 / CONFIG.IDLE_FPS));
   }
 
@@ -2720,6 +2724,26 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
   const ME_WALK_SPRITES = ME_WALK.map(function (frames, i) {
     return frames.map(function (art) { return pixelIconCanvas(art, ME_ROLES[i].pal, 2).toDataURL(); });
   });
+  /* VIS10：idle 呼吸帧 —— 野生宠的动态是 art/frames.json 的 idle 帧（整体上下 1px 浮动，4fps 帧轮播）；
+     这里用同一套：帧 0 = 静态帧，帧 1 = 整只下移 1 行（最底行原本为空，不裁边）；
+     节奏由 startIdleLoop 的 250ms tick 驱动（与野生宠同一个定时器、同一个 IDLE_FPS） */
+  function meIdleGrid(art) {
+    const g = art.slice();
+    g.pop();
+    g.unshift('................');
+    return g;
+  }
+  const ME_IDLE_SPRITES = ME_ROLES.map(function (r, i) {
+    return [ME_SPRITES[i], pixelIconCanvas(meIdleGrid(r.art), r.pal, 2).toDataURL()];
+  });
+  const meIdle = { phase: 0 };
+  function meIdleTick() {
+    if (meWalk.on) return;                 // 走路时由走路帧接管（VIS8）
+    const img = meWalkEl();
+    if (!img) return;
+    meIdle.phase = 1 - meIdle.phase;
+    img.src = ME_IDLE_SPRITES[meRoleIdx()][meIdle.phase];
+  }
   function meRoleIdx() {
     const i = (state && typeof state.meRole === 'number') ? Math.floor(state.meRole) : 0;
     return (i >= 0 && i < ME_ROLES.length) ? i : 0;
@@ -2758,7 +2782,7 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
   function meWalkKick() {
     meWalk.lastMoveAt = Date.now();
     if (!meWalk.on) { meWalk.on = true; meWalk.phase = 0; }
-    if (!meWalk.timer) meWalk.timer = setInterval(meWalkTick, 220);
+    if (!meWalk.timer) meWalk.timer = setInterval(meWalkTick, 250);   // VIS10：走路帧节奏与野生宠 idle 一致（1000/IDLE_FPS=250ms）
   }
   function meWalkStop() {
     meWalk.on = false;
@@ -3553,7 +3577,7 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
     if (!curRegion) { toast(regionClosedMsg(), 'warn'); return false; }
     const info = petMarkers.get(key);
     if (!info) return false;
-    if (!meLatLng) { toast('先定位再抓宠物', 'warn'); return false; }
+    if (!meLatLng) { toast('先定位再抓精灵', 'warn'); return false; }
     const d = haversine(meLatLng, info.latlng);
     if (d > CONFIG.CATCH_RADIUS_M) {
       toast('太远了，走近点（还差 ' + fmtDist(d - CONFIG.CATCH_RADIUS_M) + '）', 'warn');
@@ -3598,7 +3622,7 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
     const rk = CONFIG.RARITY[info.rarity || 'common'] || CONFIG.RARITY.common;
     encLog('遭遇了野生的 ' + info.species.name + '（Lv.' + info.level + '）' +
       (rk.name !== '普通' ? ' · ' + rk.name : '') + (info.shiny ? ' · ✦闪光' : '') + '！');
-    if (!me) encLog('你还没有宠物，无法派出出战宠（可直接投球或逃跑）。');
+    if (!me) encLog('你还没有精灵，无法派出出战宠（可直接投球或逃跑）。');
     if (me && myHpNow <= 0) encLog('出战宠 HP 为 0，先用药水或走两步自然回血！');
     renderEncounter();
   }
@@ -3877,7 +3901,7 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
     _fxHosts = { my: 'myFighter', enemy: 'enemyFighter' };
     document.getElementById('encModal').classList.remove('open');
     if (reason === 'flee') toast('你逃跑了…', 'warn');
-    else if (reason === 'lose') toast('战斗失败，野生宠物逃走了', 'fail');
+    else if (reason === 'lose') toast('战斗失败，野生精灵逃走了', 'fail');
   }
 
   function fleeEncounter() {
@@ -3910,7 +3934,8 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
     hit: [[180, 0, 0.08]],
     win: [[523, 0, 0.10], [659, 0.10, 0.10], [784, 0.20, 0.18]],
     badge: [[659, 0, 0.10], [784, 0.10, 0.10], [988, 0.20, 0.10], [1319, 0.30, 0.22]],
-    shiny: [[880, 0, 0.07], [1320, 0.07, 0.07], [1760, 0.14, 0.08], [2093, 0.22, 0.14], [2637, 0.36, 0.18]]
+    shiny: [[880, 0, 0.07], [1320, 0.07, 0.07], [1760, 0.14, 0.08], [2093, 0.22, 0.14], [2637, 0.36, 0.18]],
+    tap: [[880, 0, 0.03]]   // VIS10：全局点击音（很短，不抢已有音效）
   };
 
   function sfx(name) {
@@ -3991,7 +4016,7 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
       listEl.innerHTML = '<div style="color:#6b7fa8;font-size:12px;padding:6px 2px">' +
         (!meLatLng ? '等待定位…'
           : (!curRegion ? '当前区域未开放（仅开放 北京 / 上海 / 广州 / 深圳 / 合肥）'
-            : '200m 内没有宠物，走两步或稍等…')) + '</div>';
+            : '200m 内没有精灵，走两步或稍等…')) + '</div>';
     } else {
       listEl.innerHTML = items.map(it => {
         const tier = distTier(it.dist);
@@ -4302,7 +4327,7 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
   function renderPets() {
     const el = document.getElementById('petsList');
     if (!state.pets.length) {
-      el.innerHTML = '<div style="color:#6b7fa8;font-size:12px;padding:10px 2px">还没有宠物，先去地图上抓一只吧。</div>';
+      el.innerHTML = '<div style="color:#6b7fa8;font-size:12px;padding:10px 2px">还没有精灵，先去地图上抓一只吧。</div>';
       return;
     }
     const ap = activePet();
@@ -4337,7 +4362,7 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
                      : `<button class="btn small" data-uid="${p.uid}"${curHp <= 0 ? ' disabled title="HP 为 0，先用药水或走两步自然回血"' : ''}>${curHp <= 0 ? 'HP 0' : '出战'}</button>`}
           <button class="btn small" data-pot="${p.uid}"${(curHp >= st.hp || !(state.potions > 0)) ? ' disabled' : ''}
             title="${curHp >= st.hp ? 'HP 已满' : ((state.potions > 0) ? '回复 maxHp 的 ' + Math.round(CONFIG.POTION_HEAL_PCT * 100) + '%' : '没有体力药水')}">药水 ${state.potions || 0}</button>
-          <button class="btn small sell" data-sell="${p.uid}"${sellWhy ? ' disabled title="' + sellWhy + '"' : ' title="卖出这只宠物（永久移除、图鉴已抓 -1，不可恢复）"'}>卖出 +${sellPrice(p)}</button>
+          <button class="btn small sell" data-sell="${p.uid}"${sellWhy ? ' disabled title="' + sellWhy + '"' : ' title="卖出这只精灵（永久移除、图鉴已抓 -1，不可恢复）"'}>卖出 +${sellPrice(p)}</button>
           ${evolveHTML}
         </div>
       </div>`;
@@ -4360,7 +4385,7 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
         state.active = b.dataset.uid;
         saveState();
         renderPets();
-        toast('已设为出战宠物', 'ok');
+        toast('已设为出战精灵', 'ok');
       });
     });
   }
@@ -4384,7 +4409,7 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
 
   /* 不能卖的时机：出战中（先换宠） / 战斗中 / 遭遇结算中 */
   function sellBlocked(p) {
-    if (!p) return '宠物不存在';
+    if (!p) return '精灵不存在';
     if (state.active === p.uid) return '出战中不能卖，先换宠再卖';
     if (battle && battle.phase !== 'ENDED') return '战斗中不能卖宠';
     if (encounter && encounter.phase && encounter.phase !== 'IDLE') return '遭遇结算中不能卖宠';
@@ -4456,7 +4481,7 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
 
   /* 不能进化的时机：已是最终形态 / 等级不够 / 战斗中 / 遭遇结算中 */
   function evolveBlocked(p) {
-    if (!p) return '宠物不存在';
+    if (!p) return '精灵不存在';
     const t = evolveTarget(p);
     if (!t) return '已是最终形态';
     if (p.level < t.level) return '需要 Lv.' + t.level + ' 才能进化';
@@ -4706,9 +4731,9 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
   /* 战斗状态机：IDLE（可出手）/ ACTING（结算中，按钮锁死）/ ENDED（等重开）
      按钮文案与 disabled 只由 syncBattleButtons 改 → 防连点、防中途关弹窗状态错乱 */
   function openBattle() {
-    if (!state.pets.length) { toast('先去抓一只宠物再对战', 'warn'); return; }
+    if (!state.pets.length) { toast('先去抓一只精灵再对战', 'warn'); return; }
     const ap = activePet();
-    if (!ap) { toast('先去抓一只宠物再对战', 'warn'); return; }
+    if (!ap) { toast('先去抓一只精灵再对战', 'warn'); return; }
     const mx = statsFor(ap).hp;
     if ((ap.hp === undefined ? mx : ap.hp) <= 0) { toast('HP 为 0，先用药水或走两步自然回血', 'warn'); return; }
     startBattle({ mode: 'wild' });
@@ -5255,9 +5280,9 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
   function challengeGym(key) {
     const d = poiData.get(key);
     if (!d) return;
-    if (!state.pets.length) { toast('先去抓一只宠物再来挑战道馆', 'warn'); return; }
+    if (!state.pets.length) { toast('先去抓一只精灵再来挑战道馆', 'warn'); return; }
     const ap = activePet();
-    if (!ap) { toast('先去抓一只宠物再来挑战道馆', 'warn'); return; }
+    if (!ap) { toast('先去抓一只精灵再来挑战道馆', 'warn'); return; }
     const mx = statsFor(ap).hp;
     if ((ap.hp === undefined ? mx : ap.hp) <= 0) { toast('HP 为 0，先用药水或走两步自然回血', 'warn'); return; }
     map.closePopup();
@@ -5266,9 +5291,10 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
 
   function updateGymBadge() {
     const n = Object.keys(state.gyms).length;
+    const cnt = document.getElementById('gymCount');
+    if (cnt) cnt.textContent = String(n);
     const el = document.getElementById('gymPill');
-    el.innerHTML = '徽章 <span class="num">' + n + '</span>';
-    el.className = 'hud-pill' + (n ? ' badge-on' : '');
+    if (el) el.className = 'hud-pill' + (n ? ' badge-on' : '');
   }
   /* ---------- 经济 HUD / 自然回血 tick ---------- */
   function updateCoinHud() {
@@ -5562,6 +5588,21 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
     });
     /* ---- P1-2 静音开关 ---- */
     document.getElementById('btnSound').addEventListener('click', toggleSound);
+
+    /* VIS10：点击任意可点元素都播 tap（事件委托，click 捕获阶段）。
+       用 click 而非 pointerdown：程序化 .click() 也能出声，且只响一次不会叠；
+       已自带专属音效的交互（投球/受击/胜利…）不在 click 里重复播 tap；
+       音效开关 #btnSound：关→开时 tap 因静音不响、随后播 shake；开→关时先播 tap 再静音。
+       静音时 sfx() 仍记 sfxLog 但返回 false（不发声）。 */
+    document.addEventListener('click', function (e) {
+      const t = e.target;
+      if (!t || !t.closest) return;
+      let el = t.closest('button, .btn, .pet-card, .role-card, .dex-item, .move-btn, .menu-item, .leaflet-marker-icon, [role="button"]');
+      if (!el && t.classList && t.classList.contains('modal')) el = t;   // 点遮罩关弹窗也算点击
+      if (!el) return;
+      if (el.disabled || el.getAttribute('aria-disabled') === 'true') return;
+      sfx('tap');
+    }, true);
     updateSoundBtn();
     document.getElementById('btnCloseBattle').addEventListener('click', quitBattle);
     /* 攻击/换对手都走状态机：结算中（ACTING）重复点击直接忽略 */
@@ -5643,6 +5684,8 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
       meMarker: () => meMarker, meAccCircle: () => meAccCircle,
       /* VIS8：走路帧 */
       meWalkSprites: ME_WALK_SPRITES, meWalkGrids: ME_WALK, meWalk: () => meWalk,
+      /* VIS10：idle 呼吸帧（与野生宠同节奏） */
+      meIdleSprites: ME_IDLE_SPRITES, meIdle: () => meIdle, meIdleTick: meIdleTick,
       meWalkKick: meWalkKick, meWalkStop: meWalkStop,
       /* VIS4：定位点角色（5 个） */
       meRoles: ME_ROLES, meSprites: ME_SPRITES, meRoleIdx: meRoleIdx, setMeRole: setMeRole,

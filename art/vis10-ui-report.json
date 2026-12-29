@@ -1,0 +1,210 @@
+{
+ "checks": {
+  ".hud-pill 边框与底部卡片同为 1px（粗细一致）": {
+   "ok": true,
+   "detail": {
+    "pill": {
+     "border": "1px solid rgb(26, 37, 66)",
+     "shadow": "none"
+    },
+    "card": {
+     "border": "1px solid rgb(26, 37, 66)",
+     "shadow": "none"
+    }
+   }
+  },
+  ".hud-pill 内高光已去掉（box-shadow none）": {
+   "ok": true,
+   "detail": {
+    "border": "1px solid rgb(26, 37, 66)",
+    "shadow": "none"
+   }
+  },
+  "徽章 pill = 一个符号 + 数值，title 保留「徽章」": {
+   "ok": true,
+   "detail": {
+    "gym": "★0",
+    "gymTitle": "徽章",
+    "gymCount": "0",
+    "coin": "◆0",
+    "coinTitle": "金币",
+    "coinCount": "0",
+    "order": [
+     "regionPill",
+     "domainPill",
+     "explorePill",
+     "gymPill",
+     "coinPill"
+    ],
+    "explore": "探索 8%",
+    "coinFs": "10px",
+    "icoFs": "12px"
+   }
+  },
+  "金币 pill = 一个符号 + 数值，title 保留「金币」，数值仍 10px": {
+   "ok": true,
+   "detail": {
+    "gym": "★0",
+    "gymTitle": "徽章",
+    "gymCount": "0",
+    "coin": "◆0",
+    "coinTitle": "金币",
+    "coinCount": "0",
+    "order": [
+     "regionPill",
+     "domainPill",
+     "explorePill",
+     "gymPill",
+     "coinPill"
+    ],
+    "explore": "探索 8%",
+    "coinFs": "10px",
+    "icoFs": "12px"
+   }
+  },
+  "金币排在徽章后面（顺序 gymPill → coinPill）": {
+   "ok": true,
+   "detail": [
+    "regionPill",
+    "domainPill",
+    "explorePill",
+    "gymPill",
+    "coinPill"
+   ]
+  },
+  "页面标题 / HUD 标题 / 附近列表 均为「精灵」无「宠物」": {
+   "ok": true,
+   "detail": {
+    "title": "像素精灵 · LBS",
+    "hudTitle": "像素精灵LBS",
+    "near": "附近精灵",
+    "joined": "像素精灵 · LBS|像素精灵LBS|附近精灵"
+   }
+  },
+  "菜单三项：精灵 / 图鉴 / 角色": {
+   "ok": true,
+   "detail": [
+    "精灵 0",
+    "图鉴 0/5",
+    "角色"
+   ]
+  },
+  "点击按钮播 tap（sfxLog 有记录）": {
+   "ok": true,
+   "detail": [
+    "tap"
+   ]
+  },
+  "点击宠物卡片播 tap": {
+   "ok": true,
+   "detail": [
+    "tap"
+   ]
+  },
+  "静音时 sfx() 返回 false（不发声，但日志仍记）": {
+   "ok": true,
+   "detail": [
+    "tap"
+   ]
+  },
+  "音效开关：关→开只播 shake（tap 因静音不响，不叠）": {
+   "ok": true,
+   "detail": [
+    "tap",
+    "shake"
+   ]
+  },
+  "音效开关：开→关先播 tap 再静音（无叠音）": {
+   "ok": true,
+   "detail": [
+    "tap"
+   ]
+  },
+  "投球：tap（点击）+ throw（专属）各一次，语义不混": {
+   "ok": true,
+   "detail": [
+    "tap",
+    "throw",
+    "fail"
+   ]
+  },
+  "pageerror / console error 0": {
+   "ok": true,
+   "detail": []
+  }
+ },
+ "errors": [],
+ "style": {
+  "pill": {
+   "border": "1px solid rgb(26, 37, 66)",
+   "shadow": "none"
+  },
+  "card": {
+   "border": "1px solid rgb(26, 37, 66)",
+   "shadow": "none"
+  },
+  "top": {
+   "border": "0px none rgb(234, 241, 255)",
+   "shadow": "none"
+  },
+  "bottom": {
+   "border": "1px solid rgb(26, 37, 66)",
+   "shadow": "none"
+  }
+ },
+ "pills": {
+  "gym": "★0",
+  "gymTitle": "徽章",
+  "gymCount": "0",
+  "coin": "◆0",
+  "coinTitle": "金币",
+  "coinCount": "0",
+  "order": [
+   "regionPill",
+   "domainPill",
+   "explorePill",
+   "gymPill",
+   "coinPill"
+  ],
+  "explore": "探索 8%",
+  "coinFs": "10px",
+  "icoFs": "12px"
+ },
+ "text": {
+  "title": "像素精灵 · LBS",
+  "hudTitle": "像素精灵LBS",
+  "near": "附近精灵",
+  "joined": "像素精灵 · LBS|像素精灵LBS|附近精灵"
+ },
+ "menu": [
+  "精灵 0",
+  "图鉴 0/5",
+  "角色"
+ ],
+ "tap": {
+  "afterBtn": [
+   "tap"
+  ],
+  "afterCard": [
+   "tap"
+  ],
+  "mutedReturn": false,
+  "afterMute": [
+   "tap"
+  ]
+ },
+ "soundBtn": {
+  "on": [
+   "tap",
+   "shake"
+  ],
+  "off": [
+   "tap"
+  ]
+ },
+ "ball": [
+  "tap",
+  "throw",
+  "fail"
+ ]
+}

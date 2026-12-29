@@ -937,6 +937,37 @@ with sync_playwright() as pw:
           {'ids': sorted(page_frames.keys()),
            'frames': sum(len(v['idle']) + len(v['attack']) + len(v['hit']) for v in page_frames.values())})
 
+    # VIS10：玩家定位点与野生宠「同态」—— idle 帧 5 角色×2；animationName/时长与 .marker-pet 一致；两边都在动
+    vis10 = page.evaluate('''async () => {
+      const P = window.__mapPoc;
+      const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+      const cs = (sel) => { const el = document.querySelector(sel); if (!el) return null;
+        const c = getComputedStyle(el);
+        return { name: c.animationName, dur: c.animationDuration }; };
+      /* 取一只没带 .hl（点击高亮一次性动画）的野生宠做基准 */
+      const petEl = [...document.querySelectorAll('.marker-pet')].filter(e => !e.classList.contains('hl'))[0]
+                    || document.querySelector('.marker-pet');
+      const petCs = () => { const c = getComputedStyle(petEl);
+                            return { name: c.animationName, dur: c.animationDuration }; };
+      const out = { idle: P.meIdleSprites.length, frames: P.meIdleSprites.map(a => a.length),
+                    diff: P.meIdleSprites.every((a, i) => a[1] !== P.meSprites[i]),
+                    pet: petCs(), me: cs('.marker-me') };
+      const pet = () => { const e = document.querySelector('.marker-pet'); return e ? e.src : null; };
+      const me = () => { const e = document.querySelector('.marker-me'); return e ? e.src : null; };
+      const a = [], b = [];
+      for (let i = 0; i < 10; i++) { await sleep(110); a.push(pet()); b.push(me()); }
+      out.petDistinct = new Set(a).size; out.meDistinct = new Set(b).size;
+      return out;
+    }''')
+    check('VIS10：玩家定位点与野生宠同态（idle 帧 5×2 / animationName·时长一致 / 双方都在动）',
+          vis10['idle'] == 5 and all(f == 2 for f in vis10['frames']) and vis10['diff']
+          and vis10['pet'] and vis10['me']
+          and vis10['pet']['name'] == vis10['me']['name']
+          and vis10['pet']['dur'] == vis10['me']['dur']
+          and vis10['petDistinct'] > 1 and vis10['meDistinct'] > 1,
+          vis10)
+
+    page.wait_for_timeout(600)
     # 3) 显示尺寸只允许整数倍 32/64/96（用 computedStyle，弹窗隐藏时仍能读）
     # 4) marker 锚点语义：x = 宽/2、y = 高×30/32（脚底基线对齐）
     spec = page.evaluate('''() => {
@@ -1034,7 +1065,9 @@ with sync_playwright() as pw:
         const i = P.meRoleIdx();
         if (s === P.meSprites[i]) return 'static';
         const k = P.meWalkSprites[i].indexOf(s);
-        return k >= 0 ? ('walk' + k) : 'other';
+        if (k >= 0) return 'walk' + k;
+        const j = P.meIdleSprites[i].indexOf(s);   // VIS10：idle 呼吸帧不算走路
+        return j >= 0 ? 'idle' : 'other';
       };
       const me = P.me();
       const before = tag();
@@ -1053,9 +1086,9 @@ with sync_playwright() as pw:
     check('VIS8：走路帧（5 角色 × 2 帧 / 与静态帧不同 / 走动切帧 / 3s 回静态 / 尺寸锚点不变）',
           walk['n'] == 5 and all(f == 2 for f in walk['frames']) and all(walk['diff'])
           and all(walk['grids'])
-          and walk['before'] == 'static' and walk['seen'].get('walk0', 0) > 0
+          and walk['before'] in ('static', 'idle') and walk['seen'].get('walk0', 0) > 0
           and walk['seen'].get('walk1', 0) > 0 and walk['walkingClass']
-          and walk['after'] == 'static' and walk['iconSize'] == [32, 32]
+          and walk['after'] in ('static', 'idle') and walk['iconSize'] == [32, 32]
           and walk['iconAnchor'] == [16, 16] and walk['iconUrlStatic'],
           walk)
     check('闪光帧与普通帧 URL 不同（同外观异色调色盘，缓存带 #shiny）',
