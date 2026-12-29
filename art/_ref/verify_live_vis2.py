@@ -50,7 +50,8 @@ def main():
             hasEncBallPips: !!document.getElementById('encBallPips'),
             hasDataSub: document.getElementById('btnEncAttack') && document.getElementById('btnEncAttack').dataset.sub !== undefined,
             hasSell: /SELL_BASE/.test(document.documentElement.outerHTML),
-            hudBtns: ['btnDex','btnPets','btnBattle','btnShop','btnSound','btnNation'].map(id => !!document.getElementById(id)),
+            hudBtns: ['btnMenu','btnBattle','btnShop','btnSound','btnNation'].map(id => !!document.getElementById(id)),
+            menuItems: ['menuPets','menuDex','menuRole'].map(id => !!document.getElementById(id)),
             spriteIds: P.SPRITE_DATA.map(s => s.id),
             framesIds: Object.keys(P.FRAMES_DATA),
             markerSize: (function(){ const m = [...document.querySelectorAll('.marker-pet')][0]; return m ? Math.round(parseFloat(getComputedStyle(m).width)) : null; })()

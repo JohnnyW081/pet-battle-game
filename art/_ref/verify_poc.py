@@ -24,6 +24,14 @@ def check(name, ok, detail=None):
         print(line.encode('gbk', 'replace').decode('gbk'))
 
 
+def open_via_menu(page, item):
+    """VIS7：宠物/图鉴/角色 已并入 #btnMenu 菜单弹层（旧 #btnPets/#btnDex 隐藏锚点已删除）。
+    item ∈ {'menuPets','menuDex','menuRole'}。"""
+    page.click('#btnMenu')
+    page.wait_for_timeout(200)
+    page.click('#' + item)
+
+
 def new_page(pw, width, height):
     browser = pw.chromium.launch(channel='chrome', headless=True,
                                  args=['--no-proxy-server', '--force-device-scale-factor=1'])
@@ -773,7 +781,7 @@ with sync_playwright() as pw:
     page.wait_for_timeout(300)
 
     # ---- 交互：图鉴 ----
-    page.click('#btnDex')
+    open_via_menu(page, 'menuDex')
     page.wait_for_timeout(400)
     dex_items = page.evaluate('''() => ({
       count: document.querySelectorAll('#dexGrid .dex-item').length,
@@ -1010,6 +1018,46 @@ with sync_playwright() as pw:
           and me_roles['iconAnchor'] == [16, 16]
           and me_roles['switchOk'] and me_roles['savedRole'] == 1,
           me_roles)
+    # VIS8：走路帧（5 角色 × 2 帧，16×16 网格；走动时切帧，3s 无位移回静态；iconSize/anchor 不变）
+    walk = page.evaluate('''async () => {
+      const P = window.__mapPoc;
+      const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+      const out = { n: P.meWalkSprites.length, frames: [], diff: [], grids: [] };
+      for (let i = 0; i < P.meRoles.length; i++) {
+        out.frames.push(P.meWalkSprites[i].length);
+        out.diff.push(P.meWalkSprites[i].every(u => u !== P.meSprites[i]));
+        out.grids.push(P.meWalkGrids[i].every(g => g.length === 16 && g.every(row => row.length === 16)));
+      }
+      const tag = () => {
+        const el = document.querySelector('.marker-me');
+        const s = el ? el.src : '';
+        const i = P.meRoleIdx();
+        if (s === P.meSprites[i]) return 'static';
+        const k = P.meWalkSprites[i].indexOf(s);
+        return k >= 0 ? ('walk' + k) : 'other';
+      };
+      const me = P.me();
+      const before = tag();
+      P.applyPosition(me.lat + 0.00003, me.lng, 10, true);   // 走 ~3m
+      const seen = {};
+      for (let i = 0; i < 8; i++) { await sleep(150); const t = tag(); seen[t] = (seen[t] || 0) + 1; }
+      const walkingClass = !!document.querySelector('.marker-me.walking');
+      await sleep(3200);
+      const after = tag();
+      P.applyPosition(me.lat, me.lng, 10, true);             // 复位位置
+      const ic = P.meMarker() && P.meMarker().options.icon.options;
+      return { ...out, before, seen, walkingClass, after,
+               iconSize: ic && ic.iconSize, iconAnchor: ic && ic.iconAnchor,
+               iconUrlStatic: !!(ic && ic.iconUrl === P.meSprites[P.meRoleIdx()]) };
+    }''')
+    check('VIS8：走路帧（5 角色 × 2 帧 / 与静态帧不同 / 走动切帧 / 3s 回静态 / 尺寸锚点不变）',
+          walk['n'] == 5 and all(f == 2 for f in walk['frames']) and all(walk['diff'])
+          and all(walk['grids'])
+          and walk['before'] == 'static' and walk['seen'].get('walk0', 0) > 0
+          and walk['seen'].get('walk1', 0) > 0 and walk['walkingClass']
+          and walk['after'] == 'static' and walk['iconSize'] == [32, 32]
+          and walk['iconAnchor'] == [16, 16] and walk['iconUrlStatic'],
+          walk)
     check('闪光帧与普通帧 URL 不同（同外观异色调色盘，缓存带 #shiny）',
           spec['shinyDiff'] and spec['shinyCache'] > 0,
           {'shinyDiff': spec['shinyDiff'], 'shinyCacheKeys': spec['shinyCache']})
@@ -1024,7 +1072,7 @@ with sync_playwright() as pw:
           bool(f1) and changed >= 1, {'n': len(f1), 'changed': changed, 'idleFrames': spec['idleFrames']})
     page.screenshot(path='art/ui-frames-map.png')
     print('screenshot -> art/ui-frames-map.png (地图 64px 宠物 marker)')
-    page.click('#btnPets')
+    open_via_menu(page, 'menuPets')
     page.wait_for_timeout(600)
     page.screenshot(path='art/ui-frames-idle.png')
     print('screenshot -> art/ui-frames-idle.png (我的宠物 64px idle 帧)')
@@ -1142,13 +1190,13 @@ with sync_playwright() as pw:
     # 新截图：地图 32px 宠物 / 我的宠物带 ID / 图鉴编号
     page.screenshot(path='art/db-map-small.png')
     print('screenshot -> art/db-map-small.png (地图 32px 宠物 marker)')
-    page.click('#btnPets')
+    open_via_menu(page, 'menuPets')
     page.wait_for_timeout(600)
     page.screenshot(path='art/db-pets-id.png')
     print('screenshot -> art/db-pets-id.png (我的宠物面板 No./ID)')
     page.click('#btnClosePets')
     page.wait_for_timeout(300)
-    page.click('#btnDex')
+    open_via_menu(page, 'menuDex')
     page.wait_for_timeout(600)
     page.screenshot(path='art/db-dex-no.png')
     print('screenshot -> art/db-dex-no.png (图鉴编号)')
@@ -2379,7 +2427,7 @@ with sync_playwright() as pw:
     page.screenshot(path='art/p1-rest-legend.png')
     print('screenshot -> art/p1-rest-legend.png')
     page.evaluate("""() => { const P = window.__mapPoc; if (P.encounter()) P.fleeEncounter();
-      P.renderPets(); document.getElementById('btnPets').click(); }""")
+      document.getElementById('btnMenu').click(); document.getElementById('menuPets').click(); }""")
     page.wait_for_timeout(600)
     page.screenshot(path='art/p1-rest-pets.png')
     print('screenshot -> art/p1-rest-pets.png')

@@ -1,0 +1,308 @@
+{
+ "url": "http://127.0.0.1:8099/index.html",
+ "checks": {
+  "E1 CONFIG.EVOLVE_LV2=16 / EVOLVE_LV3=32；10 只进化形态已挂进 SPECIES_BY_ID（CONFIG.SPECIES 仍 5 只基础）": {
+   "ok": true,
+   "detail": {
+    "lv2": 16,
+    "lv3": 32,
+    "n": 10,
+    "ids": [
+     "metal_lv2",
+     "metal_lv3",
+     "wood_lv2",
+     "wood_lv3",
+     "water_lv2",
+     "water_lv3",
+     "fire_lv2",
+     "fire_lv3",
+     "earth_lv2",
+     "earth_lv3"
+    ],
+    "inSpeciesById": true,
+    "baseCount": 5
+   }
+  },
+  "E2 进化前是基础形态 fire（Lv.1），下一形态 = fire_lv2，门槛 Lv.16（未达标被拦）": {
+   "ok": true,
+   "detail": {
+    "st0": {
+     "uid": "PET-004-1MTE9P",
+     "sid": "fire",
+     "level": 1,
+     "exp": 0,
+     "hp": 47,
+     "iv": {
+      "hp": 15,
+      "atk": 15,
+      "def": 15,
+      "spd": 15
+     },
+     "nature": "balanced",
+     "rarity": "common",
+     "shiny": false,
+     "stats": {
+      "hp": 45,
+      "atk": 16,
+      "def": 8,
+      "spd": 15
+     },
+     "dex": 1
+    },
+    "tgt": {
+     "target": {
+      "speciesId": "fire_lv2",
+      "name": "炎狐",
+      "stage": 2,
+      "level": 16
+     },
+     "blocked": "需要 Lv.16 才能进化"
+    }
+   }
+  },
+  "E3 我的宠物里该行有「进化」按钮，Lv.1 时禁用且 title 写明需要 Lv.16": {
+   "ok": true,
+   "detail": {
+    "sid": "fire",
+    "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaX",
+    "srcLen": 1298,
+    "srcTail": "oLTB6PVo/v8AAAD//8pQSqEAAAAGSURBVAMAV8p4n/vWMsgAAAAASUVORK5CYII=",
+    "hasEvolve": true,
+    "evolveText": "进化",
+    "evolveDisabled": true,
+    "evolveTitle": "需要 Lv.16 才能进化",
+    "name": "火兔火 Lv.1"
+   }
+  },
+  "E4 升到 Lv.16 后「进化」按钮可点": {
+   "ok": true,
+   "detail": {
+    "sid": "fire",
+    "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaX",
+    "srcLen": 1286,
+    "srcTail": "wNY7lNpfq/8vAAAA//8IVYoLAAAABklEQVQDAJIleJ8Y+7thAAAAAElFTkSuQmCC",
+    "hasEvolve": true,
+    "evolveText": "进化",
+    "evolveDisabled": false,
+    "evolveTitle": "进化成 炎狐（uid 不变、属性提升）",
+    "name": "火兔火 Lv.16"
+   }
+  },
+  "E5 第一次点击只进入二次确认（sid 未变，按钮文案变「确认进化成…」）": {
+   "ok": true,
+   "detail": {
+    "mid": {
+     "sid": "fire",
+     "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaX",
+     "srcLen": 1258,
+     "srcTail": "bdB7PZr/HwAAAP//JwSMkAAAAAZJREFUAwAnPHifIaCdNgAAAABJRU5ErkJggg==",
+     "hasEvolve": true,
+     "evolveText": "确认进化成炎狐?（再点一次）",
+     "evolveDisabled": false,
+     "evolveTitle": "进化成 炎狐（uid 不变、属性提升）",
+     "name": "火兔火 Lv.16"
+    },
+    "sid": "fire"
+   }
+  },
+  "E6 进化成功：sid = fire_lv2、uid 不变、等级/经验/IV/性格保留": {
+   "ok": true,
+   "detail": {
+    "before": {
+     "sid": "fire",
+     "level": 16,
+     "iv": {
+      "hp": 15,
+      "atk": 15,
+      "def": 15,
+      "spd": 15
+     },
+     "nature": "balanced"
+    },
+    "after": {
+     "sid": "fire_lv2",
+     "level": 16,
+     "iv": {
+      "hp": 15,
+      "atk": 15,
+      "def": 15,
+      "spd": 15
+     },
+     "nature": "balanced"
+    }
+   }
+  },
+  "E7 进化后属性提升（种族值 ×1.25）：hp/atk/def/spd 均 >= 进化前": {
+   "ok": true,
+   "detail": {
+    "before": {
+     "hp": 167,
+     "atk": 60,
+     "def": 28,
+     "spd": 56
+    },
+    "after": {
+     "hp": 211,
+     "atk": 76,
+     "def": 36,
+     "spd": 72
+    }
+   }
+  },
+  "E8 进化后外观切到进化帧（img data-sid = fire_lv2，src 与进化前不同）": {
+   "ok": true,
+   "detail": {
+    "sid": "fire_lv2",
+    "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaX",
+    "srcLen": 1274,
+    "srcTail": "AHHA0tvH7u8/AAAA//+XMPhfAAAABklEQVQDAKdW/GdlMEKaAAAAAElFTkSuQmCC",
+    "hasEvolve": true,
+    "evolveText": "进化",
+    "evolveDisabled": true,
+    "evolveTitle": "需要 Lv.32 才能进化",
+    "name": "炎狐火 Lv.16"
+   }
+  },
+  "E9 进化不减图鉴 owned（同一只宠物）": {
+   "ok": true,
+   "detail": {
+    "before": 1,
+    "after": 1
+   }
+  },
+  "E10 lv2 形态的下一形态 = fire_lv3，门槛 Lv.32": {
+   "ok": true,
+   "detail": {
+    "target": {
+     "speciesId": "fire_lv3",
+     "name": "麒麟",
+     "stage": 3,
+     "level": 32
+    },
+    "blocked": "需要 Lv.32 才能进化"
+   }
+  },
+  "E11 Lv.32 再进化：sid = fire_lv3、uid 不变、属性再提升": {
+   "ok": true,
+   "detail": {
+    "sid": "fire_lv3",
+    "stats_before": {
+     "hp": 375,
+     "atk": 134,
+     "def": 64,
+     "spd": 127
+    },
+    "stats_after": {
+     "hp": 446,
+     "atk": 163,
+     "def": 78,
+     "spd": 149
+    }
+   }
+  },
+  "E12 lv3 是链尾：不再显示「进化」按钮，evolveTarget 返回 null": {
+   "ok": true,
+   "detail": {
+    "sid": "fire_lv3",
+    "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaX",
+    "srcLen": 1270,
+    "srcTail": "d4PacVvz/wcAAP//3enn3gAAAAZJREFUAwDERb/fTC0gJgAAAABJRU5ErkJggg==",
+    "hasEvolve": false,
+    "evolveText": "",
+    "evolveDisabled": null,
+    "evolveTitle": "",
+    "name": "麒麟火 Lv.32"
+   }
+  },
+  "E13 刷新后仍生效（localStorage 持久化）：sid=fire_lv3、uid/等级不变": {
+   "ok": true,
+   "detail": {
+    "uid": "PET-004-1MTE9P",
+    "sid": "fire_lv3",
+    "level": 32,
+    "exp": 0,
+    "hp": 70,
+    "iv": {
+     "hp": 15,
+     "atk": 15,
+     "def": 15,
+     "spd": 15
+    },
+    "nature": "balanced",
+    "rarity": "common",
+    "shiny": false,
+    "stats": {
+     "hp": 446,
+     "atk": 163,
+     "def": 78,
+     "spd": 149
+    },
+    "dex": 1
+   }
+  },
+  "E14 进化形态能正常开战：battle.my.sid=fire_lv3、属性可算、克制关系可用、无异常": {
+   "ok": true,
+   "detail": {
+    "type": "fire",
+    "tm": 0.67,
+    "mySid": "fire_lv3",
+    "myStats": {
+     "hp": 446,
+     "atk": 163,
+     "def": 78,
+     "spd": 149
+    },
+    "phase": "IDLE",
+    "name": "麒麟"
+   }
+  },
+  "E15 图鉴仍 5 格（基础物种），fire 那格带「已进化」标记": {
+   "ok": true,
+   "detail": {
+    "items": 5,
+    "mark": "进化×1",
+    "dn": "火兔火进化×1"
+   }
+  },
+  "E16 进化形态 idle/attack/hit 帧都能取到 dataURL（spriteFrameURL 查两张表）": {
+   "ok": true,
+   "detail": {
+    "fire_lv2": {
+     "idle": "data:image/png;base64,",
+     "atk": "data:image/png;base64,",
+     "hit": "data:image/png;base64,",
+     "ok": true
+    },
+    "fire_lv3": {
+     "idle": "data:image/png;base64,",
+     "atk": "data:image/png;base64,",
+     "hit": "data:image/png;base64,",
+     "ok": true
+    },
+    "metal_lv2": {
+     "idle": "data:image/png;base64,",
+     "atk": "data:image/png;base64,",
+     "hit": "data:image/png;base64,",
+     "ok": true
+    }
+   }
+  },
+  "E17 loadState() 后进化宠仍在（SPECIES_BY_ID 含进化 id，不会被过滤掉）": {
+   "ok": true,
+   "detail": true
+  },
+  "E18 全程 console error = 0": {
+   "ok": true,
+   "detail": []
+  },
+  "E19 全程 pageError = 0": {
+   "ok": true,
+   "detail": []
+  }
+ },
+ "console": [
+  "[warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "[warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+ ],
+ "pageErrors": []
+}

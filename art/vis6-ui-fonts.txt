@@ -1,0 +1,59 @@
+== 中文字号分布（computed font-size）==
+  12px    391 处
+  0px      12 处
+
+== 非 12px 的中文元素 ==
+  0px      button#btnPets.btn           宠物
+  0px      button#btnDex.btn            图鉴
+  0px      button#btnPets.btn           宠物
+  0px      button#btnDex.btn            图鉴
+  0px      button#btnPets.btn           宠物
+  0px      button#btnDex.btn            图鉴
+  0px      button#btnPets.btn           宠物
+  0px      button#btnDex.btn            图鉴
+  0px      button#btnPets.btn           宠物
+  0px      button#btnDex.btn            图鉴
+  0px      button#btnPets.btn           宠物
+  0px      button#btnDex.btn            图鉴
+
+== 12px 中文元素（去重前 40 条）==
+  div.hud-title                像素宠物
+  span#regionName              北京
+  span#domainName              水灵域
+  div#explorePill.hud-pill     探索 %
+  div#gymPill.hud-pill         徽章
+  div#coinPill.hud-pill        金币
+  button#btnNation.btn         全国
+  button#btnSound.btn          音效
+  button#btnMenu.btn           菜单
+  button#btnShop.btn           商店
+  button#btnBattle.btn.primary 对战
+  h3                           附近宠物
+  span#nearbySummary           发现  只
+  span.name                    金甲兽
+  span.type-tag.t-metal        金
+  span.ctr.up                  克
+  span.rarity-badge.r-rare     稀有
+  span.tier                    中
+  span.type-tag.t-water        水
+  span.ctr.down                被克
+  span.rarity-badge.r-epic     史诗
+  span.type-tag.t-earth        土
+  span.ctr.even                平
+  h2                           菜单
+  button#btnCloseMenu.btn.small 关闭
+  button#menuPets.btn.menu-item 宠物
+  button#menuDex.btn.menu-item 图鉴
+  button#menuRole.btn.menu-item 角色
+  button#btnClosePets.btn.small 关闭
+  div.pname                    火兔
+  span.type-tag.t-fire         火
+  div.pstat                    HP  · 攻  · 防  · 速
+  span.btn.small               出战中
+  button.btn.small             药水 2
+  button#btnCloseDex.btn.small 关闭
+  div.dc                       未发现
+  button#btnCloseRole.btn.small 关闭
+  span.rn                      红衣男孩
+  button#btnCloseShop.btn.small 关闭
+  div.shop-head                金币

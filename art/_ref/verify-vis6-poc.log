@@ -1,0 +1,133 @@
+[PASS] leaflet 已加载  -> object
+[PASS] 瓦片颜色全部落在暖色 SNES 调色板内（0 越界，v6 全图统一）  -> {'off': 0, 'sampled': 140445, 'palSize': 57}
+[PASS] 底图由矢量自绘层渲染（__vec 全覆盖 + v6 同时带 __snes）  -> {'tiles': 15, 'vec': 15, 'snes': 15}
+[PASS] 暖色 SNES 调色板就位（57 色，全图统一）  -> 57
+[PASS] 像素瓦片数量 > 0  -> 15
+[PASS] OpenFreeMap 矢量瓦片拉取成功（fetch>0 且失败=0，无降级）  -> {'fetches': 5, 'fails': 0, 'renders': 30, 'degraded': 0, 'snesN': 15, 'tilesN': 15, 'water': 438, 'green': 140639, 'roads': 45937, 'building': 0, 'props': 89}
+[PASS] 三种 zoom 都出图（z12 同层 / z15、z17 用 z14 数据 overzoom）  -> {'12': {'dz': 12, 'px': 65536}, '15': {'dz': 14, 'px': 65536}, '17': {'dz': 14, 'px': 65536}}
+[PASS] overzoom 正确：z>14 显示瓦片全部由 z14 数据渲染  -> {'dz': {'12': 12, '15': 14, '17': 14}, 'dataKeys': ['14/13490/6208', '14/13490/6207', '14/13489/6207', '12/3372/1552', '14/13489/6208'], 'maxDataZoom': 14}
+[PASS] 画面实锤：绿地像素存在（SNES stats green > 0，来自真实 landcover/landuse）  -> {'green': 140639, 'tiles': 15}
+[PASS] 画面实锤：道路像素存在（SNES stats roads > 0，来自真实 transportation）  -> {'roads': 45937}
+[PASS] 画面实锤：水体/绿地/道路像素合计 > 0 且瓦片全为 SNES  -> {'water': 438, 'snesN': 15, 'tilesN': 15}
+[PASS] 画面实锤：城市建筑轮廓像素存在（SNES stats building ≥ 0；z17 城区 > 0 由 verify_hefei_style 验证）  -> {'building': 0}
+[PASS] 画面实锤：props 已生成（SNES stats props > 0）  -> {'props': 89}
+[PASS] 矢量渲染可复现（同一瓦片两次渲染逐像素一致）  -> True
+[PASS] 矢量层/调色板导出到位（__mapPoc 可验收）  -> ok
+[PASS] POI 图标按 16×16 字符网格绘制（行宽全等）  -> {'gym': [16, 16]}
+[PASS] POI 图标 16×16 → 2× 显示 32×32 + 底部居中锚点 [16,32]  -> {'gym': [32, 32], 'marker': None}
+[PASS] POI 图标含 1px 纯黑外框（黑像素占比 8%~45%）  -> {'gym': 0.373}
+[PASS] POI 图标颜色 ≤16 色（含黑外框）  -> {'gym': [6, 6]}
+[PASS] 补给站图标资产已移除（POI_ICON.stop 不存在）  -> stop icon removed
+[PASS] 图层 z-order：底图 < overlay(灵域/迷雾/200m圈) < marker(POI/宠物) < popup  -> {'tile': 200, 'overlay': 400, 'shadow': 500, 'marker': 600, 'popup': 1200}
+[PASS] overlay 绘制顺序：灵域交界 → 标签 → 迷雾 → 200m 圈（源码分节有序）  -> [488659, 490699, 491470, 493797]
+[PASS] 矢量渲染/POI 导出到位（__mapPoc 可验收）  -> ok
+[PASS] 覆盖层 canvas 有内容  -> {'w': 910, 'h': 1380, 'opaquePx': 1172940, 'colors': 500}
+[PASS] 图鉴为 5 只（金木水火土）  -> 0/5
+[PASS] 精灵表就是 5 只五行  -> ['金甲兽/metal', '木芽灵/wood', '水泡鱼/water', '火兔/fire', '土壳龟/earth']
+[PASS] 灵域 HUD 已显示  -> 水灵域
+[PASS] 探索度已点亮（>0%）  -> 探索 8% visited=2
+[PASS] 宠物按灵域加权刷出  -> [{'name': '水泡鱼', 'type': 'water', 'dist': 155}, {'name': '水泡鱼', 'type': 'water', 'dist': 157}, {'name': '金甲兽', 'type': 'metal', 'dist': 160}, {'name': '水泡鱼', 'type': 'water', 'dist': 135}, {'name': '水泡鱼', 'type': 'water', 'dist': 137}, {'name': '土壳龟', 'type': 'earth', 'dist': 103}, {'name': '水泡鱼', 'type': 'water', 'dist': 116}, {'name': '土壳龟', 'type': 'earth', 'dist': 131}, {'name': '金甲兽', 'type': 'metal', 'dist': 104}, {'name': '土壳龟', 'type': 'earth', 'dist': 133}]
+[PASS] 宠物全在玩家 200m 内  -> 160
+[PASS] 道馆已生成、补给站为 0（z13 城域视野，POI 只剩道馆）  -> {'total': 17, 'stop': 0, 'gym': 17, 'marker': {'size': [32, 32], 'anchor': [16, 32]}}
+[PASS] 道馆 marker 用 32×32 图标 + 底部居中锚点  -> {'size': [32, 32], 'anchor': [16, 32]}
+[PASS] 缩放限制 3~18（z3 全国概览 + z18 极限放大，低缩放 LOD 见 verify_lowzoom）  -> [3, 18]
+[PASS] 五行相克表正确  -> {'metal': ['wood'], 'wood': ['earth'], 'earth': ['water'], 'water': ['fire'], 'fire': ['metal']}
+[PASS] WGS-84 直出：GPS 坐标到地图零偏移（矢量底图与 GPS 同系，不再纠偏）  -> 0.0000m
+[PASS] 源码已移除 GCJ-02 纠偏（矢量底图 WGS-84 直出）+ CONFIG.COORD.gcj02=false  -> {'gcjFn': False}
+[PASS] CONFIG.REGIONS：5 城齐全（北京/上海/广州/深圳/合肥）+ 半径 >0 + 坐标合法  -> {'names': ['北京', '上海', '广州', '深圳', '合肥'], 'radii': [45, 45, 40, 35, 35], 'ids': ['beijing', 'shanghai', 'guangzhou', 'shenzhen', 'hefei']}
+[PASS] regionAt：5 个中心各命中自身 + 中心外 10km 仍命中  -> {'centers': {'beijing': 'beijing', 'shanghai': 'shanghai', 'guangzhou': 'guangzhou', 'shenzhen': 'shenzhen', 'hefei': 'hefei'}, 'tenKm': {'beijing': 'beijing', 'shanghai': 'shanghai', 'guangzhou': 'guangzhou', 'shenzhen': 'shenzhen', 'hefei': 'hefei'}}
+[PASS] regionAt：区域外（[35,110] / 东京 / 南京 / 海洋）返回 null  -> {'chinaInland': None, 'tokyo': None, 'nanjing': None, 'ocean': None, 'badInput': None}
+[PASS] 城外：200m 内宠物 0 只 + POI 0 个（不刷不显）  -> {'cur': None, 'pets': 0, 'poi': 0}
+[PASS] 城外：点抓被拒（tryCatch=false）且 toast 含「仅开放」  -> {'rejected': False, 'toast': '当前版本仅开放：北京 / 上海 / 广州 / 深圳 / 合肥'}
+[PASS] 城外：HUD 显示「未开放」+ banner 提示 5 城 + 附近列表说明  -> {'pill': '未开放', 'banner': '当前版本仅开放 北京 · 上海 · 广州 · 深圳 · 合肥（当前位置暂未开放，地图可浏览但不能抓宠）', 'summary': '当前区域未开放', 'list': '当前区域未开放（仅开放 北京 / 上海 / 广州 / 深圳 / 合肥）'}
+[PASS] 城内（北京 demo）：恢复刷宠 ≥5 只且 ≤200m、POI 只有道馆（补给站 0）  -> {'pets': 6, 'poi': 0, 'stop': 0, 'maxDist': 185}
+[PASS] 城内：HUD 区域名显示「北京」且 banner 已收起  -> {'pill': '北京', 'banner': False}
+[PASS] 灵域不再整块 0.08 填充（alpha≈20 像素 <0.5%，仅像素字抗锯齿残留）  -> {'weakFillPx': 231, 'total': 156745, 'ratio': 0.00147}
+[PASS] 灵域交界 2px 黑缝存在（固定 0.75 档 alpha≈192）  -> {'seamPx': 251, 'total': 156745}
+[PASS] 灵域交界阶梯边 1px 属性色存在（固定 0.25 档 alpha≈64）  -> {'accent': {'metal': 0, 'wood': 212, 'water': 0, 'fire': 0, 'earth': 0}}
+[PASS] 灵域缝隙/阶梯边克制（合计 < 整屏 25%，不抢主体）  -> {'seam': 251, 'accent': 212, 'total': 156745}
+[PASS] 迷雾=整张暗幕（单一 alpha 占主导）+ 已探索区镂空，且 alpha 落固定档 0.5/0.75  -> {'total': 627900, 'holes': 41581, 'mode': 191, 'modeShare': 0.808, 'distinctAlpha': 246}
+[PASS] 200m 呼吸脉冲是独立 CSS 动画层（不逐帧重绘 overlay）  -> {'display': 'block', 'size': '437px', 'anim': 'ringPulse', 'dur': '3.2s'}
+[PASS] 200m 圈内填充用固定 0.25 档（alpha≈64，不再出现 0.055 这类随意值）  -> {'alpha(0.25)': 64}
+[PASS] 矢量渲染无随机噪声（z12/15/17 三张图越界像素=0 且可复现）  -> {'other': 0, 'deterministic': True}
+screenshot -> art/mobile-fix-zoomout.png (z12 缩小看范围)
+[PASS] z12 / z15 / z18 极限缩放都有像素化瓦片（全 SNES 渲染，0 越界色）  -> {12: {'snes': 15, 'bad': 0, 'total': 109230}, 15: {'snes': 15, 'bad': 0, 'total': 109230}, 18: {'snes': 15, 'bad': 0, 'total': 109230}}
+[PASS] 网络失败兜底：fetch 失败时页面不崩、瓦片仍有降级底图  -> {'before': {'fails': 0, 'degraded': 0}, 'after': {'fails': 30, 'degraded': 30}, 'tiles': 15, 'nonEmpty': 15, 'paletteOk': 15}
+[PASS] 网络失败兜底：降级底图也在矢量调色板内（不出现杂色/半透明）  -> {'before': {'fails': 0, 'degraded': 0}, 'after': {'fails': 30, 'degraded': 30}, 'tiles': 15, 'nonEmpty': 15, 'paletteOk': 15}
+[PASS] z12 视野内多张瓦片画面各不相同（道路/水/绿分布不同，非复制粘贴）  -> {'snes': 15}
+[PASS] 瓦片缓存命中后仍可见（visibility 不为 hidden）  -> {'n': 15, 'loaded': 15, 'hidden': 0, 'cache': 15}
+screenshot -> art/ui-polish.png
+[PASS] 点宠物能捕捉成功并入库（遭遇 → 投球 → 摇 3 下）  -> {'before': {'dex': 0, 'pets': 0}, 'encOpen': True, 'wildLv': 1, 'res': {'success': True, 'shakes': 3, 'chance': 0.22000000000000003}, 'after': {'dex': 1, 'pets': 1}, 'lastLv': 1, 'toast': '捕捉成功！金甲兽 Lv.1', 'dexText': '1/5', 'petBadge': '1'}
+[PASS] 捕捉后图鉴/宠物角标更新  -> {'before': {'dex': 0, 'pets': 0}, 'encOpen': True, 'wildLv': 1, 'res': {'success': True, 'shakes': 3, 'chance': 0.22000000000000003}, 'after': {'dex': 1, 'pets': 1}, 'lastLv': 1, 'toast': '捕捉成功！金甲兽 Lv.1', 'dexText': '1/5', 'petBadge': '1'}
+[PASS] 对战面板可开、双方精灵已就位  -> {'modalOpen': True, 'title': '对战 · 打 AI', 'myName': '金甲兽金', 'enemyName': '金甲兽金'}
+[PASS] 攻击 → 回合结算写进战斗日志  -> {'logLines': 3, 'log': ['野外出现了一只 金甲兽（Lv.3）！', '金甲兽 使用 金刃斩！造成 6 伤害', '金甲兽 使用 金刃斩！造成 8 伤害 暴击!'], 'myHp': '49/55', 'enemyHp': '67/75'}
+[PASS] 战斗可正常结束并给出结果按钮  -> 再来一次
+screenshot -> art/p1-moves-log.png
+Traceback (most recent call last):
+  File "D:\Agent\pet-battle-game\art\_ref\verify_poc.py", line 776, in <module>
+    page.click('#btnDex')
+    ~~~~~~~~~~^^^^^^^^^^^
+  File "C:\Users\Johnny\AppData\Local\Programs\Python\Python313\Lib\site-packages\playwright\sync_api\_generated.py", line 16300, in click
+    self._sync(
+    ~~~~~~~~~~^
+        self._impl_obj.click(
+        ^^^^^^^^^^^^^^^^^^^^^
+    ...<12 lines>...
+        )
+        ^
+    )
+    ^
+  File "C:\Users\Johnny\AppData\Local\Programs\Python\Python313\Lib\site-packages\playwright\_impl\_sync_base.py", line 124, in _sync
+    return task.result()
+           ~~~~~~~~~~~^^
+  File "C:\Users\Johnny\AppData\Local\Programs\Python\Python313\Lib\site-packages\playwright\_impl\page.py", line 1125, in click
+    return await self._main_frame.click(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<12 lines>...
+    )
+    ^
+  File "C:\Users\Johnny\AppData\Local\Programs\Python\Python313\Lib\site-packages\playwright\_impl\frame.py", line 587, in click
+    return await self._channel.click(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<13 lines>...
+    )
+    ^
+  File "C:\Users\Johnny\AppData\Local\Programs\Python\Python313\Lib\site-packages\playwright\_impl\channel_owner.py", line 387, in finish
+    raise e from None
+  File "C:\Users\Johnny\AppData\Local\Programs\Python\Python313\Lib\site-packages\playwright\_impl\channel_owner.py", line 352, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Johnny\AppData\Local\Programs\Python\Python313\Lib\site-packages\playwright\_impl\utils\zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+playwright._impl._errors.TimeoutError: Page.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator("#btnDex")
+    - locator resolved to <button class="btn" id="btnDex">图鉴</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - performing click action
+      - <span aria-hidden="true" class="menu-legacy">…</span> intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - performing click action
+      - <span aria-hidden="true" class="menu-legacy">…</span> intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    40 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - performing click action
+       - <span aria-hidden="true" class="menu-legacy">…</span> intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+    - waiting for element to be visible, enabled and stable
+

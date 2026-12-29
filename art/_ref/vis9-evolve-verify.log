@@ -1,0 +1,13 @@
+[PASS] sprites-evolve.json 恰好 10 只且 id = <基础>_lv2/_lv3（覆盖 5 基础）  -> {"got": ["earth_lv2", "earth_lv3", "fire_lv2", "fire_lv3", "metal_lv2", "metal_lv3", "water_lv2", "water_lv3", "wood_lv2", "wood_lv3"], "want": ["earth_lv2", "earth_lv3", "fire_lv2", "fire_lv3", "metal_lv2", "metal_lv3", "water_lv2", "water_lv3", "wood_lv2", "wood_lv3"]}
+[PASS] 基础 species-db 仍恰好 5 只（路线1：不进 species-db）  -> ["metal", "wood", "water", "fire", "earth"]
+[PASS] 进化链闭合（基础→lv2→lv3，lv3 链尾）且与 species-db.evolution 引用一致  -> {"bad": []}
+[PASS] 进化形态 dexNo 唯一且为 6..15 连续  -> [6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+[PASS] sprites-evolve 每只 32×32、字符全在 palette 内、5 色全用、anchor=[16,30]  -> {"bad": []}
+[PASS] frames-evolve：10 只 × (idle4/attack4/hit1)，帧形 32×32 且字符合法，anchor 一致  -> {"bad": [], "keys": 10}
+[PASS] index.html 内联 SPRITE_DATA_EVOLVE 与 art/sprites-evolve.json 深相等  -> {"inlineBytes": 13299}
+[PASS] index.html 内联 FRAMES_DATA_EVOLVE 与 art/frames-evolve.json 深相等  -> {"inlineBytes": 101567}
+[PASS] index.html 内联 SPECIES_DB 与 art/species-db.json 深相等  -> {"inlineBytes": 2630}
+[PASS] 内联 SPRITE_DATA_EVOLVE 与基础 SPRITE_DATA 无 id 冲突  -> {"base": ["earth", "fire", "metal", "water", "wood"], "overlap": []}
+[PASS] index.html 含 EVOLVE_LV2 / EVOLVE_LV3 与 evolvePet 源码
+
+=== EVOLVE VERIFY: 11/11 PASS ===

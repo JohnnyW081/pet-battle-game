@@ -1,0 +1,15 @@
+fire Lv1 火兔 bbox=(6, 2, 28, 30) bbox_cx=17.0 foot_cx=14.5 eye_top=18 thick=0 OK
+fire Lv2 炎狐 bbox=(3, 6, 28, 30) bbox_cx=15.5 foot_cx=15.5 eye_top=15 thick=0 OK
+fire Lv3 麒麟 bbox=(6, 3, 28, 30) bbox_cx=17.0 foot_cx=14.5 eye_top=12 thick=0 OK
+wood Lv1 雏鸟 bbox=(8, 5, 26, 30) bbox_cx=17.0 foot_cx=15.5 eye_top=18 thick=0 OK
+wood Lv2 展翼鸟 bbox=(1, 10, 30, 30) bbox_cx=15.5 foot_cx=16.0 eye_top=15 thick=0 OK
+wood Lv3 凤凰 bbox=(1, 3, 30, 30) bbox_cx=15.5 foot_cx=16.0 eye_top=12 thick=0 OK
+earth Lv1 小龟 bbox=(4, 12, 28, 30) bbox_cx=16.0 foot_cx=16.0 eye_top=18 thick=0 OK
+earth Lv2 四足兽 bbox=(2, 15, 30, 30) bbox_cx=16.0 foot_cx=16.0 eye_top=18 thick=0 OK
+earth Lv3 龙龟 bbox=(1, 7, 30, 30) bbox_cx=15.5 foot_cx=15.5 eye_top=19 thick=0 OK
+metal Lv1 小猴 bbox=(6, 5, 27, 30) bbox_cx=16.5 foot_cx=14.5 eye_top=18 thick=0 OK
+metal Lv2 长臂猿 bbox=(4, 5, 29, 30) bbox_cx=16.5 foot_cx=15.5 eye_top=13 thick=0 OK
+metal Lv3 猴王 bbox=(3, 8, 30, 30) bbox_cx=16.5 foot_cx=15.0 eye_top=11 thick=0 OK
+water Lv1 小鲨 bbox=(7, 3, 27, 30) bbox_cx=17.0 foot_cx=15.0 eye_top=18 thick=0 OK
+water Lv2 双鳍鲨 bbox=(4, 2, 30, 30) bbox_cx=17.0 foot_cx=16.0 eye_top=16 thick=0 OK
+water Lv3 巨鲨 bbox=(4, 1, 30, 30) bbox_cx=17.0 foot_cx=15.5 eye_top=15 thick=0 OK

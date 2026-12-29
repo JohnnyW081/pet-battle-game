@@ -1,0 +1,39 @@
+A = index.html.bak-vis9-lead  (599095 chars / 5581 lines)
+B = WORK  (720687 chars / 5715 lines)
+
+=== CONFIG (110 keys in HEAD, 113 in WORK) ===
+ADDED    EVOLVE_LV2                   16
+ADDED    EVOLVE_LV3                   32
+ADDED    EVOLVE_STAT_MULT             { lv2: 1.25, lv3: 1.5 }
+(no numeric CONFIG value changed)
+
+=== CORE FUNCTIONS ===
+SAME   haversine        (315 chars)
+SAME   typeMult         (208 chars)
+SAME   calcDamage       (209 chars)
+SAME   moveDamage       (833 chars)
+SAME   catchChanceFor   (407 chars)
+SAME   curCatchChance   (240 chars)
+SAME   tryCatch         (486 chars)
+SAME   statsFor         (826 chars)
+SAME   petHp            (106 chars)
+SKIP  gainExp          (not found in either)
+SKIP  rollWildPet      (not found in either)
+SAME   spawnWildPet     (2328 chars)
+SKIP  spawnPetsNear    (not found in either)
+SKIP  refreshSpawns    (not found in either)
+SAME   onPosition       (94 chars)
+SKIP  startGeo         (not found in either)
+SAME   openEncounter    (1690 chars)
+SAME   openBattle       (322 chars)
+SKIP  endBattle        (not found in either)
+
+=== PHASE / GPS / SPAWN TOUCHPOINTS ===
+watchPosition            HEAD=1    WORK=1    
+getCurrentPosition       HEAD=0    WORK=0    
+\.phase\s*=              HEAD=22   WORK=22   
+SPAWN_                   HEAD=17   WORK=17   
+RARITY\[                 HEAD=11   WORK=11   
+
+=== VERDICT ===
+changed core items: 0

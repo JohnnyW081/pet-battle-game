@@ -135,6 +135,60 @@ check('index.html 内联 SPECIES_DB 与 species-db.json 深相等', inline == db
 check('源码含 PET-<dexNo>-<base36> 个体 ID 规则',
       'PET-' in html and '[0-9A-Z]{6}' in html and 'function nextPetUid' in html, None)
 
+# 10) 进化链（VIS9 路线1）：每只基础物种挂 evolution{lv2,lv3}，引用 sprites-evolve.json 且闭合
+EVO_JSON = os.path.join(ROOT, 'sprites-evolve.json')
+evo = {e['id']: e for e in load(EVO_JSON)} if os.path.exists(EVO_JSON) else {}
+evo_rows = []
+bad_evo = []
+for s in species:
+    sid = s['speciesId']
+    ev = s.get('evolution')
+    if not isinstance(ev, dict) or set(ev.keys()) != {'lv2', 'lv3'}:
+        bad_evo.append({'id': sid, 'why': 'evolution 缺 lv2/lv3'})
+        continue
+    for key, lv in (('lv2', 2), ('lv3', 3)):
+        e = ev[key]
+        eid = e.get('speciesId')
+        want = '%s_lv%d' % (sid, lv)
+        if eid != want:
+            bad_evo.append({'id': sid, 'key': key, 'why': 'speciesId 应为 ' + want, 'got': eid})
+        if eid not in evo:
+            bad_evo.append({'id': sid, 'key': key, 'why': 'sprites-evolve.json 无此形态', 'speciesId': eid})
+            continue
+        src = evo[eid]
+        if src.get('name') != e.get('name'):
+            bad_evo.append({'id': sid, 'key': key, 'why': 'name 与 sprites-evolve.json 不一致'})
+        if src.get('level') != lv or e.get('level') != lv:
+            bad_evo.append({'id': sid, 'key': key, 'why': 'level 不一致'})
+        if src.get('element') != s.get('element'):
+            bad_evo.append({'id': sid, 'key': key, 'why': 'element 与基础物种不一致'})
+        evo_rows.append(e)
+check('每只基础物种都有 evolution{lv2,lv3}，且 speciesId/name/level/element 与 art/sprites-evolve.json 一致',
+      not bad_evo and len(evo_rows) == 10, {'bad': bad_evo, 'evolveRows': len(evo_rows)})
+
+# 11) 进化链闭合
+chain_bad = []
+for s in species:
+    ev = s.get('evolution') or {}
+    l2 = (ev.get('lv2') or {}).get('speciesId')
+    l3 = (ev.get('lv3') or {}).get('speciesId')
+    src2 = evo.get(l2) or {}
+    src3 = evo.get(l3) or {}
+    if src2.get('evolvesFrom') != s['speciesId']:
+        chain_bad.append({'id': l2, 'why': 'lv2.evolvesFrom != 基础 speciesId'})
+    if src2.get('evolveTo') != l3:
+        chain_bad.append({'id': l2, 'why': 'lv2.evolveTo != lv3 speciesId'})
+    if src3.get('evolvesFrom') != l2:
+        chain_bad.append({'id': l3, 'why': 'lv3.evolvesFrom != lv2 speciesId'})
+    if src3.get('evolveTo') is not None:
+        chain_bad.append({'id': l3, 'why': 'lv3.evolveTo 应为 null'})
+check('进化链闭合（基础→lv2→lv3，lv3 为链尾）', not chain_bad, {'bad': chain_bad})
+
+# 12) 进化形态 dexNo 6..15 唯一连续
+int_nos = [n for n in (e.get('dexNo') for e in evo_rows) if isinstance(n, int)]
+check('进化形态 dexNo 唯一且为 6..15 连续（10 只）',
+      sorted(int_nos) == list(range(6, 16)) and len(set(int_nos)) == 10, int_nos)
+
 passed = sum(1 for _, ok, _ in results if ok)
 failed = [n for n, ok, _ in results if not ok]
 print('\n=== SPECIES DB VERIFY: %d/%d PASS ===' % (passed, len(results)))

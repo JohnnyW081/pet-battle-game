@@ -280,20 +280,20 @@
     "E21 药水回复 ceil(maxHp*0.5) 且封顶、扣 1 瓶并持久化": {
       "ok": true,
       "detail": {
-        "maxHp": 174,
+        "maxHp": 165,
         "got": {
           "r": {
             "ok": true,
-            "healed": 87,
-            "hp": 88,
-            "maxHp": 174,
+            "healed": 83,
+            "hp": 84,
+            "maxHp": 165,
             "potions": 1
           },
-          "hp": 88,
-          "maxHp": 174,
+          "hp": 84,
+          "maxHp": 165,
           "potions": 1,
           "savedPotions": 1,
-          "savedHp": 88
+          "savedHp": 84
         }
       }
     },
@@ -302,12 +302,12 @@
       "detail": {
         "r": {
           "ok": true,
-          "healed": 87,
-          "hp": 87,
-          "maxHp": 174,
+          "healed": 83,
+          "hp": 83,
+          "maxHp": 165,
           "potions": 0
         },
-        "hp": 87,
+        "hp": 83,
         "potions": 0
       }
     },
@@ -319,8 +319,8 @@
           "why": "full"
         },
         "potions": 1,
-        "hp": 174,
-        "maxHp": 174
+        "hp": 165,
+        "maxHp": 165
       }
     },
     "E24 0 瓶拒绝用药（why=no-potion）": {
@@ -351,7 +351,7 @@
       "detail": {
         "open": true,
         "sheetW": 366,
-        "sheetH": 331,
+        "sheetH": 340,
         "scrollW": 362,
         "clientW": 362,
         "docScrollW": 390,
@@ -400,17 +400,17 @@
             "dexShiny": {},
             "pets": [
               {
-                "uid": "PET-001-K8NH6W",
+                "uid": "PET-001-YAV84O",
                 "sid": "metal",
                 "level": 12,
                 "exp": 80,
                 "rarity": "common",
                 "shiny": false,
                 "iv": {
-                  "hp": 21,
-                  "atk": 26,
-                  "def": 12,
-                  "spd": 4
+                  "hp": 10,
+                  "atk": 0,
+                  "def": 28,
+                  "spd": 25
                 },
                 "nature": "hardy",
                 "hp": 1
@@ -432,7 +432,7 @@
                 "hp": 1
               }
             ],
-            "active": "PET-001-K8NH6W",
+            "active": "PET-001-YAV84O",
             "visited": [
               "38801,13301",
               "38802,13301"
@@ -442,7 +442,7 @@
                 "name": "测试道场",
                 "type": "fire",
                 "wins": 1,
-                "firstClear": 1798520862713
+                "firstClear": 1798541427872
               }
             },
             "balls": {
@@ -481,14 +481,26 @@
         ]
       }
     },
-    "E29 顶栏 6 按钮（含商店）+ 金币 pill 在 390px 不溢出/不重叠": {
-      "ok": false,
+    "E29 顶栏 5 个可见按钮（全国/音效/菜单/商店/对战）+ 菜单弹层 3 项，390px 不溢出/不重叠": {
+      "ok": true,
       "detail": {
-        "count": 7,
+        "count": 5,
+        "ids": [
+          "btnNation",
+          "btnSound",
+          "btnMenu",
+          "btnShop",
+          "btnBattle"
+        ],
         "overlap": false,
         "docScrollW": 390,
         "inView": true,
-        "hudH": 56
+        "menuItems": [
+          "menuPets",
+          "menuDex",
+          "menuRole"
+        ],
+        "hudH": 57
       }
     },
     "E30 我的宠物面板每行有「药水」按钮且不溢出": {
@@ -534,7 +546,7 @@
           2,
           3
         ],
-        "lastAt": 1798520873637
+        "lastAt": 1798541440887
       }
     },
     "E34 自然回血封顶 maxHp、满血时不动": {
@@ -542,8 +554,8 @@
       "detail": {
         "healedFull": 0,
         "h2": 1,
-        "hp": 174,
-        "maxHp": 174
+        "hp": 165,
+        "maxHp": 165
       }
     },
     "E35 全程 console error = 0": {
@@ -561,7 +573,5 @@
     "[warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
   ],
   "pageErrors": [],
-  "failures": [
-    "E29 顶栏 6 按钮（含商店）+ 金币 pill 在 390px 不溢出/不重叠"
-  ]
+  "failures": []
 }

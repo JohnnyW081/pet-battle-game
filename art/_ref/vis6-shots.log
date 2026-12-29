@@ -1,0 +1,55 @@
+{
+ "topLine": "1px solid rgb(26, 37, 66)",
+ "botLine": "1px solid rgb(26, 37, 66)",
+ "topShadow": "none",
+ "botShadow": "none",
+ "btns": [
+  {
+   "id": "btnNation",
+   "w": 40,
+   "right": 204,
+   "fs": "12px"
+  },
+  {
+   "id": "btnSound",
+   "w": 40,
+   "right": 248,
+   "fs": "12px"
+  },
+  {
+   "id": "btnMenu",
+   "w": 40,
+   "right": 292,
+   "fs": "12px"
+  },
+  {
+   "id": "btnShop",
+   "w": 40,
+   "right": 336,
+   "fs": "12px"
+  },
+  {
+   "id": "btnBattle",
+   "w": 40,
+   "right": 380,
+   "fs": "12px"
+  }
+ ],
+ "fontSizes": {
+  ".hud-title": "12px",
+  ".hud-pill": "12px",
+  ".hud-actions .btn": "12px",
+  ".bottom-head h3": "12px",
+  ".bottom-head span": "12px",
+  ".pet-card .name": "12px",
+  ".pet-card .dist": "12px",
+  ".pet-card .lv": "12px"
+ },
+ "docScrollW": 390,
+ "hudTop": 0
+}
+MENU: {"open": true, "items": ["³èÎï 0", "Í¼¼ø 0/5", "½ÇÉ«"], "petCount": "0", "dexCount": "0/5"}
+AFTER MENU->PETS: {"petsOpen": true, "menuOpen": false}
+menuDex -> dexModal open: True
+menuRole -> roleModal open: True
+pageerrors: []

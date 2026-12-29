@@ -420,20 +420,27 @@ def main():
             const a = rects[i], b = rects[j];
             if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) overlap = true;
           }
-          return { count: btns.length, overlap: overlap,
+          return { count: btns.length, ids: btns.map(b => b.id), overlap: overlap,
                    docScrollW: document.documentElement.scrollWidth,
                    inView: rects.every(r => r.right <= 390 && r.width > 0),
+                   menuItems: [...document.querySelectorAll('#menuModal .menu-items .btn')].map(b => b.id),
                    hudH: Math.round(document.querySelector('.hud-top').getBoundingClientRect().height) };
         }""")
-        check('E29 顶栏 6 按钮（含商店）+ 金币 pill 在 390px 不溢出/不重叠',
-              topbar['count'] == 6 and not topbar['overlap'] and topbar['docScrollW'] <= 390
+        # VIS7：宠物/图鉴/角色 已并入「菜单」弹层；旧 #btnPets/#btnDex 隐藏锚点已删除
+        check('E29 顶栏 5 个可见按钮（全国/音效/菜单/商店/对战）+ 菜单弹层 3 项，390px 不溢出/不重叠',
+              topbar['count'] == 5
+              and set(topbar['ids']) == {'btnNation', 'btnSound', 'btnMenu', 'btnShop', 'btnBattle'}
+              and set(topbar['menuItems']) == {'menuPets', 'menuDex', 'menuRole'}
+              and not topbar['overlap'] and topbar['docScrollW'] <= 390
               and topbar['inView'], topbar)
 
         page.click('#btnShop')
         page.wait_for_timeout(300)
         page.click('#btnCloseShop')
         page.wait_for_timeout(200)
-        page.click('#btnPets')
+        page.click('#btnMenu')
+        page.wait_for_timeout(200)
+        page.click('#menuPets')
         page.wait_for_timeout(500)
         pets_ui = page.evaluate("""() => {
           const rows = [...document.querySelectorAll('#petsList .pet-row')];

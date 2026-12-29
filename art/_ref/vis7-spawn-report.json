@@ -1,0 +1,141 @@
+{
+ "url": "http://127.0.0.1:8099/index.html",
+ "checks": {
+  "W1 CONFIG.SPAWN_REFRESH_MS = 10000（单点可调）": {
+   "ok": true,
+   "detail": {
+    "ms": 10000,
+    "min": 6,
+    "max": 10,
+    "gap": 14,
+    "radius": 200,
+    "lod": 12
+   }
+  },
+  "W2 补齐参数未改（SPAWN_COUNT_MIN=6 / MAX=10 / PET_MIN_GAP_M=14 / SPAWN_RADIUS_M=200 / LOD_MAX_ZOOM=12）": {
+   "ok": true,
+   "detail": {
+    "ms": 10000,
+    "min": 6,
+    "max": 10,
+    "gap": 14,
+    "radius": 200,
+    "lod": 12
+   }
+  },
+  "W3 定时刷新器已启动且间隔 = CONFIG.SPAWN_REFRESH_MS（10000）": {
+   "ok": true,
+   "detail": {
+    "running": true,
+    "ms": 10000,
+    "ticks": 0,
+    "intervalCount": 1
+   }
+  },
+  "W4 等 11s 后定时器至少触发 1 次（ticks 递增）": {
+   "ok": true,
+   "detail": {
+    "ticks_before": 0,
+    "ticks_after": 1
+   }
+  },
+  "W5 数量 <6 时一次刷新补齐到 6~10 只": {
+   "ok": true,
+   "detail": {
+    "before": 7,
+    "after_delete": 1,
+    "after_tick": 9
+   }
+  },
+  "W6 补齐后全部落在 200m 内且间距 ≥ PET_MIN_GAP_M(14m)": {
+   "ok": true,
+   "detail": {
+    "maxDist": 187.7,
+    "gapsOk": true
+   }
+  },
+  "W7 数量已足时再刷新不整批换血：原有 marker key 与坐标全部保留、无新增": {
+   "ok": true,
+   "detail": {
+    "count_a": 9,
+    "count_b": 9,
+    "kept": true,
+    "same_set": true
+   }
+  },
+  "W8 走出 200m 的野生宠在一次刷新后被移除": {
+   "ok": true,
+   "detail": {
+    "added": true,
+    "dist": 444.77970657798846
+   }
+  },
+  "W9 低缩放 z<12 时刷新被跳过（宠物数量不变、不补不删）": {
+   "ok": true,
+   "detail": {
+    "before": {
+     "zoom": 8,
+     "n": 9
+    },
+    "after": {
+     "zoom": 8,
+     "n": 9
+    }
+   }
+  },
+  "W10 回到 z>=12 后刷新恢复，宠物补齐到 6~10": {
+   "ok": true,
+   "detail": {
+    "zoom": 16,
+    "n": 9
+   }
+  },
+  "W11 stopSpawnTimer() 后定时器已停（running=false 且 11s 内 ticks 不再增长）": {
+   "ok": true,
+   "detail": {
+    "after_stop": {
+     "running": false,
+     "ms": 10000,
+     "ticks": 6,
+     "intervalCount": 0
+    },
+    "after_wait": {
+     "running": false,
+     "ms": 10000,
+     "ticks": 6,
+     "intervalCount": 0
+    }
+   }
+  },
+  "W12 重复调用 startSpawnTimer() 不叠加（仍为单一定时器）": {
+   "ok": true,
+   "detail": {
+    "running": true,
+    "ms": 10000,
+    "ticks": 6,
+    "intervalCount": 1
+   }
+  },
+  "W13 pagehide 时自动清理定时器（running=false）": {
+   "ok": true,
+   "detail": {
+    "running": false,
+    "ms": 10000,
+    "ticks": 6,
+    "intervalCount": 0
+   }
+  },
+  "W14 全程 console error = 0": {
+   "ok": true,
+   "detail": []
+  },
+  "W15 全程 pageError = 0": {
+   "ok": true,
+   "detail": []
+  }
+ },
+ "console": [
+  "[warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+ ],
+ "pageErrors": []
+}

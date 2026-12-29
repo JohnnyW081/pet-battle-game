@@ -1,0 +1,27 @@
+校验文件: D:\Agent\pet-battle-game\art\frames.json
+[OK] JSON 解析成功
+[OK] 顶层含 5 个 id: metal, wood, water, fire, earth
+[OK] metal: anchor=[16, 30]
+[OK] metal: 帧数 idle=4 attack=4 hit=1
+[OK] metal: palette 与规范 5 色一致
+[OK] metal: 9 帧网格/基线/调色盘检查完成
+[OK] wood: anchor=[16, 30]
+[OK] wood: 帧数 idle=4 attack=4 hit=1
+[OK] wood: palette 与规范 5 色一致
+[OK] wood: 9 帧网格/基线/调色盘检查完成
+[OK] water: anchor=[16, 30]
+[OK] water: 帧数 idle=4 attack=4 hit=1
+[OK] water: palette 与规范 5 色一致
+[OK] water: 9 帧网格/基线/调色盘检查完成
+[OK] fire: anchor=[16, 30]
+[OK] fire: 帧数 idle=4 attack=4 hit=1
+[OK] fire: palette 与规范 5 色一致
+[OK] fire: 9 帧网格/基线/调色盘检查完成
+[OK] earth: anchor=[16, 30]
+[OK] earth: 帧数 idle=4 attack=4 hit=1
+[OK] earth: palette 与规范 5 色一致
+[OK] earth: 9 帧网格/基线/调色盘检查完成
+[OK] 可复现: build_frames.py 重算结果与 frames.json 完全一致
+[OK] preview-frames.html 存在且内联 frames 数据 + image-rendering: pixelated
+----------------------------------------------------
+结果: 全部校验通过（5 只 × idle/attack/hit）

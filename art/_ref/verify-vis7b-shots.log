@@ -1,0 +1,21 @@
+[PASS] 遭遇面板可打开  -> True
+[PASS] 遭遇面板 390×844 无横向溢出  -> {'l': 12, 'r': 378, 't': 157, 'b': 687, 'w': 366, 'h': 530, 'scrollW': 362, 'clientW': 362}
+[PASS] 遭遇面板关键按钮都在视口内可点（含主操作 / 两个球 / 逃跑）  -> []
+[PASS] 主操作「攻击」视觉权重大于次要按钮（金色 primary 通栏 + 全宽网格行，球按钮为蓝灰半宽）  -> {'vw': 390, 'vh': 844, 'docScrollW': 390, 'sheet': {'l': 12, 'r': 378, 't': 157, 'b': 687, 'w': 366, 'h': 530, 'scrollW': 362, 'clientW': 362}, 'btnCount': 4, 'badBtns': [], 'fontAtk': 12, 'fontBall': 12, 'fontMove': 12, 'hint': '选择行动', 'imgSizes': [64, 64, 64, 64]}
+[PASS] 精灵显示尺寸仍为整数倍 64  -> [64, 64, 64, 64]
+[PASS] 攻击按钮文本 = 第 1 个攻击招名（副标题走 ::after，不进 textContent）  -> {'txt': '火花', 'move': '火花', 'sub': '火 · 威力 40', 'shown': '"火 · 威力 40"'}
+[PASS] 点击当下就出反馈（同步快照：我方 atk 出手 + 野生 hit 受击 + 伤害飘字）  -> {'t': 1040, 'my': 'fighter atk', 'wild': 'fighter hit', 'floats': ['dmg-float|-8']}
+[PASS] 点击后反馈及时（MutationObserver 记录的 atk/hit/飘字首事件 ≤ 2.5s，机器负载下留余量）  -> {'lunge': [1042, 1733], 'hit': [1042, 1733], 'float': [1043, 1733]}
+[PASS] 两次行动都带位移+受击 class（攻击位移 + 受击反馈 ≥2 种）  -> [{'id': 'encMyFighter', 'cls': 'fighter atk', 't': 1042}, {'id': 'encWildFighter', 'cls': 'fighter hit', 't': 1042}, {'id': 'encMyFighter', 'cls': 'fighter', 't': 1145}, {'id': 'encWildFighter', 'cls': 'fighter', 't': 1146}, {'id': 'encMyFighter', 'cls': 'fighter hit', 't': 1733}, {'id': 'encWildFighter', 'cls': 'fighter atk', 't': 1733}, {'id': 'encWildFighter', 'cls': 'fighter', 't': 2012}, {'id': 'encMyFighter', 'cls': 'fighter', 't': 2078}]
+[PASS] 受击/出手 CSS 动画时长 ≤ 0.5s  -> [{'anim': 'none', 'dur': '0s'}, {'anim': 'none', 'dur': '0s'}]
+[PASS] 伤害飘字颜色区分（普通白 / 克制金 / 被抵抗灰蓝 / 暴击黄 四种互不相同）  -> {'normal': 'rgb(255, 255, 255)', 'strong': 'rgb(251, 191, 36)', 'weak': 'rgb(148, 163, 184)', 'crit': 'rgb(253, 224, 71)'}
+[PASS] 摇球有悬念节奏动画（ballShake，时长 ≤ SHAKE_MS 500ms）+ 3 格计数  -> {'stageShow': True, 'cls': 'pball shaking', 'anim': 'ballShake', 'dur': '0.48s', 'pipsOn': 1, 'pips': 3, 'phase': 'SHAKING'}
+[PASS] 对战面板 390×844 无横向溢出  -> {'l': 12, 'r': 378, 't': 144, 'b': 700, 'w': 366, 'h': 556, 'scrollW': 362, 'clientW': 362}
+[PASS] 对战面板招式按钮 4 个都在视口内可点  -> []
+[PASS] 对战精灵尺寸整数倍 64  -> [64, 64, 64, 64]
+[PASS] 招式按钮含 名称/属性/PP/威力 四要素且尺寸够大（≥54×80）  -> [{'name': '火花', 'pp': 'PP 20/20', 'pow': '威力 40', 'tag': '火', 'h': 65, 'w': 164, 'stripe': 'linear-gradient(90deg, rgb(251, 146, 60) 0px, rgb(251, 146, '}, {'name': '火焰喷射', 'pp': 'PP 15/15', 'pow': '威力 55', 'tag': '火', 'h': 65, 'w': 164, 'stripe': 'linear-gradient(90deg, rgb(251, 146, 60) 0px, rgb(251, 146, '}, {'name': '蓄火', 'pp': 'PP 10/10', 'pow': '变化', 'tag': '火', 'h': 65, 'w': 164, 'stripe': 'linear-gradient(90deg, rgb(251, 146, 60) 0px, rgb(251, 146, '}]
+[PASS] 残血：血条变色 + 脉冲动画 + 数值变红 + 容器红边  -> {'barCls': 'hpbar low', 'anim': 'hpPulse', 'dur': '0.8s', 'fill': '16%', 'txt': '12/77', 'txtColor': 'rgb(252, 165, 165)', 'fighterCls': 'fighter lowhp'}
+[PASS] 胜利横幅出现且动画 ≤0.5s  -> {'cls': 'battle-banner show', 'txt': '胜利！ +30 EXP · +10 金币', 'disp': 'block', 'anim': 'bannerIn', 'dur': '0.3s'}
+[PASS] console error 0  -> ['[warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently']
+[PASS] pageError 0  -> []
+checks=20 fails=0

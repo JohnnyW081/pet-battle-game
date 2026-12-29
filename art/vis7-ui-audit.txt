@@ -1,0 +1,66 @@
+== .hud-bottom 内所有可见文本节点 ==
+  12px     h3                                 CJK                          附近宠物
+  12px     span#nearbySummary                 CJK                          发现  只
+  10px     span.num                           NUM                          6
+  12px     span.name                          CJK                          土壳龟
+  12px     span.type-tag.t-earth              CJK                          土
+  12px     span.ctr.even                      CJK                          平
+  10px     span.lv                            NUM                          Lv.
+  10px     span.num                           NUM                          2
+  12px     span.dist.mid                                                   ·
+  12px     span.tier                          CJK                          中
+  10px     span.num                           NUM                          65m
+  12px     span.name                          CJK                          水泡鱼
+  12px     span.type-tag.t-water              CJK                          水
+  12px     span.ctr.down                      CJK                          被克
+  12px     span.rarity-badge.r-rare           CJK                          稀有
+  12px     span.shiny-mark                                                 ✦
+  10px     span.lv                            NUM                          Lv.
+  10px     span.num                           NUM                          4
+  12px     span.dist.mid                                                   ·
+  12px     span.tier                          CJK                          中
+  10px     span.num                           NUM                          79m
+  12px     span.name                          CJK                          火兔
+  12px     span.type-tag.t-fire               CJK                          火
+  12px     span.ctr.even                      CJK                          平
+  10px     span.lv                            NUM                          Lv.
+  10px     span.num                           NUM                          4
+  12px     span.dist.mid                                                   ·
+  12px     span.tier                          CJK                          中
+  10px     span.num                           NUM                          106m
+  12px     span.name                          CJK                          土壳龟
+  12px     span.type-tag.t-earth              CJK                          土
+  12px     span.ctr.even                      CJK                          平
+  10px     span.lv                            NUM                          Lv.
+  10px     span.num                           NUM                          2
+  12px     span.dist.mid                                                   ·
+  12px     span.tier                          CJK                          中
+  10px     span.num                           NUM                          117m
+  12px     span.name                          CJK                          土壳龟
+  12px     span.type-tag.t-earth              CJK                          土
+  12px     span.ctr.even                      CJK                          平
+  12px     span.rarity-badge.r-rare           CJK                          稀有
+  10px     span.lv                            NUM                          Lv.
+  10px     span.num                           NUM                          1
+  12px     span.dist.mid                                                   ·
+  12px     span.tier                          CJK                          中
+  10px     span.num                           NUM                          119m
+  12px     span.name                          CJK                          金甲兽
+  12px     span.type-tag.t-metal              CJK                          金
+  12px     span.ctr.up                        CJK                          克
+  10px     span.lv                            NUM                          Lv.
+  10px     span.num                           NUM                          1
+  12px     span.dist.far                                                   ·
+  12px     span.tier                          CJK                          远
+  10px     span.num                           NUM                          145m
+
+== 中文元素字号分布（.hud-bottom）==
+  12px     28 处
+
+== 非 12px 的中文元素 ==
+  （无）
+
+== 纯数字/英文元素字号分布 ==
+  10px     19 处
+
+.hud-bottom 高度: 105px

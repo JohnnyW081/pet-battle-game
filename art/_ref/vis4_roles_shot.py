@@ -67,7 +67,9 @@ with sync_playwright() as pw:
     canvas.save('art/vis4-me-roles.png')
 
     # 角色选择器截图（桌面 + 手机）
-    p.click('#btnRole')
+    p.click('#btnMenu')
+    p.wait_for_timeout(200)
+    p.click('#menuRole')
     p.wait_for_timeout(500)
     p.screenshot(path='art/vis4-role-picker.png')
     # 选第 3 个（绿帽探险者）
@@ -94,7 +96,9 @@ with sync_playwright() as pw:
     p2.wait_for_function('() => window.__mapPoc && document.querySelectorAll("canvas.leaflet-tile").length>0',
                          timeout=45000)
     p2.wait_for_timeout(3000)
-    p2.click('#btnRole')
+    p2.click('#btnMenu')
+    p2.wait_for_timeout(200)
+    p2.click('#menuRole')
     p2.wait_for_timeout(500)
     p2.screenshot(path='art/vis4-role-picker-mobile.png')
     ctx2.close()
