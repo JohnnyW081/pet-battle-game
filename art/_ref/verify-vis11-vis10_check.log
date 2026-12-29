@@ -1,0 +1,16 @@
+[PASS] .hud-pill 边框与底部卡片同为 1px（粗细一致；稀卡边框可为稀有度色，只比粗细）  -> {'pill': {'border': '1px solid rgb(26, 37, 66)', 'shadow': 'none'}, 'card': {'border': '1px solid rgb(26, 37, 66)', 'shadow': 'none'}}
+[PASS] .hud-pill 内高光已去掉（box-shadow none）  -> {'border': '1px solid rgb(26, 37, 66)', 'shadow': 'none'}
+[PASS] 徽章 pill = 一个符号 + 数值，title 保留「徽章」  -> {'gym': '★0', 'gymTitle': '徽章', 'gymCount': '0', 'coin': '◆0', 'coinTitle': '金币', 'coinCount': '0', 'order': ['regionPill', 'domainPill', 'explorePill', 'gymPill', 'coinPill'], 'explore': '探索 8%', 'coinFs': '10px', 'icoFs': '12px'}
+[PASS] 金币 pill = 一个符号 + 数值，title 保留「金币」，数值仍 10px  -> {'gym': '★0', 'gymTitle': '徽章', 'gymCount': '0', 'coin': '◆0', 'coinTitle': '金币', 'coinCount': '0', 'order': ['regionPill', 'domainPill', 'explorePill', 'gymPill', 'coinPill'], 'explore': '探索 8%', 'coinFs': '10px', 'icoFs': '12px'}
+[PASS] 金币排在徽章后面（顺序 gymPill → coinPill）  -> ['regionPill', 'domainPill', 'explorePill', 'gymPill', 'coinPill']
+[PASS] 页面标题 / HUD 标题 / 附近列表 均为「精灵」无「宠物」  -> {'title': '像素精灵 · LBS', 'hudTitle': '像素精灵LBS', 'near': '附近精灵', 'joined': '像素精灵 · LBS|像素精灵LBS|附近精灵'}
+[PASS] 菜单三项：精灵 / 图鉴 / 角色  -> ['精灵 0', '图鉴 0/5', '角色']
+[PASS] 点击按钮播 tap（sfxLog 有记录）  -> ['tap']
+[PASS] 点击宠物卡片播 tap  -> ['tap']
+[PASS] 静音时 sfx() 返回 false（不发声，但日志仍记）  -> ['tap']
+[PASS] 音效开关：关→开只播 shake（tap 因静音不响，不叠）  -> ['tap', 'shake']
+[PASS] 音效开关：开→关先播 tap 再静音（无叠音）  -> ['tap']
+[PASS] 投球：tap（点击）+ throw（专属）各一次，语义不混  -> ['tap', 'throw', 'shake']
+screenshots -> art/vis10-ui-full.png / vis10-ui-top.png / vis10-ui-panel.png
+[PASS] pageerror / console error 0  -> []
+checks=14 fails=0

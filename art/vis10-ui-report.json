@@ -1,6 +1,6 @@
 {
  "checks": {
-  ".hud-pill 边框与底部卡片同为 1px（粗细一致）": {
+  ".hud-pill 边框与底部卡片同为 1px（粗细一致；稀卡边框可为稀有度色，只比粗细）": {
    "ok": true,
    "detail": {
     "pill": {
@@ -125,7 +125,7 @@
    "detail": [
     "tap",
     "throw",
-    "fail"
+    "shake"
    ]
   },
   "pageerror / console error 0": {
@@ -205,6 +205,6 @@
  "ball": [
   "tap",
   "throw",
-  "fail"
+  "shake"
  ]
 }

@@ -38,7 +38,7 @@
   /* ---------- 顶部 HUD ---------- */
   .hud-top {
     position:absolute; top:0; left:0; right:0; z-index:1000;
-    display:flex; flex-wrap:wrap; gap:6px; align-items:center;
+    display:flex; flex-wrap:wrap; gap:6px; align-items:center; justify-content:flex-end;
     padding:2px 10px; padding-top:calc(2px + env(safe-area-inset-top));
     background:#05070f; border-bottom:1px solid #1a2542;
   }
@@ -56,9 +56,14 @@
   .hud-pill#coinPill { color:#fde68a; box-shadow:inset 0 0 0 1px #d8a53a; }
   .hud-pill.badge-on { color:#fbbf24; box-shadow:inset 0 0 0 1px #d8a53a; }
   .hud-pill.region-off { color:#f87171; box-shadow:inset 0 0 0 1px #7f1d1d; }
-  .spacer { flex:1 1 0; }
+  /* VIS11：顶部整块右对齐——spacer 不再吃空间，换成 .hud-top justify-content:flex-end；
+     单行时 .hud-actions 的 margin-left:auto 仍把按钮组顶到最右。 */
+  .spacer { display:none; }
   .hud-actions { display:flex; gap:6px; margin-left:auto; }
-  .hud-actions .btn { padding:4px 8px; line-height:1; }
+  /* VIS11：顶栏这组按钮（全国/音效/菜单/商店/对战）框粗改成与 .hud-pill/.pet-card 一致的 1px #1a2542
+     （只改顶栏范围，全页 .btn 风格不变） */
+  .hud-actions .btn { padding:4px 8px; line-height:1; border:1px solid #1a2542; box-shadow:none; }
+  .hud-actions .btn.primary { border:1px solid #1a2542; box-shadow:inset 0 0 0 1px #d8a53a; }
   /* VIS6：宠物/图鉴/角色 合并进 #btnMenu 菜单（入口：menuPets / menuDex / menuRole） */
   /* VIS6 菜单弹层（像素风，复用 .modal/.sheet） */
   .menu-sheet { max-width:340px; }
@@ -908,14 +913,16 @@ if (!window.L) {
     STAT_STAGE_MULT: 1.25,      // 每级攻/防倍率
     STAT_STAGE_MAX: 2,          // 能力等级上限 ±2
     /* ---------- P1-4 稀有度 + 闪光 ----------
-       每格稀有度由哈希 salt 55 决定（rand01(gx,gy,55) 落区间），权重和必须 = 1 */
+       每格稀有度由哈希 salt 55 决定（rand01(gx,gy,55) 落区间），权重和必须 = 1
+       VIS12（2026-12-30）权重改千分比写法：普通 700‰ / 稀有 200‰ / 史诗 98‰ / 传说 2‰
+       （= 0.700 / 0.200 / 0.098 / 0.002，四档和 1.000）。传说从 2% → 0.2%（概率大改，用户拍板） */
     RARITY: {
-      common: { name: '普通', weight: 0.70, statMult: 1.0,  catchMult: 1.0,  cls: 'r-common' },
-      rare:   { name: '稀有', weight: 0.20, statMult: 1.06, catchMult: 0.9,  cls: 'r-rare' },
-      epic:   { name: '史诗', weight: 0.08, statMult: 1.12, catchMult: 0.8,  cls: 'r-epic' },
-      legend: { name: '传说', weight: 0.02, statMult: 1.20, catchMult: 0.65, cls: 'r-legend' }
+      common: { name: '普通', weight: 0.700, statMult: 1.0,  catchMult: 1.0,  cls: 'r-common' },   // 700‰
+      rare:   { name: '稀有', weight: 0.200, statMult: 1.06, catchMult: 0.9,  cls: 'r-rare' },     // 200‰
+      epic:   { name: '史诗', weight: 0.098, statMult: 1.12, catchMult: 0.8,  cls: 'r-epic' },     // 98‰
+      legend: { name: '传说', weight: 0.002, statMult: 1.20, catchMult: 0.65, cls: 'r-legend' }    // 2‰（原 20‰）
     },
-    SHINY_RATE: 1 / 64,         // 闪光概率（格子哈希 salt 61 确定性）
+    SHINY_RATE: 1 / 10000,      // 闪光概率 = 万分之一 0.0001（salt 61 确定性；与品质独立，不是品质档位；原 1/64）
     SHINY_HUE_SHIFT: 150,       // 闪光调色盘：色相偏移（度），由主体/高光色程序派生
     SHINY_GOLD_MIX: 0.35,       // 向金色 #fbbf24 混合比例
 

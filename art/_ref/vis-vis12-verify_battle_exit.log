@@ -1,0 +1,14 @@
+[PASS] 点对战进入战斗画面  -> {'open': True, 'phase': 'IDLE', 'win': False, 'forfeited': False, 'mode': 'wild', 'banner': '', 'bannerCls': 'battle-banner', 'toast': '', 'toastCls': '', 'enemyHp': 52, 'enemyModelHp': 52, 'myHp': 90, 'turn': 0, 'logN': 1, 'savedHp': 90, 'savedExp': 0, 'petHp': 90, 'petMax': 90, 'label': '换个对手'}
+[PASS] 胜利结算先给出结果（横幅带 EXP / toast 带 EXP / phase=ENDED）  -> {'open': True, 'phase': 'ENDED', 'win': True, 'forfeited': False, 'mode': 'wild', 'banner': '胜利！ +30 EXP · +10 金币 · 药水+1', 'bannerCls': 'battle-banner show', 'toast': '战斗胜利！ +30 EXP +10 金币 药水+1', 'toastCls': 'show ok', 'enemyHp': 0, 'enemyModelHp': 52, 'myHp': 90, 'turn': 1, 'logN': 3, 'savedHp': 90, 'savedExp': 30, 'petHp': 90, 'petMax': 90, 'label': '再战一场'}
+[PASS] 胜利后自动退出战斗画面（battleModal 自动关闭）  -> {'open': False, 'phase': 'ENDED', 'banner': '胜利！ +30 EXP · +10 金币 · 药水+1'}
+[PASS] 胜利后数据已落盘（经验/HP 写回存档，按钮文案=再战一场）  -> {'open': False, 'phase': 'ENDED', 'win': True, 'forfeited': False, 'mode': 'wild', 'banner': '胜利！ +30 EXP · +10 金币 · 药水+1', 'bannerCls': 'battle-banner show', 'toast': '战斗胜利！ +30 EXP +10 金币 药水+1', 'toastCls': '', 'enemyHp': 0, 'enemyModelHp': 52, 'myHp': 90, 'turn': 1, 'logN': 3, 'savedHp': 90, 'savedExp': 30, 'petHp': 90, 'petMax': 90, 'label': '再战一场'}
+[PASS] 失败结算：阶段 ENDED / win=false / 横幅与 toast 提示战败  -> {'open': False, 'phase': 'ENDED', 'win': False, 'forfeited': False, 'mode': 'wild', 'banner': '战败… 再练练？', 'bannerCls': 'battle-banner show', 'toast': '战斗失败', 'toastCls': '', 'enemyHp': 9992, 'enemyModelHp': 52, 'myHp': 0, 'turn': 1, 'logN': 4, 'savedHp': 0, 'savedExp': 30, 'petHp': 0, 'petMax': 90, 'label': '再来一次'}
+[PASS] 失败后自动退出战斗画面（battleModal 自动关闭）  -> {'open': False, 'phase': 'ENDED', 'win': False, 'forfeited': False, 'mode': 'wild', 'banner': '战败… 再练练？', 'bannerCls': 'battle-banner show', 'toast': '战斗失败', 'toastCls': '', 'enemyHp': 9992, 'enemyModelHp': 52, 'myHp': 0, 'turn': 1, 'logN': 4, 'savedHp': 0, 'savedExp': 30, 'petHp': 0, 'petMax': 90, 'label': '再来一次'}
+[PASS] 失败后 HP 保留（不自动回满，hp=0 写回存档）  -> {'savedHp': 0, 'hp': 0}
+[PASS] ACTING 中可点退出：立即关闭面板、phase=ENDED、forfeited、toast「已退出战斗」  -> {'acting': 'ACTING', 'quit': {'open': False, 'phase': 'ENDED', 'win': False, 'forfeited': True, 'mode': 'wild', 'banner': '', 'bannerCls': 'battle-banner', 'toast': '已退出战斗', 'toastCls': 'show warn', 'enemyHp': 9992, 'enemyModelHp': 52, 'myHp': 90, 'turn': 1, 'logN': 2, 'savedHp': 90, 'savedExp': 30, 'petHp': 90, 'petMax': 90, 'label': '再来一次'}}
+[PASS] 退出后无后台继续结算（2.2s 后日志/双方 HP/回合数不变）  -> {'log': [2, 2], 'enemyHp': [9992, 9992], 'myHp': [90, 90], 'turn': [1, 1]}
+[PASS] 中途退出后立刻开新战斗：旧定时器失效（1.6s 后新战斗仍 IDLE、面板开、双方 HP 未变）  -> {'open': True, 'phase': 'IDLE', 'enemyHp': 9999, 'myHp': [90, 90], 'logN': 1, 'turn': 0}
+[PASS] console error 0  -> []
+[PASS] pageError 0  -> []
+
+12 项：通过 12 / 失败 0

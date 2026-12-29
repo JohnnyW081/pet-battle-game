@@ -1,0 +1,41 @@
+[PASS] E01 新档初始：金币 0 / 药水 2 / 普通球 5 / 高级球 1 / 保底 0  -> {'coins': 0, 'potions': 2, 'pity': 0, 'balls': {'normal': 5, 'great': 1}, 'cfgPotions': 2, 'cfgBalls': {'normal': 5, 'great': 1}, 'saved': {'dex': {}, 'dexShiny': {}, 'pets': [], 'active': None, 'visited': ['38801,13301', '38802,13301'], 'gyms': {}, 'balls': {'normal': 5, 'great': 1}, 'coins': 0, 'potions': 2, 'potionPity': 0, 'sound': True, 'meRole': 0}}
+[PASS] E02 地图 POI 只剩道馆（stop=0 / gym>0）  -> {'total': 17, 'stop': 0, 'gym': 17, 'stopPopup': 0, 'stopConfig': [], 'stopPalette': ['gym'], 'api': ['undefined', 'undefined'], 'stateKeys': [], 'domStopBtn': 0}
+[PASS] E03 无补给站 popup / 无领取按钮 / API 已删  -> ['undefined', 'undefined']
+[PASS] E04 CONFIG 无 STOP_* 且 POI 调色板只剩 gym  -> {'stopConfig': [], 'palette': ['gym']}
+[PASS] E05 state 无 stops / catchBonus（旧字段被忽略）  -> []
+[PASS] E06 HUD 无补给冷却 pill、有金币 pill + 商店按钮  -> {'bonus': False, 'coin': True, 'text': '0', 'shopBtn': True}
+[PASS] E07 捕捉率无补给 +15% 加成（写 catchBonus 也无效）  -> {'a': 0.4675000000000001, 'b': 0.4675000000000001, 'hasCfg': False}
+[PASS] E08 老存档迁移：缺 potions→1 / 缺 coins→0 / 球保留 / pity 0 / 旧字段忽略  -> {'coins': 0, 'potions': 1, 'pity': 0, 'balls': {'normal': 7, 'great': 2}, 'keys': []}
+[PASS] E09 CONFIG 数值单点（8/2/倍率 1·1.5·2·3/道馆 30+2/掉率 .35/保底 3/回血 .5/商店 20·15·45）  -> {'base': 8, 'per': 2, 'mult': {'common': 1, 'rare': 1.5, 'epic': 2, 'legend': 3}, 'gymBase': 30, 'gymPer': 2, 'drop': 0.35, 'pity': 3, 'heal': 0.5, 'shop': {'potion': {'name': '体力药水', 'price': 20, 'kind': 'potion'}, 'normal': {'name': '精灵球', 'price': 15, 'kind': 'normal'}, 'great': {'name': '高级球', 'price': 45, 'kind': 'great'}}, 'regen': [100, 90000, 1]}
+[PASS] E10 野生胜利(普通/Lv5)：金币 round((8+5*2)*1)=18 + 横幅/toast 文案  -> 胜利！ +70 EXP · +18 金币
+[PASS] E11 传说倍率×3：Lv3 → round((8+6)*3)=42  -> {'coins': 60, 'potions': 0, 'pity': 2, 'savedCoins': 60, 'savedPotions': 0, 'savedPity': 2}
+[PASS] E12 史诗倍率×2：Lv3 → round((8+6)*2)=28  -> {'coins': 88, 'potions': 0, 'pity': 3, 'savedCoins': 88, 'savedPotions': 0, 'savedPity': 3}
+[PASS] E13 稀有倍率×1.5：Lv4 → round((8+8)*1.5)=24  -> {'coins': 112, 'potions': 1, 'pity': 0, 'savedCoins': 112, 'savedPotions': 1, 'savedPity': 0}
+[PASS] E14 金币持久化 + HUD 同步（state / localStorage / #coinCount 一致）  -> {'state': 112, 'saved': 112, 'hud': '112'}
+[PASS] E15 掉药水分支（rand=0.01 < 0.35）：+1 瓶 + 文案「药水」  -> 胜利！ +70 EXP · +18 金币 · 药水+1
+[PASS] E16 未掉药水：potionPity 逐场递增 1→2→3 且不掉  -> [{'coins': 148, 'potions': 1, 'pity': 1, 'savedCoins': 148, 'savedPotions': 1, 'savedPity': 1}, {'coins': 166, 'potions': 1, 'pity': 2, 'savedCoins': 166, 'savedPotions': 1, 'savedPity': 2}, {'coins': 184, 'potions': 1, 'pity': 3, 'savedCoins': 184, 'savedPotions': 1, 'savedPity': 3}]
+[PASS] E17 保底：连续 3 场未掉后第 4 场 rand=0.9 也必掉，且 pity 归 0  -> {'coins': 202, 'potions': 2, 'pity': 0, 'savedCoins': 202, 'savedPotions': 2, 'savedPity': 0}
+[PASS] E18 potionPity 持久化（掉后清零写入存档）  -> {'savedPity': 0, 'statePity': 0}
+[PASS] E19 道馆胜利：金币 30+等级*2、不掉药水、不改 potionPity  -> {'before': {'coins': 202, 'potions': 0, 'pity': 2}, 'after': {'coins': 254, 'potions': 0, 'pity': 2, 'savedCoins': 254, 'savedPotions': 0, 'savedPity': 2}, 'levelBefore': 11}
+[PASS] E20 捕捉成功不掉金币/药水（只有战斗胜利才掉）  -> {'before': {'coins': 254, 'potions': 0}, 'after': {'coins': 254, 'potions': 0, 'pets': 2, 'enc': None}}
+[PASS] E21 药水回复 ceil(maxHp*0.5) 且封顶、扣 1 瓶并持久化  -> {'maxHp': 154, 'got': {'r': {'ok': True, 'healed': 77, 'hp': 78, 'maxHp': 154, 'potions': 1}, 'hp': 78, 'maxHp': 154, 'potions': 1, 'savedPotions': 1, 'savedHp': 78}}
+[PASS] E22 HP=0 可用药水救回（≥1 HP）  -> {'r': {'ok': True, 'healed': 77, 'hp': 77, 'maxHp': 154, 'potions': 0}, 'hp': 77, 'potions': 0}
+[PASS] E23 满血拒绝用药（why=full，不扣库存）  -> {'r': {'ok': False, 'why': 'full'}, 'potions': 1, 'hp': 154, 'maxHp': 154}
+[PASS] E24 0 瓶拒绝用药（why=no-potion）  -> {'r': {'ok': False, 'why': 'no-potion'}, 'potions': 0, 'hp': 1}
+[PASS] E25 战斗中拒绝用药（why=busy，不扣瓶不回血）  -> {'r': {'ok': False, 'why': 'busy', 'msg': '战斗中不能用药水'}, 'potions': 3, 'hp': 1}
+[PASS] E26 商店弹窗 390×844 不溢出、3 件商品按钮可点  -> {'open': True, 'sheetW': 366, 'sheetH': 340, 'scrollW': 362, 'clientW': 362, 'docScrollW': 390, 'items': 3, 'disabled': [False, False, False], 'coins': '100', 'inView': True}
+screenshot -> art/econ-shop.png
+[PASS] E27 买药水 20 / 普通球 15 / 高级球 45：扣币加库存并持久化  -> {'start': 100, 'steps': [{'ok': True, 'coins': 80, 'stock': 1}, {'ok': True, 'coins': 65, 'stock': 1}, {'ok': True, 'coins': 20, 'stock': 1}], 'after': {'coins': 20, 'potions': 1, 'balls': {'normal': 1, 'great': 1}, 'saved': {'dex': {'metal': 1}, 'dexShiny': {}, 'pets': [{'uid': 'PET-001-8GR7TH', 'sid': 'metal', 'level': 12, 'exp': 80, 'rarity': 'common', 'shiny': False, 'iv': {'hp': 16, 'atk': 28, 'def': 24, 'spd': 22}, 'nature': 'balanced', 'hp': 1}, {'uid': 'PET-001-000000', 'sid': 'metal', 'level': 1, 'exp': 0, 'rarity': 'common', 'shiny': False, 'iv': {'hp': 5, 'atk': 5, 'def': 5, 'spd': 5}, 'nature': 'balanced', 'hp': 1}], 'active': 'PET-001-8GR7TH', 'visited': ['38801,13301', '38802,13301'], 'gyms': {'g:test': {'name': '测试道场', 'type': 'fire', 'wins': 1, 'firstClear': 1798577331740}}, 'balls': {'normal': 1, 'great': 1}, 'coins': 20, 'potions': 1, 'potionPity': 2, 'sound': True, 'meRole': 0}}}
+[PASS] E28 金币不足：按钮禁用 + 点击被拒（不扣币不加库存）  -> {'r': {'ok': False, 'why': 'no-coins', 'coins': 5}, 'before': {'coins': 5, 'potions': 1, 'balls': '{"normal":1,"great":1}'}, 'coins': 5, 'potions': 1, 'balls': '{"normal":1,"great":1}', 'disabled': [True, True, True]}
+screenshot -> art/econ-hud-coins.png
+[PASS] E29 顶栏 5 个可见按钮（全国/音效/菜单/商店/对战）+ 菜单弹层 3 项，390px 不溢出/不重叠  -> {'count': 5, 'ids': ['btnNation', 'btnSound', 'btnMenu', 'btnShop', 'btnBattle'], 'overlap': False, 'docScrollW': 390, 'inView': True, 'menuItems': ['menuPets', 'menuDex', 'menuRole'], 'hudH': 53}
+[PASS] E30 我的宠物面板每行有「药水」按钮且不溢出  -> {'rows': 2, 'potBtns': 2, 'label': '药水 1', 'docScrollW': 390, 'shopClosed': True}
+screenshot -> art/econ-pets-potion.png
+[PASS] E31 无触发条件（0m / 0s）不回血  -> {'healed0': 0, 'pets': [0, 1]}
+[PASS] E32 行走 100m 触发：全队 +1 HP（HP=0 也回到 1）并落盘  -> {'healed': 2, 'hp': [1, 2], 'walkM': 0, 'savedHp': [1, 2]}
+[PASS] E33 时间触发：距上次 ≥90s 全队 +1 HP  -> {'healed': 2, 'hp': [2, 3], 'lastAt': 1798577343087}
+[PASS] E34 自然回血封顶 maxHp、满血时不动  -> {'healedFull': 0, 'h2': 1, 'hp': 154, 'maxHp': 154}
+[PASS] E35 全程 console error = 0  -> []
+[PASS] E36 全程 pageError = 0  -> []
+
+RESULT 36/36 PASS

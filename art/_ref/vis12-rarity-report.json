@@ -1,0 +1,194 @@
+{
+ "url": "http://127.0.0.1:8099/index.html",
+ "checks": {
+  "R1 CONFIG.RARITY 四档 weight 之和 == 1（误差 < 1e-9）": {
+   "ok": true,
+   "detail": {
+    "sum": 0.9999999999999999,
+    "weights": {
+     "common": 0.7,
+     "rare": 0.2,
+     "epic": 0.098,
+     "legend": 0.002
+    }
+   }
+  },
+  "R2 权重 = 千分比 700‰/200‰/98‰/2‰（common .700 / rare .200 / epic .098 / legend .002）": {
+   "ok": true,
+   "detail": {
+    "common": 0.7,
+    "rare": 0.2,
+    "epic": 0.098,
+    "legend": 0.002
+   }
+  },
+  "R3 传说 weight == 0.002（= 2‰，原 0.02 的 1/10）": {
+   "ok": true,
+   "detail": 0.002
+  },
+  "R4 源码里 RARITY 注释带千分比符号 ‰": {
+   "ok": true,
+   "detail": "RARITY: {\n      common: { name: '普通', weight: 0.700, statMult: 1.0,  catchMult: 1.0,  cls: 'r-common' },   // 700‰\n      rare:   { name: '稀有', weight: 0.200, statMult: 1.06, catchMult: 0.9,  cls: 'r-rare' },     // 200‰\n"
+  },
+  "R5 rollRarity 边界正确（0/0.7/0.9/0.998/0.9999，半开区间 r<acc；r=1 落回 common）": {
+   "ok": true,
+   "detail": [
+    {
+     "r": 0,
+     "want": "common",
+     "got": "common",
+     "ok": true
+    },
+    {
+     "r": 0.6999,
+     "want": "common",
+     "got": "common",
+     "ok": true
+    },
+    {
+     "r": 0.7,
+     "want": "rare",
+     "got": "rare",
+     "ok": true
+    },
+    {
+     "r": 0.7001,
+     "want": "rare",
+     "got": "rare",
+     "ok": true
+    },
+    {
+     "r": 0.8999,
+     "want": "rare",
+     "got": "rare",
+     "ok": true
+    },
+    {
+     "r": 0.9,
+     "want": "epic",
+     "got": "epic",
+     "ok": true
+    },
+    {
+     "r": 0.9979,
+     "want": "epic",
+     "got": "epic",
+     "ok": true
+    },
+    {
+     "r": 0.998,
+     "want": "legend",
+     "got": "legend",
+     "ok": true
+    },
+    {
+     "r": 0.9999,
+     "want": "legend",
+     "got": "legend",
+     "ok": true
+    },
+    {
+     "r": 1,
+     "want": "common",
+     "got": "common",
+     "ok": true
+    }
+   ]
+  },
+  "R6 10000 次模拟：普通 ≈70%（±2pp）": {
+   "ok": true,
+   "detail": 0.7004
+  },
+  "R7 10000 次模拟：稀有 ≈20%（±1.5pp）": {
+   "ok": true,
+   "detail": 0.1974
+  },
+  "R8 10000 次模拟：史诗 ≈9.8%（±1.2pp）": {
+   "ok": true,
+   "detail": 0.0993
+  },
+  "R9 10000 次模拟：传说 ≈0.2%（0.05%~0.6%，且远低于旧 2%）": {
+   "ok": true,
+   "detail": {
+    "legend": 0.0029,
+    "count": 29
+   }
+  },
+  "R10 确定性 20 万格（rarityForCell 哈希）分布贴近权重：common/rare/epic/legend 各 ±1.5pp": {
+   "ok": true,
+   "detail": {
+    "n": 200000,
+    "rates": {
+     "common": 0.699275,
+     "rare": 0.200105,
+     "epic": 0.09867,
+     "legend": 0.00195
+    },
+    "counts": {
+     "common": 139855,
+     "rare": 40021,
+     "epic": 19734,
+     "legend": 390
+    }
+   }
+  },
+  "R11 野生宠刷出：稀有度落在 4 档内，statsFor / catchMult / rollRarity 正常": {
+   "ok": true,
+   "detail": {
+    "spawn": "epic",
+    "stats": {
+     "common": 27,
+     "rare": 29,
+     "epic": 30,
+     "legend": 33
+    },
+    "catchM": {
+     "common": 1,
+     "rare": 0.9,
+     "epic": 0.8,
+     "legend": 0.65
+    },
+    "spawnKeyValid": true,
+    "rollRarityFn": "function"
+   }
+  },
+  "R14 CONFIG.SHINY_RATE === 0.0001（= 1/10000 万分之一；原 1/64 ≈ 0.0156）": {
+   "ok": true,
+   "detail": {
+    "SHINY_RATE": 0.0001
+   }
+  },
+  "R15 100000 次 rollShiny 模拟：命中数 0~20（期望 10），不是 0 也不是旧 1/64 那种 1500+": {
+   "ok": true,
+   "detail": {
+    "hit": 7,
+    "rate": 7e-05,
+    "N": 100000
+   }
+  },
+  "R16 确定性 20 万格 shinyForCell：命中数 0~40（期望 20），比率接近 0.0001": {
+   "ok": true,
+   "detail": {
+    "cellHit": 18,
+    "cellRate": 9e-05,
+    "NC": 200000
+   }
+  },
+  "R17 闪光与品质独立：闪光不改变属性（statsFor 无 shiny 倍率）": {
+   "ok": true,
+   "detail": true
+  },
+  "R18 全程 console error = 0": {
+   "ok": true,
+   "detail": []
+  },
+  "R19 全程 pageError = 0": {
+   "ok": true,
+   "detail": []
+  }
+ },
+ "console": [
+  "[warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+ ],
+ "pageErrors": []
+}

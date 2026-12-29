@@ -2151,10 +2151,11 @@ with sync_playwright() as pw:
       const sp = P.CONFIG.SPECIES.find(s => s.id === 'fire');
       const pal = P.shinyPalette(sp);
       const diff = Object.keys(sp.palette).filter(k => pal[k] !== sp.palette[k]).length;
-      // 采样 4000 格闪光率（理论 1/64 ≈ 1.56%）
+      // VIS12：闪光率改为 1/10000（0.0001），采样 20 万格确定性哈希（期望 20 次）
       let n = 0;
-      for (let i = 0; i < 4000; i++) n += P.shinyForCell(1000 + i, 2000 + (i % 37)) ? 1 : 0;
-      const rate = n / 4000;
+      const NS = 200000;
+      for (let i = 0; i < NS; i++) n += P.shinyForCell(1000 + (i % 5000), 2000 + Math.floor(i / 5000)) ? 1 : 0;
+      const rate = n / NS;
       const before = P.sfxLog.length;
       P.sfx('shiny');
       return { diff, total: Object.keys(sp.palette).length, rate, rateCfg: P.CONFIG.SHINY_RATE,
@@ -2163,8 +2164,8 @@ with sync_playwright() as pw:
     }""")
     check('P1-4 闪光调色盘 ≠ 普通（程序派生，主体色/高光变；眼睛白保留）',
           shiny['diff'] >= 4 and shiny['imgDiff'] is True, shiny)
-    check('P1-4 闪光率≈1/64（4000 格采样）且 shiny 音效入 sfxLog',
-          abs(shiny['rate'] - 1/64) < 0.012 and shiny['logHasShiny'] is True, shiny)
+    check('P1-4 闪光率≈CONFIG.SHINY_RATE（20 万格采样，万分之一）且 shiny 音效入 sfxLog',
+          abs(shiny['rate'] - shiny['rateCfg']) < 0.0002 and shiny['logHasShiny'] is True, shiny)
 
     # --- P1-4 注入必出 epic/legend/shiny 格子：捕捉后持久化 + 标记 ---
     luck = page.evaluate("""async () => {
@@ -2176,7 +2177,7 @@ with sync_playwright() as pw:
       const g0 = P.CONFIG.GRID_DEG;
       const bx = Math.floor(bj.lng / g0), by = Math.floor(bj.lat / g0);
       let found = null;
-      // v6：leg+shiny 双条件 30k 格里期望 ~1 个 → 扩 600 格（1.44M）只找 legend（2% 必中）+ 强制 shiny
+      // v6：leg+shiny 双条件 30k 格里期望 ~1 个 → 扩 600 格（1.44M）只找 legend（VIS12 后 0.2%，1.44M 格期望 ~1000 个）+ 强制 shiny
       for (let dx = -600; dx <= 600 && !found; dx++) {
         for (let dy = -600; dy <= 600; dy++) {
           const gx = bx + dx, gy = by + dy;

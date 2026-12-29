@@ -51,10 +51,11 @@ def main():
           return { pill: g('.hud-pill'), card: g('.pet-card'), top: g('.hud-top'), bottom: g('.hud-bottom') };
         }''')
         rep['style'] = st
-        check('.hud-pill 边框与底部卡片同为 1px（粗细一致）',
+        check('.hud-pill 边框与底部卡片同为 1px（粗细一致；稀卡边框可为稀有度色，只比粗细）',
               st['pill'] and st['card'] and st['pill']['border'].startswith('1px')
               and st['card']['border'].startswith('1px')
-              and st['pill']['border'] == st['card']['border'], {'pill': st['pill'], 'card': st['card']})
+              and st['pill']['border'].split()[0] == st['card']['border'].split()[0],
+              {'pill': st['pill'], 'card': st['card']})
         check('.hud-pill 内高光已去掉（box-shadow none）', st['pill']['shadow'] == 'none', st['pill'])
 
         # ---- ④⑤ 徽章/金币符号 ----

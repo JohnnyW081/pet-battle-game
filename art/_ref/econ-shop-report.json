@@ -280,20 +280,20 @@
     "E21 药水回复 ceil(maxHp*0.5) 且封顶、扣 1 瓶并持久化": {
       "ok": true,
       "detail": {
-        "maxHp": 158,
+        "maxHp": 154,
         "got": {
           "r": {
             "ok": true,
-            "healed": 79,
-            "hp": 80,
-            "maxHp": 158,
+            "healed": 77,
+            "hp": 78,
+            "maxHp": 154,
             "potions": 1
           },
-          "hp": 80,
-          "maxHp": 158,
+          "hp": 78,
+          "maxHp": 154,
           "potions": 1,
           "savedPotions": 1,
-          "savedHp": 80
+          "savedHp": 78
         }
       }
     },
@@ -302,12 +302,12 @@
       "detail": {
         "r": {
           "ok": true,
-          "healed": 79,
-          "hp": 79,
-          "maxHp": 158,
+          "healed": 77,
+          "hp": 77,
+          "maxHp": 154,
           "potions": 0
         },
-        "hp": 79,
+        "hp": 77,
         "potions": 0
       }
     },
@@ -319,8 +319,8 @@
           "why": "full"
         },
         "potions": 1,
-        "hp": 158,
-        "maxHp": 158
+        "hp": 154,
+        "maxHp": 154
       }
     },
     "E24 0 瓶拒绝用药（why=no-potion）": {
@@ -400,19 +400,19 @@
             "dexShiny": {},
             "pets": [
               {
-                "uid": "PET-001-ED2ORA",
+                "uid": "PET-001-8GR7TH",
                 "sid": "metal",
                 "level": 12,
                 "exp": 80,
                 "rarity": "common",
                 "shiny": false,
                 "iv": {
-                  "hp": 21,
+                  "hp": 16,
                   "atk": 28,
-                  "def": 7,
-                  "spd": 29
+                  "def": 24,
+                  "spd": 22
                 },
-                "nature": "swift",
+                "nature": "balanced",
                 "hp": 1
               },
               {
@@ -432,7 +432,7 @@
                 "hp": 1
               }
             ],
-            "active": "PET-001-ED2ORA",
+            "active": "PET-001-8GR7TH",
             "visited": [
               "38801,13301",
               "38802,13301"
@@ -442,7 +442,7 @@
                 "name": "测试道场",
                 "type": "fire",
                 "wins": 1,
-                "firstClear": 1798546082085
+                "firstClear": 1798577331740
               }
             },
             "balls": {
@@ -500,7 +500,7 @@
           "menuDex",
           "menuRole"
         ],
-        "hudH": 55
+        "hudH": 53
       }
     },
     "E30 我的宠物面板每行有「药水」按钮且不溢出": {
@@ -546,7 +546,7 @@
           2,
           3
         ],
-        "lastAt": 1798546093790
+        "lastAt": 1798577343087
       }
     },
     "E34 自然回血封顶 maxHp、满血时不动": {
@@ -554,8 +554,8 @@
       "detail": {
         "healedFull": 0,
         "h2": 1,
-        "hp": 158,
-        "maxHp": 158
+        "hp": 154,
+        "maxHp": 154
       }
     },
     "E35 全程 console error = 0": {

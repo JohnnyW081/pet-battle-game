@@ -1,0 +1,230 @@
+{
+ "checks": {
+  "顶栏按钮组贴右：.hud-actions.right == 390-10": {
+   "ok": true,
+   "detail": {
+    "l": 174,
+    "r": 380,
+    "t": 28,
+    "b": 50
+   }
+  },
+  "5 个按钮都贴右（最右按钮 right == 380）": {
+   "ok": true,
+   "detail": [
+    212,
+    254,
+    296,
+    338,
+    380
+   ]
+  },
+  "方框行（pill）与按钮行右边缘一致（整块右对齐）": {
+   "ok": true,
+   "detail": {
+    "pillsRight": 380,
+    "actionsRight": 380
+   }
+  },
+  "390 宽下无横向溢出、按钮组不滚动": {
+   "ok": true,
+   "detail": {
+    "docScrollW": 390,
+    "overflow": false
+   }
+  },
+  "顶栏 5 按钮 border = 1px #1a2542（与 .hud-pill / .pet-card 一致）": {
+   "ok": true,
+   "detail": {
+    "btns": [
+     {
+      "bw": "1px",
+      "bc": "rgb(26, 37, 66)",
+      "bs": "none"
+     },
+     {
+      "bw": "1px",
+      "bc": "rgb(26, 37, 66)",
+      "bs": "none"
+     },
+     {
+      "bw": "1px",
+      "bc": "rgb(26, 37, 66)",
+      "bs": "none"
+     },
+     {
+      "bw": "1px",
+      "bc": "rgb(26, 37, 66)",
+      "bs": "none"
+     },
+     {
+      "bw": "1px",
+      "bc": "rgb(26, 37, 66)",
+      "bs": "rgb(216, 165, 58) 0px 0px 0px 1px inset"
+     }
+    ],
+    "pill": {
+     "bw": "1px",
+     "bc": "rgb(26, 37, 66)",
+     "bs": "none"
+    },
+    "card": {
+     "bw": "1px",
+     "bc": "rgb(26, 37, 66)",
+     "bs": "none"
+    }
+   }
+  },
+  "顶栏普通按钮去掉了粗 inset 高光（box-shadow none）": {
+   "ok": true,
+   "detail": [
+    "none",
+    "none",
+    "none",
+    "none"
+   ]
+  },
+  "对战按钮保留金色强调但同样 1px（inset 1px #d8a53a）": {
+   "ok": true,
+   "detail": "rgb(216, 165, 58) 0px 0px 0px 1px inset"
+  },
+  "全页 .btn 未被改（弹窗按钮仍是 2px #05070f）": {
+   "ok": true,
+   "detail": {
+    "bw": "2px",
+    "bc": "rgb(5, 7, 15)",
+    "bs": "rgb(74, 91, 128) 0px 0px 0px 2px inset, rgba(0, 0, 0, 0.45) 0px -3px 0px 0px inset"
+   }
+  },
+  "pageerror / console error 0": {
+   "ok": true,
+   "detail": []
+  }
+ },
+ "errors": [],
+ "measure": {
+  "vw": 390,
+  "actions": {
+   "l": 174,
+   "r": 380,
+   "t": 28,
+   "b": 50
+  },
+  "pills": [
+   {
+    "id": "regionPill",
+    "l": 133,
+    "r": 170,
+    "t": 2,
+    "b": 22
+   },
+   {
+    "id": "domainPill",
+    "l": 176,
+    "r": 238,
+    "t": 2,
+    "b": 22
+   },
+   {
+    "id": "explorePill",
+    "l": 244,
+    "r": 301,
+    "t": 2,
+    "b": 22
+   },
+   {
+    "id": "gymPill",
+    "l": 307,
+    "r": 340,
+    "t": 2,
+    "b": 22
+   },
+   {
+    "id": "coinPill",
+    "l": 346,
+    "r": 380,
+    "t": 2,
+    "b": 22
+   }
+  ],
+  "btns": [
+   {
+    "id": "btnNation",
+    "l": 174,
+    "r": 212,
+    "t": 28,
+    "b": 50,
+    "cs": {
+     "bw": "1px",
+     "bc": "rgb(26, 37, 66)",
+     "bs": "none"
+    }
+   },
+   {
+    "id": "btnSound",
+    "l": 216,
+    "r": 254,
+    "t": 28,
+    "b": 50,
+    "cs": {
+     "bw": "1px",
+     "bc": "rgb(26, 37, 66)",
+     "bs": "none"
+    }
+   },
+   {
+    "id": "btnMenu",
+    "l": 258,
+    "r": 296,
+    "t": 28,
+    "b": 50,
+    "cs": {
+     "bw": "1px",
+     "bc": "rgb(26, 37, 66)",
+     "bs": "none"
+    }
+   },
+   {
+    "id": "btnShop",
+    "l": 300,
+    "r": 338,
+    "t": 28,
+    "b": 50,
+    "cs": {
+     "bw": "1px",
+     "bc": "rgb(26, 37, 66)",
+     "bs": "none"
+    }
+   },
+   {
+    "id": "btnBattle",
+    "l": 342,
+    "r": 380,
+    "t": 28,
+    "b": 50,
+    "cs": {
+     "bw": "1px",
+     "bc": "rgb(26, 37, 66)",
+     "bs": "rgb(216, 165, 58) 0px 0px 0px 1px inset"
+    }
+   }
+  ],
+  "pillCS": {
+   "bw": "1px",
+   "bc": "rgb(26, 37, 66)",
+   "bs": "none"
+  },
+  "cardCS": {
+   "bw": "1px",
+   "bc": "rgb(26, 37, 66)",
+   "bs": "none"
+  },
+  "globalBtnCS": {
+   "bw": "2px",
+   "bc": "rgb(5, 7, 15)",
+   "bs": "rgb(74, 91, 128) 0px 0px 0px 2px inset, rgba(0, 0, 0, 0.45) 0px -3px 0px 0px inset"
+  },
+  "docScrollW": 390,
+  "actionsOverflow": false
+ }
+}
