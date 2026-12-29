@@ -1,0 +1,67 @@
+=== 第一版火兔 原样 ===
+ 0                                 
+ 1                                 
+ 2         ####    ####            
+ 3        ##++#    #++##           
+ 4       ##+++##  ##+++##          
+ 5       #++oo+#  #+oo++#          
+ 6       #+o*o+#  #+o*o+#          
+ 7      ##+o*oo#  #oo*oo##         
+ 8      #+o**oo#  #oo**o+#         
+ 9      #+o**oo#  #oo**o+#         
+10      #+o**o##  ##o**oo#         
+11      #+o*oo#### #oo*oo#         
+12      #+o*oo##+###oo*oo#         
+13      ##+oooo++++o#ooo##         
+14       #+oooo+o++ooooo#          
+15      ##+oooooooooooo##          
+16      #+oooooooooooooo#          
+17      #+oooooooooooooo#          
+18      #+oWWWooooWWWooo#          
+19      #+oW##ooooW##ooo#          
+20      #+oW##ooooW##ooo#          
+21      #+oooooooooooooo#          
+22      #+ooooooo#oooooo# ######   
+23      #+ooooo###oooooo###+##+#   
+24      ##+oooooooooooo###+##+##   
+25       ##+oooooooooo####+#++#    
+26        ###+oooooo#####+*++##    
+27        #oooo#+##oooo#o+***#     
+28        #oooo####oooo#+***##     
+29        #oooo#  #oooo######      
+30        ######  ######           
+31                                 
+
+=== 精修版（四邻域 1px 描边）===
+ 0                                 
+ 1                                 
+ 2          ##      ##             
+ 3         #++#    #++#            
+ 4        #+++#    #+++#           
+ 5       #++oo+#  #+oo++#          
+ 6       #+o*o+#  #+o*o+#          
+ 7       #+o*oo#  #oo*oo#          
+ 8      #+o**oo#  #oo**o+#         
+ 9      #+o**oo#  #oo**o+#         
+10      #+o**o#    #o**oo#         
+11      #+o*oo# #  #oo*oo#         
+12      #+o*oo##+###oo*oo#         
+13       #+oooo++++o#ooo#          
+14       #+oooo+o++ooooo#          
+15       #+oooooooooooo#           
+16      #+oooooooooooooo#          
+17      #+oooooooooooooo#          
+18      #+oWWWooooWWWooo#          
+19      #+oW##ooooW##ooo#          
+20      #+oW##ooooW##ooo#          
+21      #+oooooooooooooo#          
+22      #+ooooooo#oooooo#  #  #    
+23      #+ooooo###oooooo# #+##+#   
+24       #+oooooooooooo###+##+#    
+25        #+oooooooooo####+#++#    
+26         ##+oooooo#####+*++#     
+27        #oooo#+##oooo#o+***#     
+28        #oooo## #oooo#+***#      
+29        #oooo#  #oooo#####       
+30         ####    ####            
+31                                 

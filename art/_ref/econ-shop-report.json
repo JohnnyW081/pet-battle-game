@@ -279,20 +279,20 @@
     "E21 药水回复 ceil(maxHp*0.5) 且封顶、扣 1 瓶并持久化": {
       "ok": true,
       "detail": {
-        "maxHp": 162,
+        "maxHp": 159,
         "got": {
           "r": {
             "ok": true,
-            "healed": 81,
-            "hp": 82,
-            "maxHp": 162,
+            "healed": 80,
+            "hp": 81,
+            "maxHp": 159,
             "potions": 1
           },
-          "hp": 82,
-          "maxHp": 162,
+          "hp": 81,
+          "maxHp": 159,
           "potions": 1,
           "savedPotions": 1,
-          "savedHp": 82
+          "savedHp": 81
         }
       }
     },
@@ -301,12 +301,12 @@
       "detail": {
         "r": {
           "ok": true,
-          "healed": 81,
-          "hp": 81,
-          "maxHp": 162,
+          "healed": 80,
+          "hp": 80,
+          "maxHp": 159,
           "potions": 0
         },
-        "hp": 81,
+        "hp": 80,
         "potions": 0
       }
     },
@@ -318,8 +318,8 @@
           "why": "full"
         },
         "potions": 1,
-        "hp": 162,
-        "maxHp": 162
+        "hp": 159,
+        "maxHp": 159
       }
     },
     "E24 0 瓶拒绝用药（why=no-potion）": {
@@ -350,7 +350,7 @@
       "detail": {
         "open": true,
         "sheetW": 366,
-        "sheetH": 340,
+        "sheetH": 331,
         "scrollW": 362,
         "clientW": 362,
         "docScrollW": 390,
@@ -399,17 +399,17 @@
             "dexShiny": {},
             "pets": [
               {
-                "uid": "PET-001-3ZBULP",
+                "uid": "PET-001-R62YJA",
                 "sid": "metal",
                 "level": 12,
                 "exp": 80,
                 "rarity": "common",
                 "shiny": false,
                 "iv": {
-                  "hp": 26,
-                  "atk": 30,
-                  "def": 5,
-                  "spd": 18
+                  "hp": 23,
+                  "atk": 31,
+                  "def": 24,
+                  "spd": 5
                 },
                 "nature": "calm",
                 "hp": 1
@@ -431,7 +431,7 @@
                 "hp": 1
               }
             ],
-            "active": "PET-001-3ZBULP",
+            "active": "PET-001-R62YJA",
             "visited": [
               "38801,13301",
               "38802,13301"
@@ -441,7 +441,7 @@
                 "name": "测试道场",
                 "type": "fire",
                 "wins": 1,
-                "firstClear": 1798481925016
+                "firstClear": 1798509885917
               }
             },
             "balls": {
@@ -532,7 +532,7 @@
           2,
           3
         ],
-        "lastAt": 1798481936507
+        "lastAt": 1798509898468
       }
     },
     "E34 自然回血封顶 maxHp、满血时不动": {
@@ -540,8 +540,8 @@
       "detail": {
         "healedFull": 0,
         "h2": 1,
-        "hp": 162,
-        "maxHp": 162
+        "hp": 159,
+        "maxHp": 159
       }
     },
     "E35 全程 console error = 0": {

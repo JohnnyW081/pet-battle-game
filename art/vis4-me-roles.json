@@ -1,0 +1,54 @@
+{
+ "roles": [
+  {
+   "name": "ºìÒÂÄĞº¢",
+   "size": [
+    48,
+    48
+   ],
+   "colors": 5,
+   "transparent_ratio": 0.453
+  },
+  {
+   "name": "À¶È¹Å®º¢",
+   "size": [
+    48,
+    48
+   ],
+   "colors": 4,
+   "transparent_ratio": 0.375
+  },
+  {
+   "name": "ÂÌÃ±Ì½ÏÕÕß",
+   "size": [
+    48,
+    48
+   ],
+   "colors": 5,
+   "transparent_ratio": 0.453
+  },
+  {
+   "name": "»ÆÒÂĞ¡º¢",
+   "size": [
+    48,
+    48
+   ],
+   "colors": 5,
+   "transparent_ratio": 0.453
+  },
+  {
+   "name": "×Ï·¢ÉÙÄê",
+   "size": [
+    48,
+    48
+   ],
+   "colors": 5,
+   "transparent_ratio": 0.398
+  }
+ ],
+ "switched_icon_changed": true,
+ "state_meRole": 2,
+ "persist_after_reload": 2,
+ "icon_after_reload_changed": true,
+ "pageerrors": []
+}

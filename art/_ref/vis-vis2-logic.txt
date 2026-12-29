@@ -1,5 +1,5 @@
 A = index.html.bak-vis2-sell  (580374 chars / 5196 lines)
-B = WORK  (583967 chars / 5275 lines)
+B = WORK  (584489 chars / 5288 lines)
 
 === CONFIG (105 keys in HEAD, 109 in WORK) ===
 ADDED    SELL_BASE                    10

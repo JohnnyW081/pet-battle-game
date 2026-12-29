@@ -1,0 +1,117 @@
+============================================================
+候选 A：宝可梦式夸张萌系
+palette: {'1': '#7c2d12', '2': '#f97316', '3': '#fdba74', '4': '#ffffff', '5': '#fde047'}
+colors 1:103 2:302 3:19 4:28 5:59  bbox=(5, 1, 29, 30)
+校验: 通过
+    01234567890123456789012345678901
+ 0                                  
+ 1                ####              
+ 2           ### #oooo# ###         
+ 3          #ooo#o****o#ooo#        
+ 4         #o***o******o***o#       
+ 5         #o***o******o***o#       
+ 6         #o***o******o***o#       
+ 7         #ooooo******ooooo#       
+ 8         #ooooo******ooooo#       
+ 9         #oooooooooooooooo#       
+10         ##oooooooooooooo##       
+11        #o+++oooooooooooooo#      
+12       #o+++oooooooooooooooo#     
+13       #o+++oooooooooooooooo#     
+14       #o++WWWWooooooWWWWooo#     
+15       #o++W#WWooooooWW#Wooo#     
+16       #oooW#WWooooooWW#Wooo#     
+17       #oooWWWWooooooWWWWooo#     
+18        #oooooooooooooooooo##     
+19         ##oooooooooooooo#ooo#    
+20           #oooo#o#ooooo#oo*oo#   
+21            ##ooo#oooo##ooo*ooo#  
+22             #o++ooooo##oo*o*oo#  
+23             #o++ooooo##oo**oo#   
+24             #o++ooooo##oo*oo#    
+25             #oooooooo# #ooo#     
+26             #oooooooo#  #o#      
+27              #oooooo#    #       
+28             #oooooooo#           
+29             #oooooooo#           
+30              ########            
+31                                  
+sample: D:\Agent\pet-battle-game\art\vis4-fire-cand-A.png
+============================================================
+候选 B：Tuxemon 式有角小怪兽
+palette: {'1': '#7c2d12', '2': '#f97316', '3': '#fdba74', '4': '#ffffff', '5': '#fde047'}
+colors 1:93 2:320 3:16 4:28 5:29  bbox=(5, 1, 30, 30)
+校验: 通过
+    01234567890123456789012345678901
+ 0                                  
+ 1                ####              
+ 2               #****#             
+ 3              #o****o#            
+ 4             #o******o#           
+ 5            #oo******oo#          
+ 6            #oooooooooo#          
+ 7           #oooooooooooo#         
+ 8           #oooooooooooo#         
+ 9          #oooooooooooooo#        
+10         #oooooooooooooooo#       
+11        #oooooooooooooooooo#      
+12       #++oooooooooooooooo++#     
+13       #++oooooooooooooooo++#     
+14       #++oWWWWooooooWWWWo++#     
+15       #++oW#WWooooooWW#Wo++#     
+16        #ooW#WWooooooWW#Woo#      
+17         #oWWWWooooooWWWWo####    
+18          ##oooooooooooo##oooo#   
+19            #oo#oo#oooo##ooo*oo#  
+20             #oo##oooo##oooo*ooo# 
+21           ##oooooooooo#ooo*o*oo# 
+22          #oooooooooooooooo**oo#  
+23          #oooooooooooooooo**o#   
+24          #oooooooooooooooo*o#    
+25           #oooooooooooooooo#     
+26           #oooooooooooo#oo#      
+27            ##oooooooo## ##       
+28             #oooooooo#           
+29             #oooooooo#           
+30              ########            
+31                                  
+sample: D:\Agent\pet-battle-game\art\vis4-fire-cand-B.png
+============================================================
+候选 C：v3 轮廓 + 双档明暗
+palette: {'1': '#7c2d12', '2': '#f97316', '3': '#fdba74', '4': '#ffffff', '5': '#fde047'}
+colors 1:110 2:293 3:10 4:28 5:39  bbox=(6, 2, 29, 30)
+校验: 通过
+    01234567890123456789012345678901
+ 0                                  
+ 1                                  
+ 2                 ##               
+ 3           ##   #oo#   ##         
+ 4          #**# #o**o# #**#        
+ 5         #o**o#o****o#o**o#       
+ 6         #o**o#o****o#o**o#       
+ 7         #oooooo****oooooo#       
+ 8         #oooooo****oooooo#       
+ 9         #oooooooooooooooo#       
+10          ###++oooooo#o###        
+11          #o++ooooooooo#o#        
+12         #o++ooooooooooo#o#       
+13         #++oooooooooooo#o#       
+14        #o+WWWWooooooWWWW#o#      
+15        #o+W#WWooooooWW#W#o#      
+16        #ooW#WWooooooWW#W#o#      
+17        #ooWWWWooooooWWWW#o##     
+18         #oooooooooooooo#oooo#    
+19         #oooooooooooooo#oo*oo#   
+20          ##oooooooooo#oooo*ooo#  
+21           #ooooo#oooo#ooo*o*oo#  
+22           #oooooooooo#ooo**oo#   
+23           #oooooooooo#ooo**o#    
+24           #oooooooooo#o#o*o#     
+25           #oooooooooo#o##o#      
+26           #oooooooooo#o# #       
+27            #oooooooo#o#          
+28            #oooooooo#o#          
+29             #oooooooo#           
+30              ########            
+31                                  
+sample: D:\Agent\pet-battle-game\art\vis4-fire-cand-C.png

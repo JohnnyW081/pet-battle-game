@@ -966,6 +966,50 @@ with sync_playwright() as pw:
           and spec['petDisplay'] == 32 and spec['petAnchor'] == [16, 30],
           {'iconSize': spec['iconSize'], 'iconAnchor': spec['iconAnchor'],
            'PET_DISPLAY': spec['petDisplay'], 'PET_ANCHOR': spec['petAnchor']})
+    # VIS4（加严）：定位点 5 个可选角色 —— 16×16 网格 / 每套 ≤5 色 / 透明底 / 48px / 锚点居中
+    me_roles = page.evaluate('''async () => {
+      const P = window.__mapPoc;
+      const out = { n: P.meRoles.length, roles: [], names: P.meRoles.map(r => r.name) };
+      const load = (url) => new Promise((res, rej) => {
+        const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = url; });
+      for (let i = 0; i < P.meRoles.length; i++) {
+        const r = P.meRoles[i];
+        const gridOk = r.art.length === 16 && r.art.every(row => row.length === 16);
+        const im = await load(P.meSprites[i]);
+        const cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height;
+        const cx = cv.getContext('2d'); cx.drawImage(im, 0, 0);
+        const d = cx.getImageData(0, 0, im.width, im.height).data;
+        const set = new Set(); let trans = 0;
+        for (let k = 0; k < d.length; k += 4) {
+          if (d[k + 3] === 0) { trans++; continue; }
+          set.add(d[k] + ',' + d[k + 1] + ',' + d[k + 2]);
+        }
+        out.roles.push({ name: r.name, grid: gridOk, w: im.width, h: im.height,
+                         colors: set.size, transparent: +(trans / (im.width * im.height)).toFixed(3) });
+      }
+      const ic = P.meMarker() && P.meMarker().options.icon.options;
+      out.iconMatches = !!(ic && ic.iconUrl === P.meSprites[P.meRoleIdx()]);
+      out.iconSize = ic && ic.iconSize; out.iconAnchor = ic && ic.iconAnchor;
+      out.idx = P.meRoleIdx();
+      /* 切换角色：图标跟着换 + 写 localStorage；测完恢复 0 */
+      const before = P.meSprites[P.meRoleIdx()];
+      P.setMeRole(1);
+      const ic2 = P.meMarker() && P.meMarker().options.icon.options;
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem('pixel_pet_state_v3')).meRole; } catch (e) {}
+      const switched = !!(ic2 && ic2.iconUrl === P.meSprites[1] && ic2.iconUrl !== before);
+      P.setMeRole(0);
+      out.switchOk = switched; out.savedRole = saved;
+      return out;
+    }''')
+    check('VIS4：定位点 5 个角色（16×16 网格 / 每套 ≤5 色 / 透明底 / 48px / 锚点居中 / 切换+持久化）',
+          me_roles['n'] == 5 and len(me_roles['roles']) == 5
+          and all(r['grid'] and r['w'] == 48 and r['h'] == 48 and r['colors'] <= 5
+                  and r['transparent'] > 0.1 for r in me_roles['roles'])
+          and me_roles['iconMatches'] and me_roles['iconSize'] == [48, 48]
+          and me_roles['iconAnchor'] == [24, 24]
+          and me_roles['switchOk'] and me_roles['savedRole'] == 1,
+          me_roles)
     check('闪光帧与普通帧 URL 不同（同外观异色调色盘，缓存带 #shiny）',
           spec['shinyDiff'] and spec['shinyCache'] > 0,
           {'shinyDiff': spec['shinyDiff'], 'shinyCacheKeys': spec['shinyCache']})

@@ -1,0 +1,135 @@
+=== wood
+ 0                                 
+ 1                                 
+ 2         ####    ####            
+ 3       ###++# ####++####         
+ 4       #++++# #+++++++##         
+ 5      ###+oo# #+++*o++#          
+ 6     ##+#ooo# #****ooo###        
+ 7     #++#ooo# #o##oooo#+#        
+ 8     #+o+#o## #o###oo#++#        
+ 9     #+oo###  #o# ##o#+o#        
+10     #+oo#    #o#  #o#oo#        
+11     #+o#######o######oo#        
+12     ######++++oooo######        
+13        ##+o+++ooooo##           
+14        #+ooooooooooo#           
+15       ##+ooooooooooo##          
+16       #+oWWWooooWWWoo#          
+17       #+oW##ooooW##oo# #####    
+18       #+oW##ooooW##oo# #+++##   
+19       #+ooooooooooooo# #++++#   
+20       #+ooooooooooooo# ##**+#   
+21       #+oooo#ooo#oooo####o###   
+22       #+ooooo###ooooo##+oo#     
+23       #+ooooooooooooo##+oo#     
+24       ##+ooooooooooo##oooo#     
+25        #+ooooooooooo#o#####     
+26        ##+ooooooooo####         
+27        #oooooooooooo#           
+28        #oooo####oooo#           
+29        #oooo#  #oooo#           
+30        ######  ######           
+31                                 
+
+=== metal
+ 0                                 
+ 1                                 
+ 2         ###          ####       
+ 3         #+#   ####  ##++#       
+ 4         #+##  #++#  #+o##       
+ 5         #++####**####oo#        
+ 6         #+o++++oo++++oo#        
+ 7         #+ooooooooooooo#        
+ 8         #+#oooooooooooo#        
+ 9         ###+ooooooooo#o#        
+10          #+ooooooooooo##        
+11          #+oWWWoooWWWo#         
+12          #+oW##oooW##o#         
+13          #+oW##oooW##o#         
+14          ##+ooooooooo##         
+15           #+ooooooooo#          
+16           #+oooo#oooo#          
+17        #####+o#####o######      
+18        #****+ooooooo#****#      
+19        #****ooooooooo****#      
+20        #****ooooooooo****#      
+21        #+oo#oo*ooo*oo#ooo#      
+22       ##+oo#ooo*o*ooo#ooo##     
+23       #+oooooooo*oooooooo+#     
+24       #+oooooooooooooooooo#     
+25       ######+oooooooo######     
+26       #+oooooooooooo#ooooo#     
+27       #+o#oooooo#oooooo#oo#     
+28       ######+ooo#oooo######     
+29            #+ooo#oooo#          
+30            ###########          
+31                                 
+
+=== water
+ 0                                 
+ 1                                 
+ 2                                 
+ 3                                 
+ 4                          ####   
+ 5                          #**#   
+ 6                       ####**#   
+ 7                      ##**####   
+ 8                      #****#     
+ 9                      #****#     
+10               ###    ##**##     
+11              ##+#     ####      
+12             ##++##              
+13           ###++*+#        ###   
+14         ###+++**+##     ###+#   
+15       ###++++oooo+###  ##+++#   
+16      ##++++oooooo+++####+++*#   
+17      #+++ooooooooo+++#+++o**#   
+18     ##+ooooooooooooo++++oo**#   
+19     #+ooWWWooooWWWooo+oooo**#   
+20     #+ooW##ooooW##oooooooo**#   
+21     #+ooW##ooooW##oooooooo**#   
+22     #+oooooooooooooooooooo**#   
+23     #+oooooooooooooooooooo**#   
+24     #+oooo#oooo#oooooo***o**#   
+25     ##+oooo####oooooo###****#   
+26      #+oooooooooooooo# ####*#   
+27      #+***oooooooooo##    ###   
+28      #+**ooooooooo###           
+29      ##+###ooooo###             
+30       ### #######               
+31                                 
+
+=== earth
+ 0                                 
+ 1                                 
+ 2                                 
+ 3                                 
+ 4                                 
+ 5                                 
+ 6                                 
+ 7                                 
+ 8                                 
+ 9                                 
+10                                 
+11                                 
+12            ###########          
+13           ##+#+++++++###        
+14         ###+o#ooooooo#+###      
+15         #++oo#ooooo*o#o++#      
+16         #+ooo#ooooooo#ooo#      
+17       ######################    
+18       #+ooooo#ooooooo#oooo+#    
+19       #+ooooo#o*ooooo#ooooo#    
+20       #+ooooo#ooooooo#ooooo#    
+21       #+ooooo#ooooooo#ooooo##   
+22    ####+ooooooooooooooooooo+##  
+23   ##+++ooo*oooooooooooooo*oo+## 
+24   #+WWooooo#################o+# 
+25   #+WWooooo#o#       #oooo##o## 
+26   #+W#ooooo#o#       #oooo####  
+27   #+ooooooo#o#       #oooo#     
+28   ####ooooo#o#       #oooo#     
+29    #+ooooo####       ######     
+30    ########                     
+31                                 

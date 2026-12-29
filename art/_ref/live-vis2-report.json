@@ -1,0 +1,163 @@
+{
+ "url": "https://johnnyw081.github.io/pet-battle-game/",
+ "checks": {
+  "线上首页 HTTP 200 + 版本指纹（含 battle-head / fstage / encBallPips / data-sub / 卖宠公式）": {
+   "ok": true,
+   "detail": {
+    "bytes": 612545,
+    "fusion": true,
+    "hasBattleHead": true,
+    "hasFstage": true,
+    "hasEncBallPips": true,
+    "hasDataSub": true,
+    "hasSell": true,
+    "hudBtns": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "spriteIds": [
+     "metal",
+     "wood",
+     "water",
+     "fire",
+     "earth"
+    ],
+    "framesIds": [
+     "metal",
+     "wood",
+     "water",
+     "fire",
+     "earth"
+    ],
+    "markerSize": 32
+   }
+  },
+  "线上精灵数据与本地同源（5 只 + 45 帧结构）": {
+   "ok": true,
+   "detail": [
+    "metal",
+    "wood",
+    "water",
+    "fire",
+    "earth"
+   ]
+  },
+  "线上定位生效 + 5 城白名单命中（北京）+ 球库存": {
+   "ok": true,
+   "detail": {
+    "me": true,
+    "balls": {
+     "normal": 5,
+     "great": 1
+    },
+    "region": "北京"
+   }
+  },
+  "线上瓦片像素化（16 色盘 0 越界）": {
+   "ok": true,
+   "detail": {
+    "n": 15,
+    "px": 983040,
+    "outOf": 0,
+    "total": 983040
+   }
+  },
+  "线上遭遇面板可打开（野生 HP / 捕获率 / 攻击副标题「属性·威力」/ 3 格计数）": {
+   "ok": true,
+   "detail": {
+    "open": true,
+    "wildHp": "49/49",
+    "rate": "28%",
+    "atkSub": "火 · 威力 40",
+    "pips": 3
+   }
+  },
+  "线上对战面板可开 + 招式四要素齐（名称/属性/PP/威力）": {
+   "ok": true,
+   "detail": {
+    "open": true,
+    "n": 3,
+    "names": [
+     "火花",
+     "火焰喷射",
+     "蓄火"
+    ],
+    "tags": [
+     "火",
+     "火",
+     "火"
+    ],
+    "pp": [
+     "PP 20/20",
+     "PP 15/15",
+     "PP 10/10"
+    ],
+    "pow": [
+     "威力 40",
+     "威力 55",
+     "变化"
+    ],
+    "hint": "选择招式"
+   }
+  },
+  "线上「我的宠物」带卖宠按钮（含售价 + 二次确认文案）": {
+   "ok": true,
+   "detail": {
+    "hasBtn": true,
+    "text": "卖出 +25",
+    "uid": "PET-004-D2U6CT",
+    "nrows": 1
+   }
+  },
+  "console error 0": {
+   "ok": true,
+   "detail": [
+    "[warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+   ]
+  },
+  "pageError 0": {
+   "ok": true,
+   "detail": []
+  }
+ },
+ "console": [
+  "[warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+ ],
+ "pageErrors": [],
+ "fingerprint": {
+  "bytes": 612545,
+  "fusion": true,
+  "hasBattleHead": true,
+  "hasFstage": true,
+  "hasEncBallPips": true,
+  "hasDataSub": true,
+  "hasSell": true,
+  "hudBtns": [
+   true,
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "spriteIds": [
+   "metal",
+   "wood",
+   "water",
+   "fire",
+   "earth"
+  ],
+  "framesIds": [
+   "metal",
+   "wood",
+   "water",
+   "fire",
+   "earth"
+  ],
+  "markerSize": 32
+ }
+}

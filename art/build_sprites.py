@@ -200,7 +200,7 @@ def draw_tail(cv, c='2'):
 
 
 def fire():
-    """火苗兽：三瓣尖火焰冠 + 黄焰芯 + 右侧焰尾。"""
+    """火兔：三瓣尖火焰冠 + 黄焰芯 + 右侧焰尾（用户 2026-12-29 拍板的 v3 比例）。"""
     cv = Canvas()
     draw_crown(cv, '2')
     # 主焰黄芯
@@ -318,7 +318,7 @@ SPRITES = [
         'build': water,
     },
     {
-        'id': 'fire', 'name': '火苗兽', 'element': '火',
+        'id': 'fire', 'name': '火兔', 'element': '火',
         'palette': {'1': '#7c2d12', '2': '#f97316', '3': '#fdba74', '4': '#ffffff', '5': '#fde047'},
         'build': fire,
     },

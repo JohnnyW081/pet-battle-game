@@ -1,0 +1,15 @@
+[PASS] 遭遇面板可打开  -> True
+[PASS] 遭遇面板 390×844 无横向溢出  -> {'l': 12, 'r': 378, 't': 157, 'b': 687, 'w': 366, 'h': 530, 'scrollW': 362, 'clientW': 362}
+[PASS] 遭遇面板关键按钮都在视口内可点（含主操作 / 两个球 / 逃跑）  -> []
+[PASS] 主操作「攻击」视觉权重大于次要按钮（金色 primary 通栏 + 全宽网格行，球按钮为蓝灰半宽）  -> {'vw': 390, 'vh': 844, 'docScrollW': 390, 'sheet': {'l': 12, 'r': 378, 't': 157, 'b': 687, 'w': 366, 'h': 530, 'scrollW': 362, 'clientW': 362}, 'btnCount': 4, 'badBtns': [], 'fontAtk': 12, 'fontBall': 12, 'fontMove': 12, 'hint': '选择行动', 'imgSizes': [64, 64, 64, 64]}
+[PASS] 精灵显示尺寸仍为整数倍 64  -> [64, 64, 64, 64]
+[PASS] 攻击按钮文本 = 第 1 个攻击招名（副标题走 ::after，不进 textContent）  -> {'txt': '火花', 'move': '火花', 'sub': '火 · 威力 40', 'shown': '"火 · 威力 40"'}
+[PASS] 点击当下就出反馈（同步快照：我方 atk 出手 + 野生 hit 受击 + 伤害飘字）  -> {'t': 1612, 'my': 'fighter atk', 'wild': 'fighter hit', 'floats': ['dmg-float|-8']}
+Traceback (most recent call last):
+  File "D:\Agent\pet-battle-game\art\_ref\vis_ui_shots.py", line 323, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "D:\Agent\pet-battle-game\art\_ref\vis_ui_shots.py", line 176, in main
+    bool(lunge) and bool(hitd) and bool(hit['floats'])
+         ^^^^^
+NameError: name 'lunge' is not defined. Did you mean: 'range'?

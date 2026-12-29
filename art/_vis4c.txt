@@ -1,0 +1,182 @@
+=== fire 火兔 bbox=(5, 2, 28, 30) colors={'1': 139, '2': 219, '3': 63, '4': 10, '5': 27} eye_top=18
+校验: 通过
+=== wood 小鸡 bbox=(8, 5, 26, 30) colors={'1': 8, '2': 231, '3': 39, '4': 10, '5': 16} eye_top=18
+校验: 通过
+=== earth 龟 bbox=(4, 12, 28, 30) colors={'1': 37, '2': 120, '3': 138, '4': 10, '5': 3} eye_top=18
+校验: 通过
+=== metal 猴 bbox=(7, 5, 28, 30) colors={'1': 27, '2': 235, '3': 45, '4': 10, '5': 10} eye_top=18
+校验: 通过
+=== water 鲨鱼 bbox=(7, 3, 27, 30) colors={'1': 19, '2': 220, '3': 42, '4': 16, '5': 27} eye_top=18
+校验: 通过
+视平线集合: [18] 一致
+
+=== metal 猴
+ 0                                 
+ 1                                 
+ 2                                 
+ 3                                 
+ 4                                 
+ 5         ++++        ++++        
+ 6         +ooo++++++++oooo        
+ 7         +ooo********oooo        
+ 8         +ooo        oooo        
+ 9         +ooo        oooo        
+10         +ooo        oooo        
+11                                 
+12             +ooooooo            
+13            +ooooooooo           
+14           +ooooooooooo          
+15          +ooooooooooooo         
+16          +o##oooooo##oo         
+17          +####oooo####o         
+18          +#WWWoooo#WWWo         
+19           +W##oooooW##          
+20           +W##oooooW##      +   
+21        +oooooooooooooooo+  +    
+22        +oooooo##o##oooooo +*    
+23        +oooooooo#oooooooo+*o    
+24        +ooooooooooooooooooo     
+25          +ooooooooooooo oo      
+26           +ooooooooooo          
+27           +ooooooooooo          
+28            +ooooooooo           
+29         +ooo oooooo oooo        
+30         +ooo        oooo        
+31                                 
+
+=== wood 小鸡
+ 0                                 
+ 1                                 
+ 2                                 
+ 3                                 
+ 4                                 
+ 5               ++++              
+ 6           ++  oooo  ++          
+ 7          +oo+ oooo +oo+         
+ 8          +ooo oooo oooo         
+ 9          +ooo oooo oooo         
+10          +ooo oooo oooo         
+11           +o +oooo+ oo          
+12            +ooooooooo           
+13           +ooooooooooo          
+14          +ooooooooooooo         
+15          +ooooooooooooo         
+16         +oooooooooooooo+        
+17         +ooooooooooooooo        
+18         +WWWoooWWWoooooo        
+19         +W##oooW##oooooo        
+20         +W##oooW##oooooo        
+21         +oooooo**ooooooo        
+22          +ooooooooooooo         
+23          +oooooooooooooo+++     
+24           +ooooooooooo oooo     
+25            +ooooooooo  oooo     
+26              +ooooo    oooo     
+27                                 
+28                                 
+29         +***        ****        
+30         +***        ****        
+31                                 
+
+=== water 鲨鱼
+ 0                                 
+ 1                                 
+ 2                                 
+ 3               ++                
+ 4               +o                
+ 5               +o                
+ 6              +oo+               
+ 7         ++   oooo               
+ 8         +*  +oooo+              
+ 9                      ++         
+10                      +*         
+11                                 
+12             +ooooo              
+13            +oooooo+             
+14          ++oooooooo++     +     
+15          +ooooooooooo   ++o     
+16         +oooooooooooooo+ooo     
+17         +o#oooooooooooooo*o     
+18        +oo#WWWoooWWWooo***o+    
+19        +o#oW#WoooW#Woo****oo    
+20        +o##WWWoooWWWoo*****o    
+21        +oo#oo#o#o#ooooo****o    
+22        +o#oooo#o#oooooo****o    
+23        +o##oooooooooooo***o     
+24         +o#ooooooooooooo*o      
+25         +#oooooooooooooooo      
+26          #+oooooooooooooo       
+27          +ooooooooooo  o        
+28            +ooooooo             
+29            +oooooooo            
+30            +oooooooo            
+31                                 
+
+=== fire 火兔
+ 0                                 
+ 1                                 
+ 2          ##      ##             
+ 3         #++#    #++#            
+ 4        #+++#    #+++#           
+ 5       #++oo+#  #+oo++#          
+ 6       #+o*o+#  #+o*o+#          
+ 7       #+o*oo#  #oo*oo#          
+ 8      #+o**oo#  #oo**o+#         
+ 9      #+o**oo#  #oo**o+#         
+10      #+o**o#    #o**oo#         
+11      #+o*oo# #  #oo*oo#         
+12      #+o*oo##+###oo*oo#         
+13       #+oooo++++o#ooo#          
+14       #+oooo+o++ooooo#          
+15       #+oooooooooooo#           
+16      #+oooooooooooooo#          
+17      #+oooooooooooooo#          
+18      #+oWWWooooWWWooo#          
+19      #+oW##ooooW##ooo#          
+20      #+oW##ooooW##ooo#          
+21      #+oooooooooooooo#          
+22      #+ooooooo#oooooo#  #  #    
+23      #+ooooo###oooooo# #+##+#   
+24       #+oooooooooooo###+##+#    
+25        #+oooooooooo####+#++#    
+26         ##+oooooo#####+*++#     
+27        #oooo#+##oooo#o+***#     
+28        #oooo## #oooo#+***#      
+29        #oooo#  #oooo#####       
+30         ####    ####            
+31                                 
+
+=== earth 龟
+ 0                                 
+ 1                                 
+ 2                                 
+ 3                                 
+ 4                                 
+ 5                                 
+ 6                                 
+ 7                                 
+ 8                                 
+ 9                                 
+10                                 
+11                                 
+12              ++++++             
+13            ++++++++++           
+14           ++++++++++++          
+15           ++++++++++++          
+16          ++++++++++++++         
+17          ++++++++++++++         
+18         +++WWW+++WWW++++        
+19        +o++W##+++W##+++o+       
+20        +oo+W##+++W##++ooo       
+21        +oo#+++++++++++#oo       
+22        +oo#++++++++++o#oo       
+23        +oo#oo++++++*oo#oo       
+24        +#################       
+25         +o#oo*oooooooo#o ++     
+26          +#ooooooooooo# *oo+    
+27          +#ooooooooooo# oooo    
+28            +ooooooooo    oo     
+29     +++ooooooooooooooooooooo+   
+30     +oooooooooooooooooooooooo   
+31                                 
+

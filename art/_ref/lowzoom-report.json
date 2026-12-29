@@ -11,7 +11,7 @@
   "z3 视口瓦片加载完成且全部 __snes（LOD）": {
    "ok": true,
    "detail": {
-    "loadMs": 10514,
+    "loadMs": 12342,
     "tiles": 12,
     "loaded": 12,
     "snes": 12,
@@ -56,22 +56,22 @@
   "z3 drawOverlay 低缩放快路径中位 < 30ms": {
    "ok": true,
    "detail": {
-    "medianMs": 0.2,
+    "medianMs": 0.1,
     "times": [
+     0,
+     0,
+     0.1,
      0.1,
      0.2,
-     0.2,
-     0.2,
      0.3,
-     0.5,
-     0.7
+     0.6
     ]
    }
   },
   "z6 视口瓦片加载完成且全部 __snes（LOD）": {
    "ok": true,
    "detail": {
-    "loadMs": 13121,
+    "loadMs": 5862,
     "tiles": 8,
     "loaded": 8,
     "snes": 8,
@@ -116,27 +116,27 @@
   "z6 drawOverlay 低缩放快路径中位 < 30ms": {
    "ok": true,
    "detail": {
-    "medianMs": 0.1,
+    "medianMs": 0.3,
     "times": [
-     0.1,
-     0.1,
      0.1,
      0.1,
      0.2,
      0.3,
-     0.4
+     0.5,
+     0.6,
+     0.8
     ]
    }
   },
   "z8 视口瓦片加载完成且全部 __snes（LOD）": {
-   "ok": false,
+   "ok": true,
    "detail": {
-    "loadMs": -1,
+    "loadMs": 3433,
     "tiles": 8,
-    "loaded": 0,
-    "snes": 0,
-    "lodAll": null,
-    "statsN": 0
+    "loaded": 8,
+    "snes": 8,
+    "lodAll": true,
+    "statsN": 8
    }
   },
   "z8 LOD 只画水系/大绿地/主干次干：无建筑/街区/props": {
@@ -145,9 +145,9 @@
     "block": 0,
     "building": 0,
     "props": 0,
-    "roads": 0,
-    "water": 0,
-    "green": 0
+    "roads": 57435,
+    "water": 7806,
+    "green": 65831
    }
   },
   "z8 暖色盘 0 越界（抽 4 瓦片 262144 像素）": {
@@ -183,20 +183,20 @@
      0.1,
      0.1,
      0.1,
-     0.1,
-     0.5
+     0.3,
+     0.4
     ]
    }
   },
   "z11 视口瓦片加载完成且全部 __snes（LOD）": {
-   "ok": false,
+   "ok": true,
    "detail": {
-    "loadMs": -1,
+    "loadMs": 2974,
     "tiles": 8,
-    "loaded": 0,
-    "snes": 0,
-    "lodAll": null,
-    "statsN": 0
+    "loaded": 8,
+    "snes": 8,
+    "lodAll": true,
+    "statsN": 8
    }
   },
   "z11 LOD 只画水系/大绿地/主干次干：无建筑/街区/props": {
@@ -205,9 +205,9 @@
     "block": 0,
     "building": 0,
     "props": 0,
-    "roads": 0,
-    "water": 0,
-    "green": 0
+    "roads": 59096,
+    "water": 11514,
+    "green": 60462
    }
   },
   "z11 暖色盘 0 越界（抽 4 瓦片 262144 像素）": {
@@ -236,15 +236,15 @@
   "z11 drawOverlay 低缩放快路径中位 < 30ms": {
    "ok": true,
    "detail": {
-    "medianMs": 0.3,
+    "medianMs": 0.2,
     "times": [
      0.1,
      0.1,
+     0.1,
+     0.2,
      0.2,
      0.3,
-     0.4,
-     0.7,
-     1.1
+     0.6
     ]
    }
   },
@@ -295,11 +295,11 @@
   "z8 单瓦片 LOD 渲染中位 < 400ms": {
    "ok": true,
    "detail": {
-    "medianMs": 174.6,
+    "medianMs": 208.5,
     "times": [
-     161.1,
-     174.6,
-     240.7
+     153.7,
+     208.5,
+     229.5
     ],
     "lod": 1,
     "block": 0
@@ -308,11 +308,11 @@
   "z11 单瓦片 LOD 渲染中位 < 400ms": {
    "ok": true,
    "detail": {
-    "medianMs": 125.2,
+    "medianMs": 117.9,
     "times": [
-     121.7,
-     125.2,
-     127.5
+     111.3,
+     117.9,
+     118.5
     ],
     "lod": 1,
     "block": 0
@@ -323,7 +323,7 @@
    "detail": {
     "lowPets": 0,
     "lowPoi": 0,
-    "z12Pets": 7,
+    "z12Pets": 10,
     "z12Poi": 45,
     "z12PoiDom": 45
    }
@@ -334,19 +334,19 @@
     "lowClass": false,
     "base": false,
     "labelsLayer": false,
-    "fogPx": 1151864,
+    "fogPx": 1151860,
     "explore": "flex",
     "ringDisp": "block",
-    "visPets": 7,
+    "visPets": 10,
     "poi": 45,
     "domLabels": []
    }
   },
   "z12 瓦片走原路径：lod=0 且有街区/绿色像素（非 LOD）": {
-   "ok": false,
+   "ok": true,
    "detail": {
-    "statsN": 0,
-    "blockSum": 0,
+    "statsN": 12,
+    "blockSum": 7660,
     "bad": 0
    }
   },
@@ -385,37 +385,37 @@
  "pageErrors": [],
  "measure": {
   "z3": {
-   "loadMs": 10514,
-   "overlayMedianMs": 0.2,
+   "loadMs": 12342,
+   "overlayMedianMs": 0.1,
    "tiles": 12,
    "badPalettePx": 0
   },
   "z6": {
-   "loadMs": 13121,
-   "overlayMedianMs": 0.1,
+   "loadMs": 5862,
+   "overlayMedianMs": 0.3,
    "tiles": 8,
    "badPalettePx": 0
   },
   "z8": {
-   "loadMs": -1,
+   "loadMs": 3433,
    "overlayMedianMs": 0.1,
    "tiles": 8,
    "badPalettePx": 0
   },
   "z11": {
-   "loadMs": -1,
-   "overlayMedianMs": 0.3,
+   "loadMs": 2974,
+   "overlayMedianMs": 0.2,
    "tiles": 8,
    "badPalettePx": 0
   },
   "singleTile": {
    "z8": {
     "times": [
-     161.1,
-     174.6,
-     240.7
+     153.7,
+     208.5,
+     229.5
     ],
-    "median": 174.6,
+    "median": 208.5,
     "stats": {
      "water": 560,
      "green": 5628,
@@ -430,14 +430,14 @@
    },
    "z11": {
     "times": [
-     121.7,
-     125.2,
-     127.5
+     111.3,
+     117.9,
+     118.5
     ],
-    "median": 125.2,
+    "median": 117.9,
     "stats": {
-     "water": 1176,
-     "green": 6863,
+     "water": 1197,
+     "green": 6842,
      "block": 0,
      "building": 0,
      "roads": 8345,
@@ -449,8 +449,8 @@
    }
   },
   "z12": {
-   "loadMs": -1,
-   "overlayMedianMs": 96.6,
+   "loadMs": 6694,
+   "overlayMedianMs": 72.8,
    "tiles": 12,
    "badPalettePx": 0
   },
@@ -466,9 +466,5 @@
    "lod": 0
   }
  },
- "failures": [
-  "z8 视口瓦片加载完成且全部 __snes（LOD）",
-  "z11 视口瓦片加载完成且全部 __snes（LOD）",
-  "z12 瓦片走原路径：lod=0 且有街区/绿色像素（非 LOD）"
- ]
+ "failures": []
 }

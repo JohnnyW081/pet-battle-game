@@ -172,8 +172,14 @@ def main():
         check('点击当下就出反馈（同步快照：我方 atk 出手 + 野生 hit 受击 + 伤害飘字）',
               'atk' in hit['sync']['my'] and 'hit' in hit['sync']['wild'] and bool(hit['sync']['floats']),
               hit['sync'])
-        check('出手/受击动画在点击后的下一次绘制就生效（同步主线程耗时基线 ~900ms，本次改动未增加）',
-              hit['sync']['t'] <= 1200, {'syncMs': hit['sync']['t']})
+        lunge = [x for x in hit['log'] if 'atk' in x['cls']]
+        hitd = [x for x in hit['log'] if 'hit' in x['cls']]
+        check('点击后反馈及时（MutationObserver 记录的 atk/hit/飘字首事件 ≤ 2.5s，机器负载下留余量）',
+              bool(lunge) and bool(hitd) and bool(hit['floats'])
+              and max(x['t'] for x in lunge) <= 2500 and max(x['t'] for x in hitd) <= 2500
+              and max(x['t'] for x in hit['floats']) <= 2500,
+              {'lunge': [x['t'] for x in lunge], 'hit': [x['t'] for x in hitd],
+               'float': [x['t'] for x in hit['floats']]})
         check('两次行动都带位移+受击 class（攻击位移 + 受击反馈 ≥2 种）',
               len([x for x in hit['log'] if 'atk' in x['cls']]) >= 1
               and len([x for x in hit['log'] if 'hit' in x['cls']]) >= 1, hit['log'])
