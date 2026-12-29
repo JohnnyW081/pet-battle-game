@@ -1,0 +1,189 @@
+{
+ "checks": {
+  "稀有 = 紫 / 闪光 = 金（用户指定），史诗橙 / 传说红 / 普通白": {
+   "ok": true,
+   "detail": {
+    "common": "rgb(234, 241, 255)",
+    "rare": "rgb(192, 132, 252)",
+    "epic": "rgb(251, 146, 60)",
+    "legend": "rgb(248, 113, 113)",
+    "shiny": "rgb(251, 191, 36)"
+   }
+  },
+  "我的精灵：普通白 / 稀有紫 / 史诗橙 / 传说红 / 稀有+闪光=金（闪光优先）": {
+   "ok": true,
+   "detail": {
+    "common": "rgb(234, 241, 255)",
+    "rare": "rgb(192, 132, 252)",
+    "epic": "rgb(251, 146, 60)",
+    "legend": "rgb(248, 113, 113)",
+    "rare+shiny": "rgb(251, 191, 36)"
+   }
+  },
+  "我的精灵：稀有度徽章不再显示（display none / 不渲染）": {
+   "ok": true,
+   "detail": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "附近精灵卡片名字带 name-* class 且无徽章": {
+   "ok": true,
+   "detail": [
+    {
+     "cls": "name name-rare",
+     "color": "rgb(192, 132, 252)",
+     "rarity": "rare",
+     "shiny": "0",
+     "badges": 0
+    },
+    {
+     "cls": "name name-common",
+     "color": "rgb(234, 241, 255)",
+     "rarity": "common",
+     "shiny": "0",
+     "badges": 0
+    },
+    {
+     "cls": "name name-common",
+     "color": "rgb(234, 241, 255)",
+     "rarity": "common",
+     "shiny": "0",
+     "badges": 0
+    }
+   ]
+  },
+  "遭遇面板：双方名字带 name-* class，无徽章": {
+   "ok": true,
+   "detail": {
+    "wildCls": "fname name-rare",
+    "wildColor": "rgb(192, 132, 252)",
+    "myCls": "fname name-common",
+    "myColor": "rgb(234, 241, 255)",
+    "badges": 0,
+    "shinyMarks": 0
+   }
+  },
+  "pageerror / console error 0": {
+   "ok": true,
+   "detail": []
+  }
+ },
+ "errors": [],
+ "colors": {
+  "common": "rgb(234, 241, 255)",
+  "rare": "rgb(192, 132, 252)",
+  "epic": "rgb(251, 146, 60)",
+  "legend": "rgb(248, 113, 113)",
+  "shiny": "rgb(251, 191, 36)"
+ },
+ "pets": [
+  {
+   "cls": "pname name-common",
+   "color": "rgb(234, 241, 255)",
+   "name": "火兔火 Lv",
+   "rarity": "common",
+   "shiny": "0",
+   "badges": 0,
+   "badgeDisplay": "none"
+  },
+  {
+   "cls": "pname name-rare",
+   "color": "rgb(192, 132, 252)",
+   "name": "火兔火 Lv",
+   "rarity": "rare",
+   "shiny": "0",
+   "badges": 0,
+   "badgeDisplay": "none"
+  },
+  {
+   "cls": "pname name-epic",
+   "color": "rgb(251, 146, 60)",
+   "name": "火兔火 Lv",
+   "rarity": "epic",
+   "shiny": "0",
+   "badges": 0,
+   "badgeDisplay": "none"
+  },
+  {
+   "cls": "pname name-legend",
+   "color": "rgb(248, 113, 113)",
+   "name": "火兔火 Lv",
+   "rarity": "legend",
+   "shiny": "0",
+   "badges": 0,
+   "badgeDisplay": "none"
+  },
+  {
+   "cls": "pname name-shiny",
+   "color": "rgb(251, 191, 36)",
+   "name": "火兔火✦ L",
+   "rarity": "rare",
+   "shiny": "1",
+   "badges": 0,
+   "badgeDisplay": "none"
+  }
+ ],
+ "nearby": [
+  {
+   "cls": "name name-rare",
+   "color": "rgb(192, 132, 252)",
+   "rarity": "rare",
+   "shiny": "0",
+   "badges": 0
+  },
+  {
+   "cls": "name name-common",
+   "color": "rgb(234, 241, 255)",
+   "rarity": "common",
+   "shiny": "0",
+   "badges": 0
+  },
+  {
+   "cls": "name name-common",
+   "color": "rgb(234, 241, 255)",
+   "rarity": "common",
+   "shiny": "0",
+   "badges": 0
+  },
+  {
+   "cls": "name name-common",
+   "color": "rgb(234, 241, 255)",
+   "rarity": "common",
+   "shiny": "0",
+   "badges": 0
+  },
+  {
+   "cls": "name name-common",
+   "color": "rgb(234, 241, 255)",
+   "rarity": "common",
+   "shiny": "0",
+   "badges": 0
+  },
+  {
+   "cls": "name name-rare",
+   "color": "rgb(192, 132, 252)",
+   "rarity": "rare",
+   "shiny": "0",
+   "badges": 0
+  },
+  {
+   "cls": "name name-rare",
+   "color": "rgb(192, 132, 252)",
+   "rarity": "rare",
+   "shiny": "0",
+   "badges": 0
+  }
+ ],
+ "enc": {
+  "wildCls": "fname name-rare",
+  "wildColor": "rgb(192, 132, 252)",
+  "myCls": "fname name-common",
+  "myColor": "rgb(234, 241, 255)",
+  "badges": 0,
+  "shinyMarks": 0
+ }
+}

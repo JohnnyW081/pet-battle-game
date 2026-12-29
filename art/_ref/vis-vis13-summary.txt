@@ -1,0 +1,3 @@
+verify_battle_exit     PASS         PASS=24 FAIL=0 40.4s
+verify_econ_shop       PASS         PASS=73 FAIL=0 58.9s
+verify_lowzoom         PASS         PASS=76 FAIL=0 56.0s

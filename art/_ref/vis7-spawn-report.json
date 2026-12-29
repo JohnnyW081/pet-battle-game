@@ -42,23 +42,23 @@
   "W5 数量 <6 时一次刷新补齐到 6~10 只": {
    "ok": true,
    "detail": {
-    "before": 7,
+    "before": 6,
     "after_delete": 1,
-    "after_tick": 9
+    "after_tick": 7
    }
   },
   "W6 补齐后全部落在 200m 内且间距 ≥ PET_MIN_GAP_M(14m)": {
    "ok": true,
    "detail": {
-    "maxDist": 185.7,
+    "maxDist": 182.4,
     "gapsOk": true
    }
   },
   "W7 数量已足时再刷新不整批换血：原有 marker key 与坐标全部保留、无新增": {
    "ok": true,
    "detail": {
-    "count_a": 9,
-    "count_b": 9,
+    "count_a": 7,
+    "count_b": 7,
     "kept": true,
     "same_set": true
    }
@@ -75,11 +75,11 @@
    "detail": {
     "before": {
      "zoom": 8,
-     "n": 9
+     "n": 7
     },
     "after": {
      "zoom": 8,
-     "n": 9
+     "n": 7
     }
    }
   },
@@ -87,7 +87,7 @@
    "ok": true,
    "detail": {
     "zoom": 16,
-    "n": 9
+    "n": 7
    }
   },
   "W11 stopSpawnTimer() 后定时器已停（running=false 且 11s 内 ticks 不再增长）": {
@@ -96,13 +96,13 @@
     "after_stop": {
      "running": false,
      "ms": 10000,
-     "ticks": 6,
+     "ticks": 7,
      "intervalCount": 0
     },
     "after_wait": {
      "running": false,
      "ms": 10000,
-     "ticks": 6,
+     "ticks": 7,
      "intervalCount": 0
     }
    }
@@ -112,7 +112,7 @@
    "detail": {
     "running": true,
     "ms": 10000,
-    "ticks": 6,
+    "ticks": 7,
     "intervalCount": 1
    }
   },
@@ -121,7 +121,7 @@
    "detail": {
     "running": false,
     "ms": 10000,
-    "ticks": 6,
+    "ticks": 7,
     "intervalCount": 0
    }
   },

@@ -382,6 +382,15 @@
   .rarity-badge.r-epic   { color:#c084fc; border-color:#6b21a8; }
   .rarity-badge.r-legend { color:#fbbf24; border-color:#8a6420; }
   .shiny-mark { color:#fde047; font-size:12px; margin-left:3px; text-shadow:0 0 3px #f59e0b; }
+  /* VIS13：品质/闪光改用「精灵名字颜色」区分（闪光金优先于品质色）
+     选择器写成 .name.name-x / .pname.name-x / .fname.name-x（0,2,0）以盖过
+     .pet-card .name / .pet-row .pname / .fighter .fname（同为 0,2,0，靠本块在文件后面胜出） */
+  .name.name-common, .pname.name-common, .fname.name-common { color:#eaf1ff; }
+  .name.name-rare,   .pname.name-rare,   .fname.name-rare   { color:#c084fc; }   /* 稀有 = 紫（用户指定） */
+  .name.name-epic,   .pname.name-epic,   .fname.name-epic   { color:#fb923c; }   /* 史诗 = 橙 */
+  .name.name-legend, .pname.name-legend, .fname.name-legend { color:#f87171; }   /* 传说 = 红 */
+  .name.name-shiny,  .pname.name-shiny,  .fname.name-shiny  { color:#fbbf24; text-shadow:0 0 3px #f59e0b; }  /* 闪光 = 金（优先） */
+  .rarity-badge { display:none; }   /* 徽章不再显示（DOM 结构保留） */
   /* 闪光/稀有宠物行：金色脉冲边 */
   .pet-card.shiny { border-color:#fbbf24; }
   .pet-card.r-legend { border-color:#fbbf24; }
@@ -2172,6 +2181,7 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
   let battle = null;
   let battleTokenSeq = 0;          // 每次开战/退出自增：让上一场残留的 nextStep 定时器失效
   let battleCloseTimer = null;     // 结算后自动关闭战斗面板的定时器
+  let encWinPending = null;        // VIS13B：遭遇框胜利结算挂起定时器（存 timer id，防串场）
   const throttleStats = { applied: 0, refreshed: 0, skipped: 0 };
   let lastRefreshAt = 0;
 
@@ -2384,10 +2394,13 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
     if (!state.pets.length) return null;
     let p = state.pets.find(x => x.uid === state.active);
     if (!p) { p = state.pets[0]; state.active = p.uid; }
+    if (p.exp === undefined) p.exp = 0;   /* VIS13B 兼容：旧存档缺 exp 字段时补 0 */
     return p;
   }
   /* 5 只五行宠没有进化链：grantExp 只负责升级（进化分支属死代码，已删） */
   function grantExp(pet, amount) {
+    if (!pet) return { leveled: false };   /* VIS13B 防呆：pet 缺失时不抛错 */
+    if (pet.exp === undefined) pet.exp = 0;  /* 旧存档缺 exp 字段时补 0 */
     pet.exp += amount;
     let leveled = false;
     while (pet.exp >= expNeed(pet.level)) {
@@ -3595,6 +3608,7 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
   }
 
   function openEncounter(key) {
+    if (encWinPending) { clearTimeout(encWinPending); encWinPending = null; }   /* VIS13B：开新遭遇时取消挂起的退框定时器 */
     if (!curRegion) { toast(regionClosedMsg(), 'warn'); return; }
     const info = petMarkers.get(key);
     if (!info) return;
@@ -3621,6 +3635,7 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
       shakeCount: 0,
       result: null
     };
+    if (encWinPending) { clearTimeout(encWinPending); encWinPending = null; }   /* VIS13B：新遭遇重置挂起退框定时器 */
     _encSink = null;
     _fxHosts = { my: 'encMyFighter', enemy: 'encWildFighter' };
     setSpriteImg(document.getElementById('encWildImg'), info.species.id, info.shiny);
@@ -3643,14 +3658,22 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
     el.scrollTop = el.scrollHeight;
   }
 
+  /* VIS13：品质/闪光 → 精灵名字颜色 class（闪光金优先） */
+  function nameClsOf(rarity, shiny) {
+    if (shiny) return 'name-shiny';
+    return rarity === 'rare' ? 'name-rare'
+         : rarity === 'epic' ? 'name-epic'
+         : rarity === 'legend' ? 'name-legend' : 'name-common';
+  }
+
   function renderEncounter() {
     if (!encounter) return;
     const e = encounter;
     const w = e.wild;
     const rk = CONFIG.RARITY[w.rarity || 'common'] || CONFIG.RARITY.common;
+    document.getElementById('encWildName').className = 'fname ' + nameClsOf(w.rarity, w.shiny);
     document.getElementById('encWildName').innerHTML = (w.sp.code ? w.sp.code + ' ' : '') +
       w.sp.name + typeTag(w.sp.type) +
-      (rk.name !== '普通' ? '<span class="rarity-badge ' + rk.cls + '">' + rk.name + '</span>' : '') +
       (w.shiny ? '<span class="shiny-mark" title="闪光">✦</span>' : '');
     document.getElementById('encWildLv').textContent = 'Lv.' + w.level +
       (w.nature && CONFIG.NATURES[w.nature] ? ' · ' + CONFIG.NATURES[w.nature].name : '');
@@ -3659,6 +3682,7 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
     if (wStEl) wStEl.innerHTML = statusChips({ status: w.status, stages: w.stages || { atk: 0, def: 0 } });
     if (e.my) {
       setSpriteImg(document.getElementById('encMyImg'), e.mySp.id, e.my.shiny);
+      document.getElementById('encMyName').className = 'fname ' + nameClsOf(e.my && e.my.rarity, e.my && e.my.shiny);
       document.getElementById('encMyName').innerHTML = e.mySp.name + typeTag(e.mySp.type) +
         (e.my.shiny ? '<span class="shiny-mark">✦</span>' : '');
       document.getElementById('encMyLv').textContent = 'Lv.' + e.my.level;
@@ -3790,10 +3814,33 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
       renderEncounter();
       if (defender.hp <= 0) {
         if (actorSide === 'my') {
-          encLog('野生 ' + w.sp.name + ' 倒下了…趁机投球！');
-          e.phase = 'IDLE';
-          e.wildFainted = true;
-          renderEncounter();
+          /* VIS13：野外打赢＝野生宠直接消失 + 退出遭遇框（不再停留「倒下了趁机投球」）。
+             奖励沿用野生战胜利口径：经验 BATTLE_EXP_BASE+敌级*PER_LEVEL，金币 wildCoinReward(级,稀有度)，概率药水 */
+          const expGain = CONFIG.BATTLE_EXP_BASE + w.level * CONFIG.BATTLE_EXP_PER_LEVEL;
+          const coinGain = wildCoinReward(w.level, w.rarity);
+          const potionGain = rollPotionDrop() ? 1 : 0;
+          state.potions = (state.potions || 0) + potionGain;
+          state.coins = (state.coins || 0) + coinGain;
+          saveState();
+          updateCoinHud();
+          const res = grantExp(e.my, expGain);
+          /* VIS13B：先弹框内胜利提示 + 停留 BATTLE_EXIT_DELAY_MS(1300ms)，再退框；延迟期间 phase=ENDED 锁全部按钮 */
+          e.phase = 'ENDED';
+          const banner = document.getElementById('encBanner');
+          let bannerMsg = '战斗胜利！ ';
+          bannerMsg += '<span class="num">+' + expGain + ' EXP</span> · ';
+          bannerMsg += '<span class="num">+' + coinGain + '</span> 金币' + (potionGain ? ' · 掉落体力药水 ×1！' : '') +
+            (res.leveled ? ' · 升到 Lv.' + e.my.level + '！' : '');
+          banner.innerHTML = bannerMsg;
+          banner.className = 'battle-banner show';
+          syncEncounterButtons();
+          const encToken = e;
+          if (encWinPending) clearTimeout(encWinPending);
+          encWinPending = setTimeout(function () {
+            /* token 校验：只有同一场遭遇且未重新开战才执行（防串场） */
+            encWinPending = null;
+            if (encounter === encToken) endEncounter('win');
+          }, CONFIG.BATTLE_EXIT_DELAY_MS);
         } else {
           encLog('你的 ' + e.mySp.name + ' 撑不住了… 野生 ' + w.sp.name + ' 逃走了。');
           endEncounter('lose');
@@ -3890,7 +3937,7 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
   }
 
   /* 结束遭遇：'catch'（成功入库）/ 'flee'（主动逃）/ 'lose'（我方倒下） */
-  function endEncounter(reason) {
+  function endEncounter(reason, winInfo) {
     if (!encounter) return;
     const e = encounter;
     const info = petMarkers.get(e.key);
@@ -3903,12 +3950,20 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
       petMarkers.delete(e.key);
       renderNearbyList();
     }
+    if (encWinPending) { clearTimeout(encWinPending); encWinPending = null; }
     encounter = null;
     _encSink = null;
     _fxHosts = { my: 'myFighter', enemy: 'enemyFighter' };
     document.getElementById('encModal').classList.remove('open');
     if (reason === 'flee') toast('你逃跑了…', 'warn');
     else if (reason === 'lose') toast('战斗失败，野生精灵逃走了', 'fail');
+    else if (reason === 'win') {
+      if (winInfo && winInfo.exp !== undefined) {
+        toast('战斗胜利！+' + winInfo.exp + ' EXP · +' + winInfo.coins + ' 金币', 'ok');
+      } else {
+        toast('战斗胜利！经验/金币已结算（框内 banner 已展示）', 'ok');   /* VIS13B：奖励在胜利 banner 里，退框只收个尾 */
+      }
+    }
   }
 
   function fleeEncounter() {
@@ -4032,7 +4087,7 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
         <div class="pet-card ${rk.cls}${it.shiny ? ' shiny' : ''}" data-key="${it.key}" data-rarity="${it.rarity || 'common'}">
           <img src="${spriteFrameURL(it.species.id, 'idle', idleFrame, it.shiny)}" data-sid="${it.species.id}" data-shiny="${it.shiny ? '1' : '0'}" alt="">
           <div class="meta">
-            <span class="name">${it.species.name}${typeTag(it.species.type)}${counterChip(it.species.type)}${rk.name !== '普通' ? '<span class="rarity-badge ' + rk.cls + '">' + rk.name + '</span>' : ''}${it.shiny ? '<span class="shiny-mark" title="闪光">✦</span>' : ''}</span>
+            <span class="name ${nameClsOf(it.rarity, it.shiny)}">${it.species.name}${typeTag(it.species.type)}${counterChip(it.species.type)}${it.shiny ? '<span class="shiny-mark" title="闪光">✦</span>' : ''}</span>
             <span class="lv">Lv.<span class="num">${it.level}</span></span>
             <span class="dist ${tier}" data-dist="${Math.round(it.dist)}"><span class="tier">${TIER_LABEL[tier]}</span> · <span class="num">${fmtDist(it.dist)}</span></span>
           </div>
@@ -4344,7 +4399,7 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
       const curHp = Math.max(0, Math.min(st.hp, p.hp === undefined ? st.hp : p.hp));
       const hpPct = Math.round(curHp / st.hp * 100);
       const need = expNeed(p.level);
-      const pct = Math.min(100, Math.round(p.exp / need * 100));
+      const pct = Math.min(100, Math.round((p.exp || 0) / need * 100));
       const isActive = ap && ap.uid === p.uid;
       const sellWhy = sellBlocked(p);
       const evolveWhy = evolveBlocked(p);
@@ -4356,13 +4411,13 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
       return `<div class="pet-row ${isActive ? 'active' : ''}" data-uid="${p.uid}" data-shiny="${p.shiny ? '1' : '0'}" data-rarity="${p.rarity || 'common'}">
         <img src="${spriteFrameURL(sp.id, 'idle', idleFrame, p.shiny)}" data-sid="${sp.id}" data-shiny="${p.shiny ? '1' : '0'}" alt="">
         <div class="info">
-          <div class="pname">${sp.name}${typeTag(sp.type)}${p.shiny ? '<span class="shiny-mark" title="闪光">✦</span>' : ''}${rk.name !== '普通' ? '<span class="rarity-badge ' + rk.cls + '">' + rk.name + '</span>' : ''} <span style="color:#9fb4d4;font-weight:400">Lv.${p.level}</span></div>
+          <div class="pname ${nameClsOf(p.rarity, p.shiny)}">${sp.name}${typeTag(sp.type)}${p.shiny ? '<span class="shiny-mark" title="闪光">✦</span>' : ''} <span style="color:#9fb4d4;font-weight:400">Lv.${p.level}</span></div>
           <div class="pid" data-petid="${p.uid}">${sp.code || ''} · ID ${p.uid}</div>
           <div class="pstat">HP <span class="num">${curHp}/${st.hp}</span> · 攻 <span class="num">${st.atk}</span> · 防 <span class="num">${st.def}</span> · 速 <span class="num">${st.spd}</span></div>
           <div class="hpbar"><i style="width:${hpPct}%"></i></div>
           <div class="pstat" style="font-size:12px">性格 ${nat.name}${nat.up ? '（<span class="num">' + nat.up + '</span><span class="num">+ / ' + nat.down + '−</span>）' : ''} · 个体 <span class="num">${ivT}/${CONFIG.IV_TOTAL_MAX}</span>${ivT >= 90 ? ' ✦极品' : ''}</div>
           <div class="expbar"><i style="width:${pct}%"></i></div>
-          <div class="pstat" style="font-size:12px">EXP <span class="num">${p.exp}/${need}</span></div>
+          <div class="pstat" style="font-size:12px">EXP <span class="num">${p.exp || 0}/${need}</span></div>
         </div>
         <div class="pact">
           ${isActive ? '<span class="btn small" style="border-color:#60a5fa;color:#93c5fd">出战中</span>'
@@ -4950,10 +5005,12 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
     const mySp = battle.mySp, enSp = battle.enemy.sp;
     const myImg = document.getElementById('myImg');
     setSpriteImg(myImg, mySp.id, !!(battle.my && battle.my.shiny));
+    document.getElementById('myName').className = 'fname ' + nameClsOf(battle.my && battle.my.rarity, battle.my && battle.my.shiny);
     document.getElementById('myName').innerHTML = mySp.name + typeTag(mySp.type);
     document.getElementById('myLv').textContent = 'Lv.' + battle.my.level;
     const enImg = document.getElementById('enemyImg');
     setSpriteImg(enImg, enSp.id, !!battle.enemy.shiny);
+    document.getElementById('enemyName').className = 'fname ' + nameClsOf(battle.enemy && battle.enemy.rarity, battle.enemy && battle.enemy.shiny);
     document.getElementById('enemyName').innerHTML = enSp.name + typeTag(enSp.type);
     document.getElementById('enemyLv').textContent = 'Lv.' + battle.enemy.level;
 
@@ -5717,6 +5774,7 @@ const SNES_PROPS_META = {"TREE_GREEN":{"x":0,"y":0,"w":30,"h":40,"anchor":[15,40
       /* P1-1 / P1-2 验证出口 */
       openEncounter: openEncounter, encounter: () => encounter,
       attackWild: attackWild, throwBall: throwBall, fleeEncounter: fleeEncounter,
+      wildWin: true,                       /* VIS13：野外打赢＝野生宠消失退框+奖励；验收脚本用此标识 */
       catchChanceFor: catchChanceFor, curCatchChance: curCatchChance,
       wildLevelForCell: wildLevelForCell, sfx: sfx, sfxLog: sfxLog,
       audioState: () => (audioCtx ? audioCtx.state : null),

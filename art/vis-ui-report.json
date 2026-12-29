@@ -72,11 +72,11 @@
   "点击当下就出反馈（同步快照：我方 atk 出手 + 野生 hit 受击 + 伤害飘字）": {
    "ok": true,
    "detail": {
-    "t": 729,
+    "t": 514,
     "my": "fighter atk",
     "wild": "fighter hit",
     "floats": [
-     "dmg-float|-7"
+     "dmg-float|-5"
     ]
    }
   },
@@ -84,13 +84,16 @@
    "ok": true,
    "detail": {
     "lunge": [
-     731
+     515,
+     1200
     ],
     "hit": [
-     731
+     515,
+     1200
     ],
     "float": [
-     732
+     516,
+     1201
     ]
    }
   },
@@ -100,22 +103,32 @@
     {
      "id": "encMyFighter",
      "cls": "fighter atk",
-     "t": 731
+     "t": 515
     },
     {
      "id": "encWildFighter",
      "cls": "fighter hit",
-     "t": 731
+     "t": 515
     },
     {
      "id": "encMyFighter",
      "cls": "fighter",
-     "t": 828
+     "t": 600
     },
     {
      "id": "encWildFighter",
      "cls": "fighter",
-     "t": 828
+     "t": 601
+    },
+    {
+     "id": "encMyFighter",
+     "cls": "fighter hit",
+     "t": 1200
+    },
+    {
+     "id": "encWildFighter",
+     "cls": "fighter atk",
+     "t": 1200
     }
    ]
   },
@@ -123,12 +136,12 @@
    "ok": true,
    "detail": [
     {
-     "anim": "none",
-     "dur": "0s"
+     "anim": "hitShake",
+     "dur": "0.28s"
     },
     {
-     "anim": "none",
-     "dur": "0s"
+     "anim": "atkLungeL",
+     "dur": "0.26s"
     }
    ]
   },
@@ -218,7 +231,7 @@
     "anim": "hpPulse",
     "dur": "0.8s",
     "fill": "15%",
-    "txt": "12/78",
+    "txt": "11/74",
     "txtColor": "rgb(252, 165, 165)",
     "fighterCls": "fighter lowhp"
    }
@@ -227,7 +240,7 @@
    "ok": true,
    "detail": {
     "cls": "battle-banner show",
-    "txt": "胜利！ +30 EXP · +10 金币",
+    "txt": "胜利！ +50 EXP · +14 金币",
     "disp": "block",
     "anim": "bannerIn",
     "dur": "0.3s"
@@ -278,50 +291,66 @@
   },
   "hit": {
    "sync": {
-    "t": 729,
+    "t": 514,
     "my": "fighter atk",
     "wild": "fighter hit",
     "floats": [
-     "dmg-float|-7"
+     "dmg-float|-5"
     ]
    },
    "log": [
     {
      "id": "encMyFighter",
      "cls": "fighter atk",
-     "t": 731
+     "t": 515
     },
     {
      "id": "encWildFighter",
      "cls": "fighter hit",
-     "t": 731
+     "t": 515
     },
     {
      "id": "encMyFighter",
      "cls": "fighter",
-     "t": 828
+     "t": 600
     },
     {
      "id": "encWildFighter",
      "cls": "fighter",
-     "t": 828
+     "t": 601
+    },
+    {
+     "id": "encMyFighter",
+     "cls": "fighter hit",
+     "t": 1200
+    },
+    {
+     "id": "encWildFighter",
+     "cls": "fighter atk",
+     "t": 1200
     }
    ],
    "floats": [
     {
      "cls": "dmg-float",
-     "txt": "-7",
-     "t": 732,
+     "txt": "-5",
+     "t": 516,
      "color": "rgb(255, 255, 255)"
+    },
+    {
+     "cls": "dmg-float miss",
+     "txt": "MISS",
+     "t": 1201,
+     "color": "rgb(147, 197, 253)"
     }
    ],
    "animMy": {
-    "anim": "none",
-    "dur": "0s"
+    "anim": "hitShake",
+    "dur": "0.28s"
    },
    "animWild": {
-    "anim": "none",
-    "dur": "0s"
+    "anim": "atkLungeL",
+    "dur": "0.26s"
    }
   },
   "float_colors": {
@@ -400,13 +429,13 @@
    "anim": "hpPulse",
    "dur": "0.8s",
    "fill": "15%",
-   "txt": "12/78",
+   "txt": "11/74",
    "txtColor": "rgb(252, 165, 165)",
    "fighterCls": "fighter lowhp"
   },
   "win": {
    "cls": "battle-banner show",
-   "txt": "胜利！ +30 EXP · +10 金币",
+   "txt": "胜利！ +50 EXP · +14 金币",
    "disp": "block",
    "anim": "bannerIn",
    "dur": "0.3s"

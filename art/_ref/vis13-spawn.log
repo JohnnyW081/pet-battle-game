@@ -1,0 +1,17 @@
+[PASS] W1 CONFIG.SPAWN_REFRESH_MS = 10000（单点可调）  -> {'ms': 10000, 'min': 6, 'max': 10, 'gap': 14, 'radius': 200, 'lod': 12}
+[PASS] W2 补齐参数未改（SPAWN_COUNT_MIN=6 / MAX=10 / PET_MIN_GAP_M=14 / SPAWN_RADIUS_M=200 / LOD_MAX_ZOOM=12）  -> {'ms': 10000, 'min': 6, 'max': 10, 'gap': 14, 'radius': 200, 'lod': 12}
+[PASS] W3 定时刷新器已启动且间隔 = CONFIG.SPAWN_REFRESH_MS（10000）  -> {'running': True, 'ms': 10000, 'ticks': 0, 'intervalCount': 1}
+[PASS] W4 等 11s 后定时器至少触发 1 次（ticks 递增）  -> {'ticks_before': 0, 'ticks_after': 1}
+[PASS] W5 数量 <6 时一次刷新补齐到 6~10 只  -> {'before': 8, 'after_delete': 1, 'after_tick': 8}
+[PASS] W6 补齐后全部落在 200m 内且间距 ≥ PET_MIN_GAP_M(14m)  -> {'maxDist': 169.3, 'gapsOk': True}
+[PASS] W7 数量已足时再刷新不整批换血：原有 marker key 与坐标全部保留、无新增  -> {'count_a': 8, 'count_b': 8, 'kept': True, 'same_set': True}
+[PASS] W8 走出 200m 的野生宠在一次刷新后被移除  -> {'added': True, 'dist': 444.77970657798846}
+[PASS] W9 低缩放 z<12 时刷新被跳过（宠物数量不变、不补不删）  -> {'before': {'zoom': 8, 'n': 8}, 'after': {'zoom': 8, 'n': 8}}
+[PASS] W10 回到 z>=12 后刷新恢复，宠物补齐到 6~10  -> {'zoom': 16, 'n': 8}
+[PASS] W11 stopSpawnTimer() 后定时器已停（running=false 且 11s 内 ticks 不再增长）  -> {'after_stop': {'running': False, 'ms': 10000, 'ticks': 6, 'intervalCount': 0}, 'after_wait': {'running': False, 'ms': 10000, 'ticks': 6, 'intervalCount': 0}}
+[PASS] W12 重复调用 startSpawnTimer() 不叠加（仍为单一定时器）  -> {'running': True, 'ms': 10000, 'ticks': 6, 'intervalCount': 1}
+[PASS] W13 pagehide 时自动清理定时器（running=false）  -> {'running': False, 'ms': 10000, 'ticks': 6, 'intervalCount': 0}
+[PASS] W14 全程 console error = 0  -> []
+[PASS] W15 全程 pageError = 0  -> []
+
+RESULT 15/15 PASS

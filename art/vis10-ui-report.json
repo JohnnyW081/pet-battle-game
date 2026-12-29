@@ -125,7 +125,7 @@
    "detail": [
     "tap",
     "throw",
-    "shake"
+    "fail"
    ]
   },
   "pageerror / console error 0": {
@@ -205,6 +205,6 @@
  "ball": [
   "tap",
   "throw",
-  "shake"
+  "fail"
  ]
 }

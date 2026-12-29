@@ -280,20 +280,20 @@
     "E21 药水回复 ceil(maxHp*0.5) 且封顶、扣 1 瓶并持久化": {
       "ok": true,
       "detail": {
-        "maxHp": 154,
+        "maxHp": 176,
         "got": {
           "r": {
             "ok": true,
-            "healed": 77,
-            "hp": 78,
-            "maxHp": 154,
+            "healed": 88,
+            "hp": 89,
+            "maxHp": 176,
             "potions": 1
           },
-          "hp": 78,
-          "maxHp": 154,
+          "hp": 89,
+          "maxHp": 176,
           "potions": 1,
           "savedPotions": 1,
-          "savedHp": 78
+          "savedHp": 89
         }
       }
     },
@@ -302,12 +302,12 @@
       "detail": {
         "r": {
           "ok": true,
-          "healed": 77,
-          "hp": 77,
-          "maxHp": 154,
+          "healed": 88,
+          "hp": 88,
+          "maxHp": 176,
           "potions": 0
         },
-        "hp": 77,
+        "hp": 88,
         "potions": 0
       }
     },
@@ -319,8 +319,8 @@
           "why": "full"
         },
         "potions": 1,
-        "hp": 154,
-        "maxHp": 154
+        "hp": 176,
+        "maxHp": 176
       }
     },
     "E24 0 瓶拒绝用药（why=no-potion）": {
@@ -400,19 +400,19 @@
             "dexShiny": {},
             "pets": [
               {
-                "uid": "PET-001-8GR7TH",
+                "uid": "PET-001-6AG51O",
                 "sid": "metal",
                 "level": 12,
                 "exp": 80,
                 "rarity": "common",
                 "shiny": false,
                 "iv": {
-                  "hp": 16,
-                  "atk": 28,
-                  "def": 24,
-                  "spd": 22
+                  "hp": 24,
+                  "atk": 5,
+                  "def": 7,
+                  "spd": 16
                 },
-                "nature": "balanced",
+                "nature": "hardy",
                 "hp": 1
               },
               {
@@ -432,7 +432,7 @@
                 "hp": 1
               }
             ],
-            "active": "PET-001-8GR7TH",
+            "active": "PET-001-6AG51O",
             "visited": [
               "38801,13301",
               "38802,13301"
@@ -442,7 +442,7 @@
                 "name": "测试道场",
                 "type": "fire",
                 "wins": 1,
-                "firstClear": 1798577331740
+                "firstClear": 1798586575911
               }
             },
             "balls": {
@@ -546,7 +546,7 @@
           2,
           3
         ],
-        "lastAt": 1798577343087
+        "lastAt": 1798586588240
       }
     },
     "E34 自然回血封顶 maxHp、满血时不动": {
@@ -554,8 +554,8 @@
       "detail": {
         "healedFull": 0,
         "h2": 1,
-        "hp": 154,
-        "maxHp": 154
+        "hp": 176,
+        "maxHp": 176
       }
     },
     "E35 全程 console error = 0": {

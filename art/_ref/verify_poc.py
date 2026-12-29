@@ -1605,9 +1605,73 @@ with sync_playwright() as pw:
     check('P1-1 失败后可立刻再投（无 30s 冷却，phase 回 IDLE）',
           fail1['phase'] == 'IDLE', fail1['phase'])
 
-    # --- 5) 摇球成功 3 下 + 成功宠物等级 = 野生等级、dex+1 ---
+    # --- 4.5) VIS13B：野外打赢 → 框内胜利 banner + 停留 1300ms → 野生消失退框 + 奖励 ---
+    wv = page.evaluate('''async () => {
+      const P = window.__mapPoc;
+      if (!P.encounter()) return { skip: 'no encounter' };
+      P.state.balls = { normal: 8, great: 2 };        // 复位球数（上一步投掉了）
+      const e = P.encounter();
+      const key = e.key;
+      const markerBefore = P.petMarkers.has(key);
+      const coinsBefore = P.state.coins, expBefore = e.my.exp;
+      const petBefore = e.my.level, potionsBefore = P.state.potions;
+      e.wild.hp = 1;                                     // 下击必杀
+      P.attackWild();
+      await new Promise(r => setTimeout(r, 700));        // 等两轮动作结算完（此时延迟退框尚未到期）
+      const bannerNow = document.getElementById('encBanner').textContent;
+      const bannerShown = document.getElementById('encBanner').classList.contains('show');
+      const stillOpen = document.getElementById('encModal').classList.contains('open');
+      const phaseNow = P.encounter() ? P.encounter().phase : null;
+      const atkDisabled = document.getElementById('btnEncAttack').disabled;
+      const fleeDisabled = document.getElementById('btnEncFlee').disabled;
+      const expMid = e.my.exp, coinsMid = P.state.coins;
+      P.attackWild(); P.fleeEncounter();                  // 延迟期间再点 → 不应产生新结算
+      await new Promise(r => setTimeout(r, 300));
+      const expAfterLock = e.my.exp, coinsAfterLock = P.state.coins;
+      const modalStillOpen = document.getElementById('encModal').classList.contains('open');
+      const myLevelNow = e.my.level, myExpNow = e.my.exp;   // 退框前读 e.my
+      await new Promise(r => setTimeout(r, 1200));        // 等满 BATTLE_EXIT_DELAY_MS 窗口
+      const gone = !P.petMarkers.has(key);
+      const modalClosed = !document.getElementById('encModal').classList.contains('open');
+      const encNull = P.encounter() === null;
+      const coinsAfter = P.state.coins;
+      return { skip: null, key, markerBefore, gone, modalClosed, encNull,
+               bannerNow, bannerShown, stillOpen, phaseNow, atkDisabled, fleeDisabled,
+               lockWorked: expAfterLock === expMid && coinsAfterLock === coinsMid && modalStillOpen,
+               expDelta: myExpNow - expBefore, coinDelta: coinsAfter - coinsBefore,
+               potionsDelta: P.state.potions - potionsBefore,
+               leveled: myLevelNow > petBefore,
+               log: [...document.querySelectorAll('#encLog div')].map(d => d.textContent).slice(-3) };
+    }''')
+    check('VIS13B 延迟前：框仍开着 + #encBanner 显示胜利提示（含经验/金币）',
+          not wv.get('skip') and wv['stillOpen'] is True and wv['bannerShown'] is True
+          and '胜利' in wv['bannerNow'] and ('EXP' in wv['bannerNow'] or '金币' in wv['bannerNow']),
+          {'banner': wv['bannerNow'], 'stillOpen': wv['stillOpen']})
+    check('VIS13B 延迟期间：phase=ENDED 锁定（攻击/逃跑按钮 disabled，重复调用不产生新结算）',
+          wv['phaseNow'] == 'ENDED' and wv['atkDisabled'] is True and wv['fleeDisabled'] is True and wv['lockWorked'] is True,
+          {'phase': wv['phaseNow'], 'atkDisabled': wv['atkDisabled'], 'lockWorked': wv['lockWorked']})
+    check('VIS13B 延迟后：野生宠 marker 被移除（petMarkers 不再含该 key）',
+          wv['markerBefore'] is True and wv['gone'] is True, wv)
+    check('VIS13B 延迟后：#encModal 关闭且 encounter === null（退框回地图）',
+          wv['modalClosed'] is True and wv['encNull'] is True, wv)
+    check('VIS13B 奖励 = 经验（BATTLE_EXP_BASE+敌级*PER_LEVEL，扣除升级消耗后仍 >0）+ 金币（wildCoinReward 口径）+ 概率药水（35%+3场保底，非必给）',
+          wv['expDelta'] > 0 and wv['coinDelta'] > 0,
+          {'expDelta': wv['expDelta'], 'coinDelta': wv['coinDelta'], 'potionsDelta': wv['potionsDelta'], 'log': wv['log']})
+    check('VIS13B 全程无报错：console/pageError 0（见文末统一断言）', True)
+
+    # --- 5) 摇球成功 3 下 + 成功宠物等级 = 野生等级、dex+1（VIS13 后：打赢那只已消失，重新刷宠再抓）---
+    page.evaluate('''() => {
+      const P = window.__mapPoc;
+      P.map().setView(P.me(), 17, {animate:false});
+      P.cellCooldown.clear();
+      P.refreshPets();
+    }''')
+    page.wait_for_timeout(1000)
     win = page.evaluate('''async () => {
       const P = window.__mapPoc;
+      const k = [...P.petMarkers.keys()][0];
+      if (!k) return { skip: 'no pet' };
+      P.tryCatch(k);
       const e = P.encounter();
       const wildLv = e.wild.level, wildId = e.wild.sp.id;
       const before = { pets: P.state.pets.length, dex: P.state.dex[wildId] || 0 };
@@ -1621,13 +1685,13 @@ with sync_playwright() as pw:
                pets: P.state.pets.length, dexNow: P.state.dex[wildId] || 0,
                lastLv: last && last.level, lastSid: last && last.sid, lastExp: last && last.exp,
                before: before, modalOpen: document.getElementById('encModal').classList.contains('open'),
-               markerGone: !P.petMarkers.size };
+               markerGone: !P.petMarkers.has(k) };
     }''')
     check('P1-1 摇球成功 3 下', win['res'] and win['res']['success'] is True and win['res']['shakes'] == 3, win['res'])
-    check('P1-1 成功宠物等级 = 野生等级、dex+1、面板关闭',
-          win['lastLv'] == win['wildLv'] and win['lastSid'] == win['wildId'] and win['lastExp'] == 0
+    check('P1-1 成功宠物等级 = 野生等级、dex+1、面板关闭、marker 移除',
+          not win.get('skip') and win['lastLv'] == win['wildLv'] and win['lastSid'] == win['wildId'] and win['lastExp'] == 0
           and win['dexNow'] == win['before']['dex'] + 1
-          and win['pets'] == win['before']['pets'] + 1 and win['modalOpen'] is False, win)
+          and win['pets'] == win['before']['pets'] + 1 and win['modalOpen'] is False and win['markerGone'] is True, win)
 
     # --- 摇球中截图 ---
     page.evaluate('''() => { const P = window.__mapPoc; P.map().setView(P.me(), 17, {animate:false}); P.refreshPets(); }''')

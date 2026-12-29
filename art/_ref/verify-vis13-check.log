@@ -1,0 +1,7 @@
+[PASS] 稀有 = 紫 / 闪光 = 金（用户指定），史诗橙 / 传说红 / 普通白  -> {'common': 'rgb(234, 241, 255)', 'rare': 'rgb(192, 132, 252)', 'epic': 'rgb(251, 146, 60)', 'legend': 'rgb(248, 113, 113)', 'shiny': 'rgb(251, 191, 36)'}
+[PASS] 我的精灵：普通白 / 稀有紫 / 史诗橙 / 传说红 / 稀有+闪光=金（闪光优先）  -> {'common': 'rgb(234, 241, 255)', 'rare': 'rgb(192, 132, 252)', 'epic': 'rgb(251, 146, 60)', 'legend': 'rgb(248, 113, 113)', 'rare+shiny': 'rgb(251, 191, 36)'}
+[PASS] 我的精灵：稀有度徽章不再显示（display none / 不渲染）  -> [0, 0, 0, 0, 0]
+[PASS] 附近精灵卡片名字带 name-* class 且无徽章  -> [{'cls': 'name name-rare', 'color': 'rgb(192, 132, 252)', 'rarity': 'rare', 'shiny': '0', 'badges': 0}, {'cls': 'name name-common', 'color': 'rgb(234, 241, 255)', 'rarity': 'common', 'shiny': '0', 'badges': 0}, {'cls': 'name name-common', 'color': 'rgb(234, 241, 255)', 'rarity': 'common', 'shiny': '0', 'badges': 0}]
+[PASS] 遭遇面板：双方名字带 name-* class，无徽章  -> {'wildCls': 'fname name-rare', 'wildColor': 'rgb(192, 132, 252)', 'myCls': 'fname name-common', 'myColor': 'rgb(234, 241, 255)', 'badges': 0, 'shinyMarks': 0}
+[PASS] pageerror / console error 0  -> []
+checks=6 fails=0
