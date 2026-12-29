@@ -957,9 +957,9 @@ with sync_playwright() as pw:
           bool(all_sizes) and all(v in (32, 64, 96) for v in all_sizes)
           and pet_sizes['markers'] and all(v == 32 for v in pet_sizes['markers'])
           and pet_sizes['rows'] and all(v == 64 for v in pet_sizes['rows']), pet_sizes)
-    check('玩家定位点 48px（1.5× 放大，iconSize/iconAnchor 同步）',
-          spec['sizes']['me'] == [48] and spec['meIcon'] and spec['meIcon']['iconSize'] == [48, 48]
-          and spec['meIcon']['iconAnchor'] == [24, 24],
+    check('玩家定位点 32px（VIS5：48×70% → 16 格 × 2px，iconSize/iconAnchor 同步）',
+          spec['sizes']['me'] == [32] and spec['meIcon'] and spec['meIcon']['iconSize'] == [32, 32]
+          and spec['meIcon']['iconAnchor'] == [16, 16],
           {'size': spec['sizes']['me'], 'icon': spec['meIcon']})
     check('地图宠物 marker 32px（缩小一半）+ 底边居中锚点 [w/2, h*30/32] = [16,30]',
           spec['iconSize'] == [32, 32] and spec['iconAnchor'] == [16, 30]
@@ -1002,12 +1002,12 @@ with sync_playwright() as pw:
       out.switchOk = switched; out.savedRole = saved;
       return out;
     }''')
-    check('VIS4：定位点 5 个角色（16×16 网格 / 每套 ≤5 色 / 透明底 / 48px / 锚点居中 / 切换+持久化）',
+    check('VIS4：定位点 5 个角色（16×16 网格 / 每套 ≤5 色 / 透明底 / 32px / 锚点居中 / 切换+持久化）',
           me_roles['n'] == 5 and len(me_roles['roles']) == 5
-          and all(r['grid'] and r['w'] == 48 and r['h'] == 48 and r['colors'] <= 5
+          and all(r['grid'] and r['w'] == 32 and r['h'] == 32 and r['colors'] <= 5
                   and r['transparent'] > 0.1 for r in me_roles['roles'])
-          and me_roles['iconMatches'] and me_roles['iconSize'] == [48, 48]
-          and me_roles['iconAnchor'] == [24, 24]
+          and me_roles['iconMatches'] and me_roles['iconSize'] == [32, 32]
+          and me_roles['iconAnchor'] == [16, 16]
           and me_roles['switchOk'] and me_roles['savedRole'] == 1,
           me_roles)
     check('闪光帧与普通帧 URL 不同（同外观异色调色盘，缓存带 #shiny）',
@@ -2505,8 +2505,8 @@ with sync_playwright() as pw:
                radius: acc ? acc.getRadius() : null, mult: P.ACC_CIRCLE_MULT,
                accFor10: P.accCircleRadius(10), accFor60: P.accCircleRadius(60) };
     }""")
-    check('玩家定位点 48px（8 格 × 6px，iconSize/iconAnchor 同步）',
-          mep['size'] == 48 and mep['iconSize'] == [48, 48] and mep['iconAnchor'] == [24, 24], mep)
+    check('玩家定位点 32px（16 格 × 2px，iconSize/iconAnchor 同步）',
+          mep['size'] == 32 and mep['iconSize'] == [32, 32] and mep['iconAnchor'] == [16, 16], mep)
     check('定位精度圈视觉半径 ×1.5（accuracy=10 → 15m；60 → 90m）',
           abs((mep['radius'] or 0) - 15) < 0.01 and mep['mult'] == 1.5
           and abs(mep['accFor10'] - 15) < 0.01 and abs(mep['accFor60'] - 90) < 0.01, mep)

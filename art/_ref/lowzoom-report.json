@@ -11,7 +11,7 @@
   "z3 视口瓦片加载完成且全部 __snes（LOD）": {
    "ok": true,
    "detail": {
-    "loadMs": 12342,
+    "loadMs": 9110,
     "tiles": 12,
     "loaded": 12,
     "snes": 12,
@@ -56,22 +56,22 @@
   "z3 drawOverlay 低缩放快路径中位 < 30ms": {
    "ok": true,
    "detail": {
-    "medianMs": 0.1,
+    "medianMs": 0.2,
     "times": [
-     0,
-     0,
-     0.1,
-     0.1,
+     0.2,
+     0.2,
+     0.2,
+     0.2,
      0.2,
      0.3,
-     0.6
+     1.1
     ]
    }
   },
   "z6 视口瓦片加载完成且全部 __snes（LOD）": {
    "ok": true,
    "detail": {
-    "loadMs": 5862,
+    "loadMs": 5220,
     "tiles": 8,
     "loaded": 8,
     "snes": 8,
@@ -116,22 +116,22 @@
   "z6 drawOverlay 低缩放快路径中位 < 30ms": {
    "ok": true,
    "detail": {
-    "medianMs": 0.3,
+    "medianMs": 0.2,
     "times": [
      0.1,
-     0.1,
      0.2,
-     0.3,
+     0.2,
+     0.2,
      0.5,
-     0.6,
-     0.8
+     0.5,
+     1.3
     ]
    }
   },
   "z8 视口瓦片加载完成且全部 __snes（LOD）": {
    "ok": true,
    "detail": {
-    "loadMs": 3433,
+    "loadMs": 3985,
     "tiles": 8,
     "loaded": 8,
     "snes": 8,
@@ -176,22 +176,22 @@
   "z8 drawOverlay 低缩放快路径中位 < 30ms": {
    "ok": true,
    "detail": {
-    "medianMs": 0.1,
+    "medianMs": 0.4,
     "times": [
-     0.1,
-     0.1,
-     0.1,
-     0.1,
-     0.1,
-     0.3,
-     0.4
+     0.2,
+     0.2,
+     0.2,
+     0.4,
+     0.4,
+     0.6,
+     0.7
     ]
    }
   },
   "z11 视口瓦片加载完成且全部 __snes（LOD）": {
    "ok": true,
    "detail": {
-    "loadMs": 2974,
+    "loadMs": 3483,
     "tiles": 8,
     "loaded": 8,
     "snes": 8,
@@ -206,8 +206,8 @@
     "building": 0,
     "props": 0,
     "roads": 59096,
-    "water": 11514,
-    "green": 60462
+    "water": 11493,
+    "green": 60483
    }
   },
   "z11 暖色盘 0 越界（抽 4 瓦片 262144 像素）": {
@@ -239,12 +239,12 @@
     "medianMs": 0.2,
     "times": [
      0.1,
-     0.1,
-     0.1,
+     0.2,
+     0.2,
      0.2,
      0.2,
      0.3,
-     0.6
+     0.5
     ]
    }
   },
@@ -295,11 +295,11 @@
   "z8 单瓦片 LOD 渲染中位 < 400ms": {
    "ok": true,
    "detail": {
-    "medianMs": 208.5,
+    "medianMs": 192.7,
     "times": [
-     153.7,
-     208.5,
-     229.5
+     166,
+     192.7,
+     237.3
     ],
     "lod": 1,
     "block": 0
@@ -308,11 +308,11 @@
   "z11 单瓦片 LOD 渲染中位 < 400ms": {
    "ok": true,
    "detail": {
-    "medianMs": 117.9,
+    "medianMs": 135.5,
     "times": [
-     111.3,
-     117.9,
-     118.5
+     123.2,
+     135.5,
+     139.4
     ],
     "lod": 1,
     "block": 0
@@ -323,7 +323,7 @@
    "detail": {
     "lowPets": 0,
     "lowPoi": 0,
-    "z12Pets": 10,
+    "z12Pets": 7,
     "z12Poi": 45,
     "z12PoiDom": 45
    }
@@ -337,7 +337,7 @@
     "fogPx": 1151860,
     "explore": "flex",
     "ringDisp": "block",
-    "visPets": 10,
+    "visPets": 7,
     "poi": 45,
     "domLabels": []
    }
@@ -385,25 +385,25 @@
  "pageErrors": [],
  "measure": {
   "z3": {
-   "loadMs": 12342,
-   "overlayMedianMs": 0.1,
+   "loadMs": 9110,
+   "overlayMedianMs": 0.2,
    "tiles": 12,
    "badPalettePx": 0
   },
   "z6": {
-   "loadMs": 5862,
-   "overlayMedianMs": 0.3,
+   "loadMs": 5220,
+   "overlayMedianMs": 0.2,
    "tiles": 8,
    "badPalettePx": 0
   },
   "z8": {
-   "loadMs": 3433,
-   "overlayMedianMs": 0.1,
+   "loadMs": 3985,
+   "overlayMedianMs": 0.4,
    "tiles": 8,
    "badPalettePx": 0
   },
   "z11": {
-   "loadMs": 2974,
+   "loadMs": 3483,
    "overlayMedianMs": 0.2,
    "tiles": 8,
    "badPalettePx": 0
@@ -411,11 +411,11 @@
   "singleTile": {
    "z8": {
     "times": [
-     153.7,
-     208.5,
-     229.5
+     166,
+     192.7,
+     237.3
     ],
-    "median": 208.5,
+    "median": 192.7,
     "stats": {
      "water": 560,
      "green": 5628,
@@ -430,14 +430,14 @@
    },
    "z11": {
     "times": [
-     111.3,
-     117.9,
-     118.5
+     123.2,
+     135.5,
+     139.4
     ],
-    "median": 117.9,
+    "median": 135.5,
     "stats": {
-     "water": 1197,
-     "green": 6842,
+     "water": 1176,
+     "green": 6863,
      "block": 0,
      "building": 0,
      "roads": 8345,
@@ -449,8 +449,8 @@
    }
   },
   "z12": {
-   "loadMs": 6694,
-   "overlayMedianMs": 72.8,
+   "loadMs": 6833,
+   "overlayMedianMs": 56,
    "tiles": 12,
    "badPalettePx": 0
   },

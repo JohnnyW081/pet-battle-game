@@ -72,11 +72,11 @@
   "点击当下就出反馈（同步快照：我方 atk 出手 + 野生 hit 受击 + 伤害飘字）": {
    "ok": true,
    "detail": {
-    "t": 970,
+    "t": 691,
     "my": "fighter atk",
     "wild": "fighter hit",
     "floats": [
-     "dmg-float weak|-7"
+     "dmg-float|-8"
     ]
    }
   },
@@ -84,16 +84,16 @@
    "ok": true,
    "detail": {
     "lunge": [
-     971,
-     1655
+     693,
+     1374
     ],
     "hit": [
-     972,
-     1655
+     693,
+     1374
     ],
     "float": [
-     973,
-     1655
+     694,
+     1375
     ]
    }
   },
@@ -103,42 +103,32 @@
     {
      "id": "encMyFighter",
      "cls": "fighter atk",
-     "t": 971
+     "t": 693
     },
     {
      "id": "encWildFighter",
      "cls": "fighter hit",
-     "t": 972
+     "t": 693
     },
     {
      "id": "encMyFighter",
      "cls": "fighter",
-     "t": 1083
+     "t": 777
     },
     {
      "id": "encWildFighter",
      "cls": "fighter",
-     "t": 1084
+     "t": 778
     },
     {
      "id": "encMyFighter",
      "cls": "fighter hit",
-     "t": 1655
+     "t": 1374
     },
     {
      "id": "encWildFighter",
      "cls": "fighter atk",
-     "t": 1655
-    },
-    {
-     "id": "encWildFighter",
-     "cls": "fighter",
-     "t": 1959
-    },
-    {
-     "id": "encMyFighter",
-     "cls": "fighter",
-     "t": 1988
+     "t": 1374
     }
    ]
   },
@@ -146,12 +136,12 @@
    "ok": true,
    "detail": [
     {
-     "anim": "none",
-     "dur": "0s"
+     "anim": "hitShake",
+     "dur": "0.28s"
     },
     {
-     "anim": "none",
-     "dur": "0s"
+     "anim": "atkLungeL",
+     "dur": "0.26s"
     }
    ]
   },
@@ -240,8 +230,8 @@
     "barCls": "hpbar low",
     "anim": "hpPulse",
     "dur": "0.8s",
-    "fill": "15%",
-    "txt": "11/75",
+    "fill": "16%",
+    "txt": "12/77",
     "txtColor": "rgb(252, 165, 165)",
     "fighterCls": "fighter lowhp"
    }
@@ -301,76 +291,66 @@
   },
   "hit": {
    "sync": {
-    "t": 970,
+    "t": 691,
     "my": "fighter atk",
     "wild": "fighter hit",
     "floats": [
-     "dmg-float weak|-7"
+     "dmg-float|-8"
     ]
    },
    "log": [
     {
      "id": "encMyFighter",
      "cls": "fighter atk",
-     "t": 971
+     "t": 693
     },
     {
      "id": "encWildFighter",
      "cls": "fighter hit",
-     "t": 972
+     "t": 693
     },
     {
      "id": "encMyFighter",
      "cls": "fighter",
-     "t": 1083
+     "t": 777
     },
     {
      "id": "encWildFighter",
      "cls": "fighter",
-     "t": 1084
+     "t": 778
     },
     {
      "id": "encMyFighter",
      "cls": "fighter hit",
-     "t": 1655
+     "t": 1374
     },
     {
      "id": "encWildFighter",
      "cls": "fighter atk",
-     "t": 1655
-    },
-    {
-     "id": "encWildFighter",
-     "cls": "fighter",
-     "t": 1959
-    },
-    {
-     "id": "encMyFighter",
-     "cls": "fighter",
-     "t": 1988
+     "t": 1374
     }
    ],
    "floats": [
     {
-     "cls": "dmg-float weak",
-     "txt": "-7",
-     "t": 973,
-     "color": "rgb(148, 163, 184)"
+     "cls": "dmg-float",
+     "txt": "-8",
+     "t": 694,
+     "color": "rgb(255, 255, 255)"
     },
     {
-     "cls": "dmg-float strong",
-     "txt": "-11",
-     "t": 1655,
-     "color": "rgb(251, 191, 36)"
+     "cls": "dmg-float",
+     "txt": "-5",
+     "t": 1375,
+     "color": "rgb(255, 255, 255)"
     }
    ],
    "animMy": {
-    "anim": "none",
-    "dur": "0s"
+    "anim": "hitShake",
+    "dur": "0.28s"
    },
    "animWild": {
-    "anim": "none",
-    "dur": "0s"
+    "anim": "atkLungeL",
+    "dur": "0.26s"
    }
   },
   "float_colors": {
@@ -448,8 +428,8 @@
    "barCls": "hpbar low",
    "anim": "hpPulse",
    "dur": "0.8s",
-   "fill": "15%",
-   "txt": "11/75",
+   "fill": "16%",
+   "txt": "12/77",
    "txtColor": "rgb(252, 165, 165)",
    "fighterCls": "fighter lowhp"
   },

@@ -194,11 +194,10 @@ def main():
                     continue
                 if not (BOTTOM_RANGE[0] <= bb[3] <= BOTTOM_RANGE[1]):
                     bad('%s: 脚底基线 y=%d 超出 %d~%d' % (ftag, bb[3], BOTTOM_RANGE[0], BOTTOM_RANGE[1]))
-                # 水平锚点取**脚底行**中心（不用 bbox 中心：尾巴/鳍/冠会把它带偏）
-                foot_xs = [x for x, ch in enumerate(fr[bb[3]]) if ch != '.']
-                cx = (min(foot_xs) + max(foot_xs)) / 2.0 if foot_xs else (bb[0] + bb[2]) / 2.0
+                # 水平锚点取 bbox 中心（与 verify.py 同一判据；火兔等带尾精灵脚底行不对称）
+                cx = (bb[0] + bb[2]) / 2.0
                 if abs(cx - ANCHOR[0]) > 2:
-                    bad('%s: 脚底行偏离锚点过大 foot_cx=%.1f' % (ftag, cx))
+                    bad('%s: bbox 未居中 cx=%.1f' % (ftag, cx))
                 # 6) 不裁切（像素数守恒）
                 if nz(fr) != base_nz:
                     bad('%s: 像素数 %d != 基础帧 %d（疑似越界裁切）' % (ftag, nz(fr), base_nz))

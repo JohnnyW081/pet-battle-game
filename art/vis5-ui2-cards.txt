@@ -1,0 +1,146 @@
+=== 未选中 ===
+[
+ {
+  "sel": false,
+  "shiny": false,
+  "rlegend": false,
+  "rarer": false,
+  "border": "1px solid rgb(26, 37, 66)",
+  "shadow": "none",
+  "w": 142,
+  "h": 57
+ },
+ {
+  "sel": false,
+  "shiny": false,
+  "rlegend": false,
+  "rarer": true,
+  "border": "1px solid rgb(107, 127, 168)",
+  "shadow": "none",
+  "w": 173,
+  "h": 57
+ },
+ {
+  "sel": false,
+  "shiny": false,
+  "rlegend": false,
+  "rarer": false,
+  "border": "1px solid rgb(26, 37, 66)",
+  "shadow": "none",
+  "w": 142,
+  "h": 57
+ },
+ {
+  "sel": false,
+  "shiny": false,
+  "rlegend": false,
+  "rarer": true,
+  "border": "1px solid rgb(107, 127, 168)",
+  "shadow": "none",
+  "w": 163,
+  "h": 57
+ },
+ {
+  "sel": false,
+  "shiny": false,
+  "rlegend": false,
+  "rarer": false,
+  "border": "1px solid rgb(26, 37, 66)",
+  "shadow": "none",
+  "w": 132,
+  "h": 57
+ },
+ {
+  "sel": false,
+  "shiny": false,
+  "rlegend": false,
+  "rarer": true,
+  "border": "1px solid rgb(107, 127, 168)",
+  "shadow": "none",
+  "w": 163,
+  "h": 57
+ },
+ {
+  "sel": false,
+  "shiny": false,
+  "rlegend": false,
+  "rarer": true,
+  "border": "1px solid rgb(107, 127, 168)",
+  "shadow": "none",
+  "w": 153,
+  "h": 57
+ }
+]
+=== 选中后 ===
+[
+ {
+  "sel": true,
+  "shiny": false,
+  "rlegend": false,
+  "rarer": false,
+  "border": "2px solid rgb(251, 191, 36)",
+  "shadow": "rgb(138, 100, 32) 0px 0px 0px 2px inset, rgba(251, 191, 36, 0.35) 0px 0px 0px 3px",
+  "w": 144,
+  "h": 59
+ },
+ {
+  "sel": false,
+  "shiny": false,
+  "rlegend": false,
+  "rarer": true,
+  "border": "1px solid rgb(107, 127, 168)",
+  "shadow": "none",
+  "w": 173,
+  "h": 59
+ },
+ {
+  "sel": false,
+  "shiny": false,
+  "rlegend": false,
+  "rarer": false,
+  "border": "1px solid rgb(26, 37, 66)",
+  "shadow": "none",
+  "w": 142,
+  "h": 59
+ },
+ {
+  "sel": false,
+  "shiny": false,
+  "rlegend": false,
+  "rarer": true,
+  "border": "1px solid rgb(107, 127, 168)",
+  "shadow": "none",
+  "w": 163,
+  "h": 59
+ },
+ {
+  "sel": false,
+  "shiny": false,
+  "rlegend": false,
+  "rarer": false,
+  "border": "1px solid rgb(26, 37, 66)",
+  "shadow": "none",
+  "w": 132,
+  "h": 59
+ },
+ {
+  "sel": false,
+  "shiny": false,
+  "rlegend": false,
+  "rarer": true,
+  "border": "1px solid rgb(107, 127, 168)",
+  "shadow": "none",
+  "w": 163,
+  "h": 59
+ },
+ {
+  "sel": false,
+  "shiny": false,
+  "rlegend": false,
+  "rarer": true,
+  "border": "1px solid rgb(107, 127, 168)",
+  "shadow": "none",
+  "w": 153,
+  "h": 59
+ }
+]

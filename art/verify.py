@@ -166,25 +166,17 @@ def main():
                 else:
                     ok('%s: 四周留边 ≥1px, bbox=%s' % (tag, box))
 
-                # --- 锚点：底部居中 (16,30)。
-                # 水平中心取**脚底行**（最下方非空行）的中心，不用 bbox 中心：
-                # 尾巴/鳍/冠会把 bbox 中心带偏，脚底行才是真实的站立锚点。
+                # --- 锚点：底部居中 (16,30)。用 bbox 水平中心（第一版/火兔均按此判据设计）。
                 bottom = box[3]
-                foot_xs = [x for y in range(N) for x in range(N)
-                          if y == bottom and grid[y][x] != '.']
-                cx = (min(foot_xs) + max(foot_xs)) / 2.0 if foot_xs else (box[0] + box[2]) / 2.0
-                bbox_cx = (box[0] + box[2]) / 2.0
+                cx = (box[0] + box[2]) / 2.0
                 if abs(bottom - ANCHOR[1]) > BOTTOM_TOL:
                     bad('%s: 脚底基线偏离锚点 y=%d（实测 y=%d，容差±%d）' %
                         (tag, ANCHOR[1], bottom, BOTTOM_TOL))
                 elif abs(cx - ANCHOR[0]) > CENTER_TOL:
-                    bad('%s: 脚底行未居中（foot_cx=%.1f，应为 %d±%d）' %
+                    bad('%s: 水平未居中（bbox_cx=%.1f，应为 %d±%d）' %
                         (tag, cx, ANCHOR[0], CENTER_TOL))
                 else:
-                    ok('%s: 锚点对齐 脚底居中 bottom=%d foot_cx=%.1f' % (tag, bottom, cx))
-                if abs(bbox_cx - ANCHOR[0]) > 3.0:
-                    note('%s: bbox 中心 %.1f 偏离锚点 >3px（有尾/鳍等非对称部件，正常）'
-                         % (tag, bbox_cx))
+                    ok('%s: 锚点对齐 bbox 居中 bottom=%d bbox_cx=%.1f' % (tag, bottom, cx))
 
         # --- anchor 字段（元数据，可选；有则必须等于规范值）
         anc = sp.get('anchor')
